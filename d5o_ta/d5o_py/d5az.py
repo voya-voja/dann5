@@ -15,7 +15,7 @@ def qwholeXlarge_test() -> d5o.Qassignment:
     q = d5o.Qwhole(2, "q")
     #r = d5o.Qwhole(5, "r")
     M = d5o.Qwhole("M", 3)
-    mM = M.assign(p + q) # * r)
+    mM = M.assign(p * q) # * r)
     print(f"\n{mM.toString()}\n{mM.toString(True)}")
     qubo = mM.qubo()
     analyze = d5o.Qanalyzer(qubo)
@@ -27,7 +27,6 @@ def qwholeXlarge_test() -> d5o.Qassignment:
     return mM;
     
 def main():
-#    basic_types()
     assignment = qwholeXlarge_test()
     assignment.reset()
     request = QuantumRequest(assignment)
