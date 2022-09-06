@@ -2,7 +2,7 @@
 """
 Created on Wed Dec 22 13:43:58 2021
 
-@author: Nebojsa.Vojinovic
+@author: voya-voja
 
 https://pypi.org/manage/account/
 Username: voya-voja
@@ -27,9 +27,9 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name='dann5',    # This is the name of your PyPI-package.
-    version='2.0.9',                          # Update the version number for new releases
-    author="Voya-voja",
-    author_email="nebojsa.vojinovic@rogers.com",
+    version='2.1.0',                          # Update the version number for new releases
+    author="voya-voja",
+    author_email="nebojsa@nand5.onmicrosoft.com",
     description="A Library of Quantum computing types",
     long_description=long_description,
     long_description_content_type='text/markdown',
@@ -37,12 +37,15 @@ setup(
     license='GPLv3',
     classifiers=[
         'Development Status :: 2 - Pre-Alpha',
+        'Development Status :: 3 - Alpha',
         'Environment :: Win32 (MS Windows)',
+        'Environment :: MacOS X',
         'Intended Audience :: Developers',
         'Intended Audience :: Information Technology',
         'License :: OSI Approved :: GNU General Public License v3 (GPLv3)',
         'Natural Language :: English',
         'Operating System :: Microsoft :: Windows :: Windows 10',
+        'Operating System :: MacOS :: MacOS X',
         'Programming Language :: C++',
         'Programming Language :: Python :: 3.10',
         'Topic :: Software Development :: Libraries :: Application Frameworks',
@@ -57,10 +60,13 @@ setup(
     packages=['dann5'],
 #    packages=find_packages(include=['dann5', 'dann5.*']),
 #    package_dir={'dann5': 'dann5'},
-#    include_package_data = True,
-#    package_data={'dann5': ['x64/Release/d5o2.cp310-win_amd64.pyd']},
+    include_package_data=True,
+    package_data={
+        'dann5': ['d5o2.cp310-win_amd64.pyd'],
+        'dann5': ['d5o2.cpython-310-darwin.so'],
+    },
     install_requires=['pybind11'],
     python_requires=">=3.10",
-    data_files=[('Lib/site-packages/dann5', ['x64/Release/d5o2.cp310-win_amd64.pyd'])],
+#    data_files=[('Lib/site-packages/dann5', ['x64/Release/d5o2.cp39-win_amd64.pyd'])],
 #    scripts=['dann5/d5o2.cp39-win_amd64.pyd']                  # The name of your scipt, and also the command you'll be using for calling it
 )
