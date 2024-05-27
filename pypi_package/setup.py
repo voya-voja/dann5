@@ -27,13 +27,13 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name='dann5',    # This is the name of your PyPI-package.
-    version='3.0.0',             # Update the version number for new releases
+    version='3.0.2', # Update the version number for new releases
     author="voya-voja",
     author_email="nebojsa@nand5.onmicrosoft.com",
-    description="A Library of Quantum computing types for programming",
+    description="A quantum programming integrated platform for fast learning of quantum computing concepts and development of quantum programs",
     long_description=long_description,
     long_description_content_type='text/markdown',
-    url="https://github.com/voya-voja/d5o2",
+    url="https://github.com/voya-voja/dann5.3",
     license='GPLv3',
     classifiers=[
         'Development Status :: 3 - Alpha',
@@ -80,7 +80,7 @@ setup(
     ],
     keywords='quantum computing programming coding language development types dwave ibm azure',
     project_urls={
-        "Bug Tracker": "https://github.com/voya-voja/d5o2/issues",
+        "Bug Tracker": "https://github.com/voya-voja/dann5.3/issues",
     },
     packages=['dann5'],
     include_package_data=True,
