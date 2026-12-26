@@ -92,7 +92,13 @@ void Qfunction::add(const Qevaluations& evaluations) {
     // set the result output variable to same id as output id
     // finishing the re-id of output variable started in
     // void output(const Qdef::Sp& pOut, size_t forBit)
-    mVariables[0]->id(Qop::output()->id());
+    // null checks
+    // Same assumption as in output(): the binder may be empty or the function
+    // may have no output yet, so check both before re-id.
+    // mVariables[0]->id(Qop::output()->id());
+    Qdef::Sp pFuncOut = Qop::output();
+    if (mVariables.size() > 0 && mVariables[0] != nullptr && pFuncOut != nullptr)
+        mVariables[0]->id(pFuncOut->id());
     QnaryOp::add(evaluations);
 }
 
@@ -121,21 +127,37 @@ Qfunction::CommaOp Qfunction::operator=(const Qstatement& statement)
     return(CommaOp(this));
 }
 
+// This override applies to every Qfunction subclass, including the
+// comparison functions (QnaryNeq, QnaryLt, QnaryLe, QnaryGt, QnaryGe),
+// and QwholeMod. The code checkes that:
+//   1. pOut is a Qnary (to avoid Qbit/Qbool output, or nullptr,
+//      to crash on resize),
+//   2. the binder has a result variable at mVariables[0], and
+//   3. the function already has an output, Qop::output().
+// When any of these is missing, fall back to the base QnaryOp::output()
 void Qfunction::output(const Qdef::Sp& pOut, size_t forBit)
 {
-    if (forBit == cAllBits)
+    // a nary output, a result variable and an existing function output are
+    // all required to re-size and re-id the function result
+    Qnary::Sp pNaryOut = dynamic_pointer_cast<Qnary>(pOut);
+    Qdef::Sp pFuncOut = (forBit == cAllBits) ? Qop::output() : nullptr;
+    bool canReId = forBit == cAllBits && pNaryOut != nullptr
+                && mVariables.size() > 0 && mVariables[0] != nullptr
+                && pFuncOut != nullptr;
+    if (canReId)
     {
         // set the size of output to be same as result output
-        Qnary::Sp pNaryOut = dynamic_pointer_cast<Qnary>(pOut);
         pNaryOut->resize(mVariables[0]->noqbs());
         // update the function output id to same value as id of the output
-        Qop::output()->id(pOut->id());
+        pFuncOut->id(pOut->id());
     }
     else
     {
+        // per-bit output, non-nary output, or a function without a result
+        // variable: use default nary operation output logic
         QnaryOp::output(pOut, forBit);
     }
- }
+}
 
 void Qfunction::refresh()
 {

@@ -1,0 +1,68 @@
+# dann5.3 - cross-platform CMake build
+#
+# Builds the dann5 C++ libraries, the d5/d5o/d5q Python extension modules and
+# the d5_ta test application. The Visual Studio (.sln) and Xcode
+# (.xcworkspace) projects are kept as they are; this build is an alternative
+# that also works on Linux and in CI.
+#
+# Requirements: CMake >= 3.18, a C++17 compiler, Eigen3, Python3 (with
+# development headers) and pybind11.
+#
+#   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+#         -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+#   cmake --build build --parallel
+#   ctest --test-dir build --output-on-failure
+#
+# Use Clang (CXX=clang++) to compare unit tests with the baselines, see
+# d5_ta/CMakeLists.txt.
+cmake_minimum_required(VERSION 3.18)
+
+project(dann5 VERSION 3.0.2 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+# the libraries are linked into Python extension modules (shared objects)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+option(DANN5_BUILD_PYTHON_MODULES "Build d5, d5o and d5q Python modules" ON)
+option(DANN5_BUILD_TESTS "Build d5_ta test application and unit tests" ON)
+
+# --- dependencies -----------------------------------------------------------
+# Every dann5 header includes <pybind11/pybind11.h> and the test application
+# embeds the Python interpreter, so Python and pybind11 are always required.
+find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
+find_package(pybind11 CONFIG REQUIRED)
+
+# Eigen3 is header-only. Use its CMake package when installed (apt, brew,
+# vcpkg), otherwise accept an include path, e.g. -DEIGEN3_INCLUDE_DIR=...
+find_package(Eigen3 3.3 NO_MODULE QUIET)
+if(NOT TARGET Eigen3::Eigen)
+    find_path(EIGEN3_INCLUDE_DIR NAMES Eigen/Dense PATH_SUFFIXES eigen3)
+    if(NOT EIGEN3_INCLUDE_DIR)
+        message(FATAL_ERROR "Eigen3 not found: install it or set EIGEN3_INCLUDE_DIR")
+    endif()
+    add_library(Eigen3::Eigen INTERFACE IMPORTED)
+    set_target_properties(Eigen3::Eigen PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${EIGEN3_INCLUDE_DIR}")
+endif()
+
+find_package(Threads REQUIRED)
+
+# --- libraries and modules --------------------------------------------------
+add_subdirectory(dann5)
+
+if(DANN5_BUILD_PYTHON_MODULES)
+    add_subdirectory(d5)
+    add_subdirectory(d5o)
+    add_subdirectory(d5q)
+endif()
+
+if(DANN5_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(d5_ta)
+endif()

@@ -1,5 +1,7 @@
 #include <Qubo.h>
 #include <QcellOps.h>
+#include <algorithm>
+#include <limits>
 
 using namespace dann5;
 using namespace dann5::ocean;
@@ -209,6 +211,58 @@ Qubo QuboTable::qubo(const IoPorts& ports, bool finalized) const
 		}
 	}
 	return dict;
+}
+
+double QuboTable::groundEnergy(const IoPorts& ports) const
+{
+	Index size = mElements.rows();
+	// map each port to a unique node index, so that ports sharing a name
+	// (aliased nodes) always get the same value in the enumeration below
+	vector<size_t> nodeOf(size_t(size), 0);
+	vector<string> names;
+	for (Index at = 0; at < size; at++)
+	{
+		const string& name = (size_t(at) < ports.size()) ? ports[at].name
+														 : mVariables(at);
+		auto found = std::find(names.begin(), names.end(), name);
+		nodeOf[at] = size_t(found - names.begin());
+		if (found == names.end())
+			names.push_back(name);
+	}
+	// enumerate all 2^n assignments of unique nodes (n <= 4 for dann5
+	// tables) and keep the lowest energy E(x) = sum M(r,c) * x(r) * x(c)
+	size_t noNodes = names.size();
+	double ground = std::numeric_limits<double>::max();
+	for (size_t mask = 0; mask < (size_t(1) << noNodes); mask++)
+	{
+		double energy = 0;
+		for (Index r = 0; r < size; r++)
+		{
+			if (((mask >> nodeOf[r]) & 1) == 0) continue;	// x(r) = 0
+			for (Index c = 0; c < size; c++)
+				if ((mask >> nodeOf[c]) & 1)				// x(c) = 1
+					energy += mElements(r, c);
+		}
+		if (energy < ground)
+			ground = energy;
+	}
+	return ground;
+}
+
+double QuboTable::constantEnergy(const IoPorts& ports) const
+{
+	// mirrors qubo(ports, true): an element whose row and column ports are
+	// both 1 is skipped there, as it does not depend on any unknown node
+	double constant = 0;
+	Index cSize = mElements.cols(), rSize = mElements.rows();
+	for (Index r = 0; r < rSize; r++)
+	{
+		if (ports[r].value != 1) continue;
+		for (Index c = 0; c < cSize; c++)
+			if (ports[c].value == 1)
+				constant += mElements(r, c);
+	}
+	return constant;
 }
 
 std::ostream& dann5::ocean::operator<< (std::ostream& stream, const QuboTable& right)

@@ -282,47 +282,68 @@ void modTest()
 {
     Qwhole r(2, "r"), n(4, "n"), d(2, "d");
 
-    /* 3 PROBLEMS with Qfunction expressions and assignments:
-        1. _%0 is used in creation of function expression instead of 'r', so 'r' is not calculated
-        2. _%0 is in functions Qbinder and always will be printed
-        3. Qassignment:operator=() or assign() run bind() whihc sets result variable 'r' to the same size as expression,
-            e.g. 'r' should stay 2 qbits, but expression is 5 qbits
-     */
     Qassign<Qwhole> modAssign = r = n % d;
     cout << modAssign << endl << modAssign.toString(true) << endl;
     
-    QuboCompiler compiler1;
-    modAssign.compile(compiler1);
-    QuboAnalyzer analyzer1(compiler1.qubo());
-    cout << analyzer1.nodesNo() << " nodes & " << analyzer1.branchesNo() << " branches" << endl;
+    QuboCompiler compiler;
+    modAssign.compile(compiler);
+    QuboAnalyzer analyzer(compiler.qubo());
+    cout << analyzer.nodesNo() << " nodes & " << analyzer.branchesNo() << " branches" << endl;
     cout << modAssign.solve() << endl;
     cout << "############################" << endl;
 
-    Qroutine mod("r = n % d"); // {
-    Qwhole f(2, "f");
+    Qbinder modBinder;
+    Qroutine mod("r = n % d"); {
+        Qwhole f(2, "f");
+        modBinder << r << n << d << f;
 
-    mod = n = r + f * d, (r < d), (Qwhole::_1 < d), (Qwhole::_0 < f); //
-    cout << mod << endl << mod.toString(true) << endl;
+        mod = n = r + f * d, (r < d), (Qwhole::_0 < n); //, (Qwhole::_1 < d)
+        cout << mod << endl << mod.toString(true) << endl;
+    }
 
-    QuboCompiler compiler;
-    mod.compile(compiler);
-    QuboAnalyzer analyzer(compiler.qubo());
-    cout << analyzer.nodesNo() << " nodes & " << analyzer.branchesNo() << " branches" << endl;
+    QuboCompiler compiler1;
+    mod.compile(compiler1);
+    QuboAnalyzer analyzer1(compiler1.qubo());
+    cout << analyzer1.nodesNo() << " nodes & " << analyzer1.branchesNo() << " branches" << endl;
      
     std::time_t result_s = std::time(nullptr);
     std::cout << std::asctime(std::localtime(&result_s));
 
     auto solutions = mod.compute();
 
-    Qbinder modBinder;
-    modBinder << r << n << d << f;
     modBinder.add(solutions);
     cout << modBinder << endl;
 
     std::time_t result_e = std::time(nullptr);
     std::cout << std::asctime(std::localtime(&result_e))
         << "duration: " << result_e - result_s << " seconds\n";
-    /***************************************/
+
+    cout << "############################" << endl;
+
+    Qroutine mod1("r = n % d; 1 < d");
+    {
+        Qassign<Qwhole> modAssign1 = r = n % d;
+        mod1 = (Qwhole::_1 < d), modAssign1; //, (Qwhole::_0 < n)
+        cout << mod1 << endl << mod1.toString(true) << endl;
+    }
+    QuboCompiler compiler2;
+    mod1.compile(compiler2);
+    QuboAnalyzer analyzer2(compiler2.qubo());
+    cout << analyzer2.nodesNo() << " nodes & " << analyzer2.branchesNo() << " branches" << endl;
+     
+    result_s = std::time(nullptr);
+    std::cout << std::asctime(std::localtime(&result_s));
+
+    auto mod1Solutions = mod1.compute();
+
+    Qbinder mod1Binder;
+    mod1Binder << r << n << d;
+    mod1Binder.add(mod1Solutions);
+    cout << mod1Binder << endl;
+
+    result_e = std::time(nullptr);
+    std::cout << std::asctime(std::localtime(&result_e))
+        << "duration: " << result_e - result_s << " seconds\n";
 }
 
 int main(int argc, const char * argv[])

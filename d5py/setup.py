@@ -3,22 +3,6 @@
 Created on Wed Dec 22 13:43:58 2021
 
 @author: voya-voja
-
-https://pypi.org/manage/account/
-Username: voya-voja
-Token: ***REMOVED***
-
-To use this API token:
-
-Set your username to __token__
-Set your password to the token value, including the pypi- prefix
-
-For example, if you are using Twine to upload your projects to PyPI, set up your $HOME/.pypirc file like this:
-
-[pypi]
-  username = __token__
-  password = ***REMOVED***
-
 """
 from setuptools import setup, find_packages
 

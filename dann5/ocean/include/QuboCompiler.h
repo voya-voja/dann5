@@ -29,7 +29,11 @@ namespace dann5{
             // constant variables substituted by their values and recalcualtes
             // parameters of linear nodes. If not finalized, creates a full
             // qubo translation without substitutions.
-            QuboCompiler(bool finalized = true) : mFinalized(finalized) {};
+            // "no valid solution" signal
+            // also initialize the ground and constant energy accumulators
+            // QuboCompiler(bool finalized = true) : mFinalized(finalized) {};
+            QuboCompiler(bool finalized = true) : mFinalized(finalized),
+                                    mGroundEnergy(0), mConstantEnergy(0) {};
             
             // Compiles an operation into its QUBO transalation. When the
             // compiler is in finalized mode, creates an executable qubo format
@@ -42,7 +46,32 @@ namespace dann5{
             const Qubo& qubo() const { return mQubo; };
             
             // Resets the compiler into its initial state
-            void reset() { mQubo = Qubo(); };
+            // "no valid solution" signal
+            // the energy accumulators belong to the compiled qubo, so they
+            // are reset together with it
+            void reset() {
+                mQubo = Qubo();
+                mGroundEnergy = 0;
+                mConstantEnergy = 0;
+            };
+
+            // Returns the energy that a valid solution of the last compiled
+            // quantum operation has in the full (not finalized) qubo, i.e.
+            // the sum of ground energies of all compiled Qubo tables
+            double groundEnergy() const { return mGroundEnergy; };
+
+            // Returns the constant energy removed from the compiled qubo by
+            // finalization (substitution of deterministic nodes). It is 0
+            // when the compiler is not in finalized mode.
+            double constantEnergy() const { return mConstantEnergy; };
+
+            // Returns the energy a valid solution must have when the compiled
+            // qubo() is solved, i.e. groundEnergy() - constantEnergy().
+            // A solver whose lowest sample energy is higher than this value
+            // found no assignment that satisfies all rules of the statement.
+            double validEnergy() const {
+                return mGroundEnergy - mConstantEnergy;
+            };
 
             // Returns finalized status mode
             bool finalized() const { return mFinalized; };
@@ -76,6 +105,9 @@ namespace dann5{
         private:
             Qubo mQubo;         // Compiled QUBO
             bool mFinalized;    // Finalized compiler mode
+            // "no valid solution" signal
+            double mGroundEnergy;   // Sum of compiled tables' ground energies
+            double mConstantEnergy; // Sum of energies dropped by finalization
         };
     
         // A specialization of quantum operation compiler that translates the

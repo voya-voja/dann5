@@ -93,6 +93,12 @@ void QuboCompiler::qubo(const QcellOp* pCellOp)
     // create QuboTable rule object for this operand
     QuboTable::Sp pQubo = QTfactory::Instance().create(pCellOp->identifier());
     mQubo += pQubo->qubo(ports, mFinalized);
+    // "no valid solution" signal
+    // keep track of the energy a valid solution must reach for this table,
+    // and of the constant energy the finalization removed from it
+    mGroundEnergy += pQubo->groundEnergy(ports);
+    if (mFinalized)
+        mConstantEnergy += pQubo->constantEnergy(ports);
 }
 
 QuboTable::IoPort QuboCompiler::compile(const QcellOp::Sp& pCellOp)

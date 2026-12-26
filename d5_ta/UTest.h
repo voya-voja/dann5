@@ -30,16 +30,21 @@ namespace dann5test
         // override to execute all unit tests
         virtual void runAll(ostream& out) = 0;
 
+        // Returns true if the last run() finished with "OK", i.e. the test
+        // log matched the baseline file. Used by d5_ut to set its exit code.
+        bool passed() const { return mPassed; };
+
     protected:
         // Provides a unique prefix of the test file name
         virtual string filePrefix() = 0;
 
     private:
         static string mFileDirectory;   // default is 'test//log//'
+        bool mPassed = false;           // status of the last run()
 
         // Runs the test, writing the output into the file provided by filePath.
         // The ouput is compared with a content of the file with extension 
-        // _baseline.log, if present. Returns the status message.
+        // _baseline.txt, which has to be present. Returns the status message.
         string runTest(const string& filePath);
 
         string compareBaseline(const string& filePath);

@@ -43,6 +43,12 @@ namespace dann5 {
         // Override to return quantum evaluations for a compiled quantum statement
         virtual Qevaluations solution(const Qstatement&) = 0;
 
+        // "no valid solution" signal
+        // Returns false when the last solution() call found no assignment
+        // that satisfies the statement. Solvers that can't tell, return true.
+        // Usage: Qsolver::Active()->valid() after statement.compute()/solve()
+        virtual bool valid() const { return true; };
+
     protected:
 
     private:

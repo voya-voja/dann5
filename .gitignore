@@ -389,3 +389,6 @@ d5o_ta/build
 /notebooks/d5o/pyvenv.cfg
 dann5.3.xcworkspace/xcuserdata/nvojinov.xcuserdatad/UserInterfaceState.xcuserstate
 *.xcuserstate
+
+# CMake build folder (see CMakeLists.txt)
+/build/

@@ -142,7 +142,18 @@ PYBIND11_MODULE(d5o, m) {
 		.def("finalized", static_cast<bool (QuboCompiler::*)() const>(&QuboCompiler::finalized),
 								 "Returns finalized status mode")
 		.def("finalized", static_cast<void (QuboCompiler::*)(bool)>(&QuboCompiler::finalized),
-			"Changes finalized status mode and resets the compiler object");
+			"Changes finalized status mode and resets the compiler object")
+		// "no valid solution" signal
+		// the statement terminator ';' above moved after the new definitions
+		//	"Changes finalized status mode and resets the compiler object");
+		.def("groundEnergy", &QuboCompiler::groundEnergy,
+			R"pbdoc(Returns the sum of ground energies of all compiled Qubo
+					 tables, i.e. the full-qubo energy of a valid solution.)pbdoc")
+		.def("constantEnergy", &QuboCompiler::constantEnergy,
+			"Returns the constant energy removed from the qubo by finalization.")
+		.def("validEnergy", &QuboCompiler::validEnergy,
+			R"pbdoc(Returns the energy a valid solution must have when the
+					 compiled qubo is solved.)pbdoc");
 
 /*--- QuboAnalyzer.h definitions ---*/
 	py::class_<QuboAnalyzer, QuboAnalyzer::Sp>(m, "QuboAnalyzer",
@@ -191,6 +202,13 @@ PYBIND11_MODULE(d5o, m) {
 
 		.def("minEnergy", &D5QuboSolver::minEnergy, 
 			"returns minimal evaluated energy")
+		// "no valid solution" signal
+		.def("valid", &D5QuboSolver::valid,
+			R"pbdoc(Returns False when the last solved statement has no valid
+					 solution; the returned samples are then the lowest-energy
+					 compromise, not exact solutions.)pbdoc")
+		.def("validEnergy", &D5QuboSolver::validEnergy,
+			"Returns the energy a valid solution of the last statement must have.")
 		.def("reset", &D5QuboSolver::reset, 
 			R"pbdoc( reset solutions, assessed minimum energy, qubo, and nodes
 					 and branches of analyses)pbdoc");

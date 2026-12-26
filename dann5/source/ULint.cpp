@@ -74,7 +74,6 @@ void ULint::set(size_t at, bool bit)
     size_t atByte = at / 8;
     size_t atBit = at % 8;
     char value = 1 << atBit;
-    bool resize = false;
     if(bit)
     {
         if (atByte >= mValue.size())
@@ -199,7 +198,6 @@ ULint& ULint::operator-=(const ULint & right)
     size_t size = mValue.size(), rSize = right.noBytes();
     if (rSize > size || (rSize == size && mValue[size - 1] < right[size - 1]))
         throw logic_error("Error@ULint:Minuend has to be larger than subtrahend.");
-    Byte carry = 0;
     ULint r(right);
     Range tR(*this, 0, noBits()), rR(r, 0, right.noBits());
     tR -= rR;
@@ -412,10 +410,16 @@ ULint::Iterator& ULint::Iterator::operator^=(bool value)
     Byte& byte = mULint[mAtByte];
     Byte mask = Byte(std::pow(2, mAtBit));
     if (value)
+    {
         if ((byte & mask) == mask)
+        {
             byte &= ~mask;
+        }
         else
+        {
             byte |= mask;
+        }
+    }
         
     return(*this);
 }
@@ -533,7 +537,7 @@ bool ULint::Range::operator==(const Range& right) const
 bool ULint::Range::operator>(const Range& right) const
 {
     size_t size = noBits(), rSize = right.noBits();
-    Iterator rEnd = right.end(), rStart = right.start();
+    Iterator rEnd = right.end();// rStart = right.start();
     Iterator at = mEnd, rAt = rEnd;
     while (size < rSize) { if (*(--at)) return false; rSize--; }
     while (size > rSize) { if (*(--at)) return true; size--; }

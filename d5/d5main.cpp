@@ -1,4 +1,4 @@
-﻿// dllmain.cpp : Defines the entry point for the DLL application.
+// dllmain.cpp : Defines the entry point for the DLL application.
 /*#include "pch.h"
 
 BOOL APIENTRY DllMain( HMODULE hModule,
@@ -1209,7 +1209,10 @@ PYBIND11_MODULE(d5, m) {
 			"Returns an active quantum solver used as a default solver")
 //		.def(py::init<>())
 		.def("solution", &Qsolver::solution,
-			"Override to return quantum evaluations for a compiled quantum statement");
+			"Override to return quantum evaluations for a compiled quantum statement")
+		.def("valid", &Qsolver::valid,
+			R"pbdoc(Returns False when the last solution found no assignment
+					 that satisfies the statement.)pbdoc");
 
 	/*--- Qcompiler.h definitions ---*/
 	py::class_<Qcompiler>(m, "Qcompiler",

@@ -153,14 +153,20 @@ inline D5QuboSolver::SampleElement* Qsolve::clone(D5QuboSolver::SampleElement* p
 /**** dann5 Qubo Solver ****/
 const double D5QuboSolver::cMaxEnergy = numeric_limits<double>::max();
 
+// "no valid solution" signal
+// initialize validity members, a solver is valid until a solved statement
+// proves otherwise
 D5QuboSolver::D5QuboSolver(bool lowest)
-    :QuboAnalyzer(Qubo()), mLowest(lowest), mMinEnergy(cMaxEnergy)
+    :QuboAnalyzer(Qubo()), mLowest(lowest), mMinEnergy(cMaxEnergy),
+     mValid(true), mValidEnergy(cMaxEnergy)
 {
-    
+
 }
 
+// "no valid solution" signal
 D5QuboSolver::D5QuboSolver(const Qubo& qubo, bool lowest)
-	:QuboAnalyzer(qubo), mLowest(lowest), mMinEnergy(cMaxEnergy)
+	:QuboAnalyzer(qubo), mLowest(lowest), mMinEnergy(cMaxEnergy),
+	 mValid(true), mValidEnergy(cMaxEnergy)
 {
 	// solve the provided qubo
     solve();
@@ -176,13 +182,34 @@ Qevaluations D5QuboSolver::solution(const Qstatement& statement)
         reset();
     QuboCompiler compiler;
     statement.compile(compiler);
-    return(solution(compiler.qubo()));
+    // "no valid solution" signal
+    // Solve the compiled qubo, then compare the lowest found energy with the
+    // energy a valid solution must have. The finalized qubo drops constant
+    // terms, so its energies aren't 0 for valid samples; the compiler keeps
+    // track of the expected value in validEnergy().
+    solution(compiler.qubo());
+    mValidEnergy = compiler.validEnergy();
+    // lowest energy among the returned evaluations (in !mLowest mode
+    // mMinEnergy is not maintained by solve())
+    double lowest = cMaxEnergy;
+    for (const auto& evaluation : mSolution)
+        if (evaluation.energy() < lowest)
+            lowest = evaluation.energy();
+    // tolerance for floating point sums of table elements
+    const double cTolerance = 1e-6;
+    mValid = !mSolution.empty() && lowest <= mValidEnergy + cTolerance;
+    return(mSolution);
 }
 
 Qevaluations D5QuboSolver::solution(const Qubo& q)
 {
 	if (mMinEnergy != cMaxEnergy)
 		reset();
+	// "no valid solution" signal
+	// the expected energy of a raw qubo isn't known, so it's treated as valid;
+	// solution(const Qstatement&) re-evaluates validity after this call
+	mValid = true;
+	mValidEnergy = cMaxEnergy;
 	qubo(q);
 	solve();
 	return(mSolution);
@@ -193,6 +220,9 @@ void  D5QuboSolver::reset()
     QuboAnalyzer::reset();
     mSolution.clear();
     mMinEnergy = cMaxEnergy;
+    // "no valid solution" signal
+    mValid = true;
+    mValidEnergy = cMaxEnergy;
 }
 
 void  D5QuboSolver::solve()

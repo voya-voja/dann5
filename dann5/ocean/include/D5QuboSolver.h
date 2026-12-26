@@ -56,7 +56,23 @@ namespace dann5 {
 
             // returns minimal evaluated energy
             double minEnergy() const { return mMinEnergy; };
-            
+
+            // "no valid solution" signal
+            // Returns false when the last solved statement has no valid
+            // solution, i.e. the lowest found energy is higher than the
+            // energy every rule-satisfying assignment must have. The
+            // lowest-energy samples are still returned by solution(), as
+            // they are the best answer for optimization problems with soft
+            // constraints; check valid() before treating them as exact.
+            // Validity is known only when a statement is solved; for
+            // solution(const Qubo&) it stays true, as the expected energy of
+            // a raw qubo isn't known.
+            virtual bool valid() const { return mValid; };
+
+            // Returns the energy a valid solution of the last solved
+            // statement must have, or max double when it isn't known
+            double validEnergy() const { return mValidEnergy; };
+
             // reset solutions and assessed minimum energy, 
             // calls Qanalyzer::reset() to reset qubo, and nodes and branches
             // of analyses
@@ -99,6 +115,10 @@ namespace dann5 {
 			bool	        mLowest;    // Return only evaluations with minimal energy
 			double      	mMinEnergy; // Minimal evaluated energy
             Qevaluations	mSolution;  // Solution evaluations
+            // "no valid solution" signal
+            bool            mValid;       // false, if no valid solution found
+            double          mValidEnergy; // energy of a valid solution, or
+                                          // cMaxEnergy when it isn't known
 		};
 	};
 };

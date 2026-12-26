@@ -282,6 +282,13 @@ void UTestQbool::vertex(ostream& out)
     out << verticesBinder << endl;
 
     // pentagon
+    // The samples are returned either way: dann5 relations such as
+    // 'a != b' used inside a Qbool expression are compiled as soft
+    // constraints, so problems like the pentagon in UTestQbool are solved
+    // as optimizations, where the best answer doesn't satisfy every rule.
+    // The caller decides with valid(): false means the returned samples are
+    // the best compromise, not exact solutions (e.g. 13 % 0, or the modulo
+    // results before the factor width fix).
     out << "==========================================================" << endl;
     out << "a --- d" << endl
         << "|      \\" << endl

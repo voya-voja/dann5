@@ -136,7 +136,23 @@ namespace dann5{
             // port with value 1, its quadratic branches will become leaner elements, e.g.
             // element pair (a/S/, b/1/) is substituted by (a/S/, a/S/) with the same energy
             Qubo qubo(const IoPorts& ports, bool finalized = true) const;
-            
+
+            // "no valid solution" signal
+            // Returns the lowest energy this rule can reach when its ports are
+            // free, i.e. the energy of every valid (rule-satisfying) row of
+            // this Qubo table. Ports with the same name are treated as one
+            // node, so a table such as (a & a) is evaluated correctly.
+            // The sum of ground energies of all compiled tables is the energy
+            // a fully valid solution of a compiled statement must have.
+            double groundEnergy(const IoPorts& ports) const;
+
+            // Returns the constant energy that qubo(ports, true) drops when it
+            // substitutes deterministic ports, i.e. the sum of elements whose
+            // both ports have value 1. Adding it back to a solver's sample
+            // energy gives the energy the sample has in the full (not
+            // finalized) qubo, which is comparable with groundEnergy().
+            double constantEnergy(const IoPorts& ports) const;
+
             ~QuboTable();
             
             // Sends a representation of QuboTable into output stream
