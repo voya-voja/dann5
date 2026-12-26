@@ -22,18 +22,29 @@ using namespace dann5::ocean;
 
 void UTestQint::runAll(ostream& out)
 {
-    out << endl << " --- Initializations ----" << endl;
+    // REVIEW_START: independent test sections
+    // section() writes the same " --- <title> ----" header as before and
+    // restarts the output ids (_&0, _+0, ...), so a change in one section
+    // doesn't renumber the helper nodes of the sections after it
+//  out << endl << " --- Initializations ----" << endl;
+    section(out, "Initializations");
     initialization(out);
-    out << endl << " --- Bitwise Expressions ----" << endl;
+//  out << endl << " --- Bitwise Expressions ----" << endl;
+    section(out, "Bitwise Expressions");
     bitwise(out);
-    out << endl << " --- Arithmetic Expressions ----" << endl;
+//  out << endl << " --- Arithmetic Expressions ----" << endl;
+    section(out, "Arithmetic Expressions");
     arithmetic(out);
-    out << endl << " --- Comparison Expressions ----" << endl;
+//  out << endl << " --- Comparison Expressions ----" << endl;
+    section(out, "Comparison Expressions");
     comparison(out);
-    out << endl << " --- Assignments ----" << endl;
+//  out << endl << " --- Assignments ----" << endl;
+    section(out, "Assignments");
     assignment(out);
-    out << endl << " --- Factorial ----" << endl;
+//  out << endl << " --- Factorial ----" << endl;
+    section(out, "Factorial");
     factorial(out);
+    // REVIEW_END
 }
 
 void UTestQint::initialization(ostream& out)

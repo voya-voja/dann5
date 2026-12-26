@@ -17,6 +17,14 @@ string Qop::Id(const string& outType)
 	return to_string(outIndex);
 }
 
+// REVIEW_START: resettable output ids
+// forget all output indices, so each operation type starts again from 0
+void Qop::ResetIds()
+{
+	gOutputIndices.clear();
+}
+// REVIEW_END
+
 Qop::Qop(size_t noArgs)
 	:mNoInputs(noArgs), mpOutput(nullptr)
 {

@@ -28,6 +28,16 @@ namespace dann5 {
     public:
         static string Id(const string& outType);
 
+        // REVIEW_START: resettable output ids
+        // Restarts the numbering of operation outputs (_+0, _&0, ...).
+        // The ids keep different instances of the same operation apart, so
+        // call it only when no existing statement will be combined with new
+        // ones, e.g. at the start of an independent unit test. Otherwise two
+        // different operations can get the same id and be merged into one
+        // node of the compiled problem, without any error.
+        static void ResetIds();
+        // REVIEW_END
+
         // Qop's shared pointer
         typedef shared_ptr<Qop> Sp;
 

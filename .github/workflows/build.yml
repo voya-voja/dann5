@@ -55,8 +55,14 @@ jobs:
       - name: Build
         run: cmake --build build --parallel
 
+      # REVIEW_START: one CTest test per module
+      # ut_qbit ... ut_qint run as separate tests; --verbose prints each
+      # module's section-by-section report, also for the modules that pass
+      # (--output-on-failure printed only the failing ones)
       - name: Unit tests
-        run: ctest --test-dir build --output-on-failure --timeout 3600
+        # run: ctest --test-dir build --output-on-failure --timeout 3600
+        run: ctest --test-dir build --verbose --timeout 3600
+      # REVIEW_END
 
       # keep the test logs to compare with baselines when a test fails
       - name: Upload test logs

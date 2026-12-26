@@ -38,15 +38,31 @@ namespace dann5test
         // Provides a unique prefix of the test file name
         virtual string filePrefix() = 0;
 
+        // REVIEW_START: independent test sections
+        // Starts a test section: writes the " --- <title> ----" header line
+        // (preceded by an empty line, as before) and restarts the output ids
+        // of operations (Qop::ResetIds), so the section's helper node ids
+        // don't depend on the sections before it. compareBaseline() uses the
+        // header lines to compare and report each section separately.
+        void section(ostream& out, const string& title);
+        // REVIEW_END
+
     private:
         static string mFileDirectory;   // default is 'test//log//'
         bool mPassed = false;           // status of the last run()
 
         // Runs the test, writing the output into the file provided by filePath.
-        // The ouput is compared with a content of the file with extension 
+        // The ouput is compared with a content of the file with extension
         // _baseline.txt, which has to be present. Returns the status message.
         string runTest(const string& filePath);
 
+        // REVIEW_START: per-section baseline comparison
+        // Compares the test log with the baseline section by section and
+        // returns "OK ..." or "ERROR ...", followed by one line per section
+        // with its result. For a failing section it shows the differing line
+        // ranges and the first expected and actual lines. Timing lines
+        // ("Running time:", "Preparation time:") are not compared.
+        // REVIEW_END
         string compareBaseline(const string& filePath);
     };
 };

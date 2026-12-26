@@ -10,11 +10,18 @@
 //      d5_ut              runs all unit tests
 //      d5_ut qbit qwhole  runs selected unit tests by their file prefix
 //
+//  Each module (and each section within it) starts its operation output ids
+//  from 0, so the modules are independent and CTest runs each one as its own
+//  test (ut_qbit, ut_qbool, ...).
+//
 
 #include <iostream>
 #include <memory>
 #include <string>
 #include <vector>
+// REVIEW_START: per-module messages
+#include <chrono>
+// REVIEW_END
 #include <D5QuboSolver.h>
 #include "UTestQbit.h"
 #include "UTestQbool.hpp"
@@ -60,7 +67,20 @@ int main(int argc, const char* argv[])
         for (const string& name : selected) wanted = wanted || name == suite.first;
         if (!wanted) continue;
         run++;
-        cout << suite.second->run() << endl;
+        // REVIEW_START: per-module messages
+        // announce each module before it runs (CI shows the output live) and
+        // report its result, section by section, with its duration
+        // cout << suite.second->run() << endl;
+        cout << "=== " << suite.first << ": running ..." << endl << flush;
+        auto start = chrono::steady_clock::now();
+        string status = suite.second->run();
+        auto seconds = chrono::duration_cast<chrono::seconds>(
+                            chrono::steady_clock::now() - start).count();
+        cout << status << endl
+             << "=== " << suite.first << ": "
+             << (suite.second->passed() ? "PASSED" : "FAILED")
+             << " in " << seconds << " s" << endl << endl << flush;
+        // REVIEW_END
         if (!suite.second->passed())
             failed++;
     }
