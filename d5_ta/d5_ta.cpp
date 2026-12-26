@@ -346,12 +346,65 @@ void modTest()
         << "duration: " << result_e - result_s << " seconds\n";
 }
 
+// REVIEW_START: simpleModTest - small modulo cases the local exact solver can finish
+// Helper: compiles and solves r = n % d, printing size, solutions, validity and time.
+// r should have the same width as d (as in modTest()).
+static void runModCase(const string& title, Qwhole& r, Qwhole& n, Qwhole& d)
+{
+    cout << "=== " << title << " ===" << endl;
+
+    Qassign<Qwhole> modAssign = r = n % d;
+    cout << modAssign << endl;
+
+    // Problem size: the local solver tries all 2^nodes combinations
+    QuboCompiler compiler;
+    modAssign.compile(compiler);
+    QuboAnalyzer analyzer(compiler.qubo());
+    cout << analyzer.nodesNo() << " nodes & " << analyzer.branchesNo() << " branches" << endl;
+
+    std::time_t start = std::time(nullptr);
+    cout << modAssign.solve() << endl;
+    std::time_t end = std::time(nullptr);
+
+    // valid() is false when no sample reaches the valid-solution energy (e.g. d = 0)
+    cout << "valid: " << (Qsolver::Active()->valid() ? "yes" : "NO - no exact solution")
+        << ", duration: " << end - start << " seconds" << endl
+        << "############################" << endl;
+}
+
+// Small modulo cases, fastest first. Expected results from the November 2026 tests:
+//   1. 13 % 3          -> 25 nodes, 1 solution (r = 1)
+//   2. 7 % 0           -> valid: NO (division by zero has no solution)
+//   3. 3q n % 2q d     -> 24 solutions, d = 0 excluded
+//   4. 4q n % 3        -> 29 nodes, 16 solutions (slowest, may take a few minutes)
+void simpleModTest()
+{
+    {   // 1. both values known
+        Qwhole r(2, "r"), n("n", 13), d("d", 3);
+        runModCase("13 % 3", r, n, d);
+    }
+    {   // 2. divisor 0: shows the "no valid solution" signal
+        Qwhole r(2, "r"), n("n", 7), d("d", 0);
+        runModCase("7 % 0", r, n, d);
+    }
+    {   // 3. both unknown, small widths
+        Qwhole r(2, "r"), n(3, "n"), d(2, "d");
+        runModCase("3-qubit n % 2-qubit d", r, n, d);
+    }
+    {   // 4. unknown 4-qubit number, known divisor
+        Qwhole r(2, "r"), n(4, "n"), d("d", 3);
+        runModCase("4-qubit n % 3", r, n, d);
+    }
+}
+// REVIEW_END
+
 int main(int argc, const char * argv[])
 {
     _lf("main");
     Qsolver::Active(D5QuboSolver::Sp(new D5QuboSolver()));
 
-    modTest();
+    simpleModTest();
+//    modTest();
 //    neTest();
 //    unitTests();
 
