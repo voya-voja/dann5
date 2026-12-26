@@ -41,6 +41,7 @@ class Qmod(Qfunction):
         factor = Qwhole(divisor.noqbs(), "factor");
         modXpr = number.assign(reminder + factor * divisor)
         self = self << modXpr << (factor < divisor);
+        print(self)
         return QwholeExpr(self)
     
 mod = Qmod("test")
