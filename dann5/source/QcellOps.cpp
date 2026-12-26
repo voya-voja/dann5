@@ -291,6 +291,19 @@ inline void Qcell2outOp::initialize(const Qdef::Sp& pOut)
 {
     mpAuxiliary = Qop::output()->clone();
     mpAuxiliary->id("?" + id() + Qop::Id("?" + id()));
+    // REVIEW_START: auxiliary output always in superposition
+    // The auxiliary output is a clone of the output. Qnor::operands() and
+    // Qnor::output() set a known output value (0 when an input is 1, 1 when
+    // both inputs are 0) before this runs, so the clone used to inherit that
+    // value. A known auxiliary is wrong: e.g. for x !| 1 the output is 0 and
+    // x may be 0 or 1, but with the auxiliary fixed at 0 the NOR QUBO reduces
+    // to +x, so x = 1 was never a solution (multi-bit NOR lost solutions in
+    // Qbin, Qwhole and Qint). The auxiliary is an internal node and is never
+    // known, so it is always left in superposition.
+    Qcell::Sp pAuxCell = dynamic_pointer_cast<Qcell>(mpAuxiliary);
+    if (pAuxCell != nullptr)
+        pAuxCell->value(cSuperposition);
+    // REVIEW_END
 }
 
 Qdefs Qcell2outOp::outputs() const
