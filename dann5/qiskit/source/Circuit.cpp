@@ -803,11 +803,18 @@ string HalfAdderCircuit::draw() const
 }
 
 /****  Adder Operation Circuit ****/
-size_t AdderCircuit::gAuxCounter = 0;
+// REVIEW: helper names restart with Qop::ResetIds (see AuxRegName())
+//size_t AdderCircuit::gAuxCounter = 0;
 
 string AdderCircuit::AuxRegName()
 {
-    string name = "_+" + to_string(gAuxCounter++);
+    // REVIEW_START: helper names restart with Qop::ResetIds
+    // The static counter was never reset, so the names of the same circuit
+    // depended on everything compiled before it; Qop::Id is restarted by
+    // Qop::ResetIds, like the ids of operation outputs
+    //string name = "_+" + to_string(gAuxCounter++);
+    string name = "_+" + Qop::Id("adder circuit");
+    // REVIEW_END
     return name;
 }
 

@@ -797,7 +797,8 @@ namespace dann5 {
             virtual Instructions create(const Qubits& arguments) const;
 
         private:
-            static size_t gAuxCounter;
+            // REVIEW: helper names restart with Qop::ResetIds (Qop::Id)
+            //static size_t gAuxCounter;
 
             static string AuxRegName();
         };
