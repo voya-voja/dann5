@@ -61,7 +61,8 @@ Qfunction::Qfunction(const string& name, const Qstatements& statements,
 
 Qfunction::Qfunction(const Qfunction& right)
 : QnaryOp(right), mVariables(right.mVariables),
-    mPrintParentheses(right.mPrintParentheses)
+    mPrintParentheses(right.mPrintParentheses),
+    mResultId(right.mResultId) // REVIEW: add() renames the result variable
 {
 }
 
@@ -88,6 +89,19 @@ string Qfunction::declaration() const
 }
 
 void Qfunction::add(const Qevaluations& evaluations) {
+    // REVIEW_START: add() renames the result variable
+    // The result variable is renamed to the function output's id after the
+    // solutions are added, so it prints as the assignee (e.g. r). A second
+    // add(), after reset(), looked for the renamed id (r0, r1, ...), which no
+    // sample has, and printed U: add the solutions under its own id again.
+    if (mVariables.size() > 0 && mVariables[0] != nullptr)
+    {
+        if (mResultId.empty())
+            mResultId = mVariables[0]->id();
+        else
+            mVariables[0]->id(mResultId);
+    }
+    // REVIEW_END
     mVariables.add(evaluations);
     // set the result output variable to same id as output id
     // finishing the re-id of output variable started in

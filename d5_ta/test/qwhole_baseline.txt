@@ -1556,17 +1556,25 @@ r\2b:2\ n\4b:11\ d\2b:3\ f\2b:3\
  --- Modulo: compromise ----
 7 % 0 has no remainder (division by 0). The solver returns its
 best compromise and valid() is false:
-r\1q:U\ = n\3q:7\ % d\1q:0\
-9 nodes & 6 branches
+r\2q:U\ = n\3q:7\ % d\1q:0\
+11 nodes & 9 branches
 #! NO EXACT SOLUTION: no combination satisfies the statement; the solver's best compromise is printed. Qsolver::valid() should be false.
-r\1b:1\ n\3b:7\ d\1b:0\ 
-r\1b:1\ n\3b:7\ d\1b:0\ 
-r\1b:1\ n\3b:7\ d\1b:0\ 
-r\1b:1\ n\3b:7\ d\1b:0\ 
-r\1b:1\ n\3b:7\ d\1b:0\ 
-r\1b:1\ n\3b:7\ d\1b:0\ 
-r\1b:1\ n\3b:7\ d\1b:0\ 
-r\1b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
+r\2b:1\ n\3b:7\ d\1b:0\ 
  valid: false
 
  --- Prime numbers ----

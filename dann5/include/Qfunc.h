@@ -219,6 +219,12 @@ namespace dann5
         // the biggest noqbs
         virtual size_t resizeArguments();
 
+        // REVIEW_START: an assigned modulo keeps the assignee's width
+        // Removes the function's logic and variables, so that refresh() can
+        // build them again (e.g. QwholeMod, for an assignee's width)
+        void clearLogic() { cells().clear(); mVariables = Qbinder(); mResultId = ""; };
+        // REVIEW_END
+
         // Compiles a quantum operation logic and creates a list of quantum
         // atomicity function shared-pointers. The size of list is defined by the
         // highest number-of-qbits of compiled operations, i.e. its noqbs().
@@ -246,6 +252,9 @@ namespace dann5
     private:
         bool    mPrintParentheses; // print partheses when a function
         Qbinder mVariables;    // contins function inputs and output
+        // REVIEW: the result variable's own id, which add() renames to the
+        // function output's id after adding the solutions
+        string  mResultId;
     };
 
     // Insert string representation of a Q routine into an output stream

@@ -92,6 +92,32 @@ namespace
 };
 // REVIEW_END
 
+// REVIEW_START: an assigned modulo keeps the assignee's width
+void QwholeMod::output(const Qdef::Sp& pOut, size_t forBit)
+{
+    // the assignee's declared width: bind() may have extended it with 0 Q
+    // bits to the function's width, keeping its printed width
+    Qnary::Sp pAssignee = dynamic_pointer_cast<Qnary>(pOut);
+    Qdefs ins = Qop::inputs();
+    if (forBit == cAllBits && pAssignee != nullptr && Qop::output() != nullptr
+        && ins.size() == 2)
+    {
+        size_t width = pAssignee->printedWidth();
+        if (width > 0 && width != mBuiltWidth && mOrigInputs.size() == 2)
+        {   // build the modulo again with a remainder of the assignee's width,
+            // from the inputs as they were before refresh() resized them
+            mRemainderWidth = width;
+            Qdefs fresh;
+            for (auto pIn : mOrigInputs) fresh.push_back(pIn->clone());
+            Qop::inputs() = fresh;
+            clearLogic();
+            refresh();
+        }
+    }
+    Qfunction::output(pOut, forBit);
+}
+// REVIEW_END
+
 string QwholeMod::toString(bool decomposed, size_t forBit) const
 {
     if (decomposed) return Qfunction::toString(decomposed, forBit);
@@ -115,7 +141,14 @@ void QwholeMod::refresh()
     // Qwhole factor(ins[0]->noqbs(), createOutId());
     Qwhole factor(factorSize(ins[0], ins[1]), createOutId());
     // REVIEW_END
-    out.resize(ins[1]->noqbs());
+    // REVIEW_START: an assigned modulo keeps the assignee's width
+    // keep the inputs as they are before the logic below resizes them
+    if (mOrigInputs.empty())
+        for (auto pIn : ins) mOrigInputs.push_back(pIn->clone());
+    mBuiltWidth = mRemainderWidth > 0 ? mRemainderWidth : ins[1]->noqbs();
+    //out.resize(ins[1]->noqbs());
+    out.resize(mBuiltWidth);
+    // REVIEW_END
 
     Qfunction::refresh();
 
