@@ -275,8 +275,13 @@ namespace
         bool mRounding;
     };
 
-    // a counter for the names of the new variables of truncations
-    size_t& truncationCount() { static size_t count = 0; return count; }
+    // REVIEW_START: truncation ids reset with Qop::ResetIds
+    // the names of a truncation's new variables are numbered by Qop::Id,
+    // which Qop::ResetIds restarts, like the ids of operation outputs; this
+    // counter was never reset, so the names depended on the tests run before
+    // // a counter for the names of the new variables of truncations
+    // size_t& truncationCount() { static size_t count = 0; return count; }
+    // REVIEW_END
 }
 
 Qop::Sp division(const Operand& left, const Operand& right, size_t quotientFraction)
@@ -313,8 +318,12 @@ Qop::Sp truncation(const Operand& value, size_t fraction, bool rounding)
         v = Operand{ dynamic_pointer_cast<Qdef>(pSum), v.fraction, v.isSigned, true };
     }
     size_t dropped = v.fraction - fraction;
-    size_t at = truncationCount()++;
-    string id = "_trunc" + to_string(at), restId = "_rest" + to_string(at);
+    // REVIEW_START: truncation ids reset with Qop::ResetIds
+    // size_t at = truncationCount()++;
+    // string id = "_trunc" + to_string(at), restId = "_rest" + to_string(at);
+    string at = Qop::Id("_trunc");
+    string id = "_trunc" + at, restId = "_rest" + at;
+    // REVIEW_END
     // the truncated value: the Q bits below 2^-fraction are known 0; a signed
     // one gets a Q bit more, as rounding down can go below the value's range
     size_t width = valueCells(v.def).size() + (v.isSigned ? 1 : 0);
