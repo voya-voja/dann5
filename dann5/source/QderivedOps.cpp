@@ -298,37 +298,6 @@ void QsubtractQints::add(const Qevaluations& samples)
         carryover->add(samples);
 }
 
-string QsubtractQints::solution(size_t atEvltn) const
-{
-    // REVIEW_START: signed subtraction
-    // The difference is exact now (see refreshOnInputs), so the printed
-    // result needs no correction from the last two carry Q bits.
-    return Qop::solution(atEvltn);
-    // REVIEW_END
-    string opStr(Qop::solution(atEvltn));
-
-    Qbit& lastCarryoverBit = *dynamic_pointer_cast<Qbit>(mCarryoverBits[1]);
-    Qbit& last2CarryoverBit = *dynamic_pointer_cast<Qbit>(mCarryoverBits[0]);
-
-    // when carryover last bit != carryover 2nd last bit
-    Qvalue lastValue = lastCarryoverBit.solutionValue(atEvltn);
-    Qvalue last2Value = last2CarryoverBit.solutionValue(atEvltn);
-    if (lastValue != last2Value)
-    {
-        Qint::Sp pOut = static_pointer_cast<Qint>(Qop::output());
-        long long outValue = pOut->solutionValue(atEvltn);
-        size_t size = pOut->noqbs();
-        Bits bOut(outValue);
-        // when last carryover bit == 1 add to the result (output) n-th bit = 1
-        // when 2nd last carryover bit == 1 add to the result (output) n-th bit = 0
-        bOut[size] = lastValue == 0;
-        Qint correct(size, pOut->id(), bOut);
-        // replace result value
-        size_t index = opStr.find(";");
-        opStr = correct.toString() + opStr.substr(index, opStr.size() - index);
-    }
-    return opStr;
-}
 
 void QsubtractQints::refreshOnInputs()
 {
@@ -367,4 +336,4 @@ void QsubtractQints::refreshOnOutput()
         Qbit carryoverBit(Qaddition::Carry::Symbol(pOut->id() + to_string(at)));
         mCarryoverBits.push_back(carryoverBit.clone());
     }
-}
+}

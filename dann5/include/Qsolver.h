@@ -113,7 +113,10 @@ namespace dann5 {
         Qsolver() {};
         
         // destructor
-        ~Qsolver() {};
+        // REVIEW_START: virtual destructor
+        // ~Qsolver() {};
+        virtual ~Qsolver() {};
+        // REVIEW_END
 
         // Override to return quantum evaluations for a compiled quantum statement
         virtual Qevaluations solution(const Qstatement&) = 0;

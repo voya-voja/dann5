@@ -45,7 +45,10 @@ namespace dann5 {
                 mpAssignee(right.mpAssignee), mpExpr(right.mpExpr) {};
 
         // destructor
-        ~Qassignment() {};
+        // REVIEW_START: virtual destructor
+        // ~Qassignment() {};
+        virtual ~Qassignment() {};
+        // REVIEW_END
 
         // Override to return a Q assignment shared pointer to a clone of
         // this Q assignmnet
@@ -342,4 +345,4 @@ namespace dann5 {
     };
 };
 
-#endif /* Qassign_h */
+#endif /* Qassign_h */

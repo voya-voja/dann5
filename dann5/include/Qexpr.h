@@ -48,7 +48,10 @@ namespace dann5 {
             : Qstatement(right), mpRoot(right.mpRoot) {};
 
         // destructor
-        ~Qexpression() {};
+        // REVIEW_START: virtual destructor
+        // ~Qexpression() {};
+        virtual ~Qexpression() {};
+        // REVIEW_END
 
         // Override to return a shared_pointer to a cloned instance of this
         // Q expression
@@ -470,4 +473,4 @@ namespace dann5 {
     };
 };
 
-#endif /* Qexpr_h */
+#endif /* Qexpr_h */

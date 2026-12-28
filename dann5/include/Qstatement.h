@@ -38,7 +38,12 @@ namespace dann5 {
         Qstatement(const Qstatement&);
 
         // desruct the Q statement with its members
-        ~Qstatement();
+        // REVIEW_START: virtual destructor
+        // virtual: a derived Q statement deleted through a Qstatement pointer
+        // (e.g. unique_ptr<Qstatement>) runs its own destructor too
+        // ~Qstatement();
+        virtual ~Qstatement();
+        // REVIEW_END
 
         // Override to compile this Q statement to generate quantum solver code
         virtual void compile(Qcompiler& compiler) const = 0;
@@ -99,4 +104,4 @@ namespace dann5 {
     typedef vector<Qstatement::Sp> Qstatements;
 };
 
-#endif /* Qstatement_h */
+#endif /* Qstatement_h */

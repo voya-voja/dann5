@@ -23,6 +23,12 @@ namespace dann5
     public:
         // Default constructor
         Qcompiler() {};
+
+        // REVIEW_START: virtual destructor
+        // a derived compiler deleted through a Qcompiler pointer runs its
+        // own destructor too
+        virtual ~Qcompiler() {};
+        // REVIEW_END
         
         // A method to be executed by active Qsolver when solving a quantum
         // statement.

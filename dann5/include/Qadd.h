@@ -98,9 +98,8 @@ namespace dann5 {
         // the nodes should correspond to carryover this Q add operation
         virtual void add(const Qevaluations& samples);
 
-        // Returns a string representation of a solution value of this
-        // Qnary-operation for an evaluation at 'atEvltn'
-        virtual string solution(size_t atEvltn) const;
+        // REVIEW: solution() removed; the result is exact, so the one of
+        // QnaryOp (Qop::solution) is used
 
     protected:
         // Equalizes the size of addition input arguments and calls 
@@ -129,4 +128,4 @@ namespace dann5 {
     };
 };
 
-#endif /* Qadd_h */
+#endif /* Qadd_h */
