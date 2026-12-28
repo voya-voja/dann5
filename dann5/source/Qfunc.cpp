@@ -262,8 +262,16 @@ void Qfunction::Compiler::add(QcellOp::Sp pOp, size_t at)
             else
             {
                 size_t inNoQbs = pNaryIn->noqbs();
+                // REVIEW_START: operands are extended, not given new unknowns
+                // A statement of the function needs one more Q bit than this
+                // argument has. resize() added a Q bit in superposition, i.e.
+                // a new unknown, so an argument silently became a wider
+                // variable (x\3q printed as x\5q in comparisons). extend()
+                // adds 0 (Q whole) or the sign Q bit (Q integer) instead.
                 if(at == inNoQbs)
-                    pNaryIn->resize(inNoQbs + 1);
+                    pNaryIn->extend(inNoQbs + 1);
+                    //pNaryIn->resize(inNoQbs + 1);
+                // REVIEW_END
                 atomicIns.push_back(as_const(*pNaryIn)[at]);
             }
         }
@@ -275,8 +283,11 @@ void Qfunction::Compiler::add(QcellOp::Sp pOp, size_t at)
         else
         {
             size_t outNoQbs = pNaryOut->noqbs();
+            // REVIEW_START: operands are extended, not given new unknowns
             if(at == outNoQbs)
-                pNaryOut->resize(outNoQbs + 1);
+                pNaryOut->extend(outNoQbs + 1);
+                //pNaryOut->resize(outNoQbs + 1);
+            // REVIEW_END
             pAtomicOut = as_const(*pNaryOut)[at];
         }
         pAtomicity->operands(pAtomicOut, atomicIns);

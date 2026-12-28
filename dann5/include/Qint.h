@@ -78,6 +78,17 @@ namespace dann5 {
         // the new size.
         virtual void resize(size_t size, Qvalue value = cSuperposition);
 
+        // REVIEW_START: sign extension
+        // Extends this Q integer to 'size' Q bits by repeating its sign Q bit
+        // (the same node, so no new unknowns): x\3q = x2 x1 x0 extended to 5
+        // Q bits is x2 x2 x2 x1 x0, which keeps its value in two's complement.
+        virtual void extend(size_t size);
+
+        // The number of Q bits to print: as defined (default), without the Q
+        // bits that repeat the sign Q bit; as calculated, all Q bits
+        size_t printedWidth(bool asDefined = true) const;
+        // REVIEW_END
+
         // Return a Q int representation when forBit is cAllBits.
         // Otherwise, return a string representation of a Q cell at the specified
         // forBit
@@ -230,4 +241,4 @@ namespace dann5 {
     };
 };
 
-#endif /* Qint_h */
+#endif /* Qint_h */

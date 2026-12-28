@@ -3,6 +3,8 @@
 # Unit test suites shared by d5_ta and d5_ut
 set(D5_UTEST_SOURCES
     UTest.cpp
+    UTestBaseline.cpp  # REVIEW: baseline comparison classes
+    UTestSection.cpp   # REVIEW: unit-test sections
     UTestQbit.cpp
     UTestQbool.cpp
     UTestQbin.cpp
@@ -31,7 +33,11 @@ target_link_libraries(d5_ut PRIVATE dann5_core dann5_ocean pybind11::embed)
 #          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 # set_tests_properties(unit_tests PROPERTIES TIMEOUT 3600)
 foreach(suite qbit qbool qbin qwhole qint)
-    add_test(NAME ut_${suite} COMMAND d5_ut ${suite}
+    # REVIEW: the tests use the exact elimination solver (D5ElimSolver); the
+    # exhaustive solver can't finish the qint suite. Run 'd5_ut --solver
+    # exhaustive <suite>' to compare.
+    #add_test(NAME ut_${suite} COMMAND d5_ut ${suite}
+    add_test(NAME ut_${suite} COMMAND d5_ut --solver elim ${suite}
              WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
     # the qwhole and qint suites solve large problems with the exact solver
     set_tests_properties(ut_${suite} PROPERTIES TIMEOUT 3600)

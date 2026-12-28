@@ -85,6 +85,36 @@ namespace dann5 {
         // storage space takes place.
         virtual void resize(size_t size, Qvalue value = cSuperposition);
 
+        // REVIEW_START: extend an operand without new unknowns
+        // Extends this Q nary to 'size' Q bits the way a number is extended:
+        // the new Q bits are 0. Unlike resize(), it never adds Q bits in
+        // superposition, so an unknown variable keeps its declared range.
+        // Q integer overrides it to repeat the sign Q bit.
+        virtual void extend(size_t size);
+
+        // Extends this Q nary to 'size' Q bits by repeating its top Q bit (the
+        // same node): the sign extension of a two's complement value
+        void repeatTop(size_t size);
+
+        // The number of Q bits to print. As defined (default): the width
+        // before the first extend() or repeatTop(), e.g. n\4q extended to 6 Q
+        // bits for a modulo prints as n\4q. As calculated (asDefined false):
+        // all Q bits used in the calculation, n\6q.
+        size_t printedWidth(bool asDefined = true) const {
+            return (asDefined && mPrintedWidth > 0) ? mPrintedWidth : mCells.size(); };
+
+        // Sets whether toString() and solution() print widths as defined
+        // (default) or as calculated, e.g. before printing the number of
+        // nodes and branches of a compiled statement:
+        //   Qnary::PrintAsDefined(false);
+        //   cout << statement << endl << nodes << " nodes & " ...;
+        //   Qnary::PrintAsDefined(true);
+        static void PrintAsDefined(bool asDefined) { AsDefinedSetting() = asDefined; };
+
+        // Returns true if widths are printed as defined (the default)
+        static bool PrintAsDefined() { return AsDefinedSetting(); };
+        // REVIEW_END
+
         // Return a Q nary string representation when forBit is cAllBits.
         // Otherwise, return a string representation of a Q cell at the specified
         // forBit
@@ -176,6 +206,10 @@ namespace dann5 {
         void initCells(const Qcells& cells);
 
         Qcells mCells;
+        // REVIEW: the width before the first extension, 0 if never extended
+        size_t mPrintedWidth = 0;
+        // REVIEW: the print setting of PrintAsDefined() (inline, header only)
+        static bool& AsDefinedSetting() { static bool asDefined = true; return asDefined; };
     };
 
     // An std::vector containing a list of shared pointers pointing to
@@ -190,4 +224,4 @@ namespace dann5 {
     };
 };
 
-#endif /* Qnary_h */
+#endif /* Qnary_h */

@@ -18,6 +18,8 @@ unique_ptr<Logger> Logger::gpSingleton;
 /**** A global instance of  active Q solver ****/
 Qsolver::Sp Qsolver::gpActive = nullptr;
 
+// REVIEW: the solver registry is inline in Qsolver.h (switching between solvers)
+
 /*** Quantum Cell Operations Factory ***/
 #ifdef _WINDOWS
 Factory<string, QcellOp> Factory<string, QcellOp>::gFactory;

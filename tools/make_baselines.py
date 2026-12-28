@@ -55,6 +55,13 @@ def make(log_path, kind):
         st = o.statement_of(b.header)
         text = (st[1] if st and st[0] != "CONSTRAINTS" else b.header.strip())
         if verdict == "wrong" and info and info["expected"] == [] \
+                and kind != "qbin" and kind != "qbool":
+            replace[first] = (count, [
+                "#! NO EXACT SOLUTION: no combination satisfies the statement; "
+                "the solver's best compromise is printed. Qsolver::valid() "
+                "should be false."] + [t for _, t in b.solutions])
+            report.append(("no exact solution", b.section, b.start, text, details))
+        elif verdict == "wrong" and info and info["expected"] == [] \
                 and kind != "qbool":
             # exact math leaves no solution only because operands of different
             # widths are zero-extended: an open semantic question, not a bug yet

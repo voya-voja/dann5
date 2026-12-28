@@ -53,20 +53,34 @@ namespace dann5 {
         // Return a quantum equal operand representation with substitute operation 
         // as one of the operands when decomposed.
         // Otherwise, return a string representation of a Q derived operation
+        // REVIEW_START: minuend that is an operation
+        // When the first operand (e.g. the minuend 6 * s in 6 * s - 1) is an
+        // operation, its logic is written before the equation
+        //virtual string toString(bool decomposed = false,
+        //    size_t forBit = cAllBits) const
+        //{
+        //    if (decomposed) return mEq.toString(decomposed, forBit);
+        //    return QnaryOp::toString(decomposed, forBit);
+        //};
         virtual string toString(bool decomposed = false,
-            size_t forBit = cAllBits) const
-        {
-            if (decomposed) return mEq.toString(decomposed, forBit);
-            return QnaryOp::toString(decomposed, forBit);
-        };
+            size_t forBit = cAllBits) const;
+        // REVIEW_END
 
         // Compiles this quantum derived operation to generate quantum solver
         // code by compiling quantum equation with substitute operation as an
         // argument
-        virtual void compile(Qcompiler& compiler) const
-        {
-            return mEq.compile(compiler);
-        };
+        // REVIEW_START: minuend that is an operation
+        // ... and the first operand's operation, when it is one
+        //virtual void compile(Qcompiler& compiler) const
+        //{
+        //    return mEq.compile(compiler);
+        //};
+        virtual void compile(Qcompiler& compiler) const;
+
+        // Returns the first operand's operation (e.g. 6 * s in 6 * s - 1), or
+        // nullptr when the first operand is a variable
+        QnaryOp::Sp firstOperandOp() const;
+        // REVIEW_END
 
         // returns a reference to quantum equal operator
         const QnaryEq& equalOp() const { return mEq; };
@@ -84,6 +98,9 @@ namespace dann5 {
         // Refreshes QnaryOp cells, equal operator and substitute operation 
         // logic outputs are added
         virtual void refreshOnOutput();
+        // REVIEW: makes the Q cell at bit 0 compile the equation, so that a
+        // derived operation nested in another operation is compiled
+        void linkEquation();
 
     private:
         QnaryEq mEq;	// QnaryEq operator is used to form derived expression
@@ -118,6 +135,20 @@ namespace dann5 {
     };
 
     // A quantum divide is a specific implementation of a Q derived operation
+    // REVIEW_START: signed multiplication
+    // A Q integer division uses the Q integer (signed) multiplication as its
+    // substitute operation
+    class QdivideQints : public QderivedOp
+    {
+    public:
+        typedef shared_ptr<QdivideQints> Sp;
+        QdivideQints();
+        QdivideQints(const QdivideQints& right) : QderivedOp(right) {};
+        ~QdivideQints() {};
+        virtual Qdef::Sp clone() const { return Qdef::Sp(new QdivideQints(*this)); };
+    };
+    // REVIEW_END
+
     class Qdivide : public QderivedOp
     {
     public:
@@ -185,4 +216,4 @@ namespace dann5 {
     };
 };
 
-#endif /* QderivedOps_h */
+#endif /* QderivedOps_h */

@@ -12,6 +12,7 @@
 #include <pybind11/pybind11.h>
 
 #include <utility>
+#include <type_traits> // REVIEW: Qexpr::arithmeticOp
 
 #include <Qstatement.h>
 #include <Qop.h>
@@ -26,6 +27,9 @@
 using namespace std;
 
 namespace dann5 {
+
+    // REVIEW: forward declaration used by Qexpr::arithmeticOp
+    class Qint;
     // A Quantum expression is a Q statement
     class Qexpression : public Qstatement
     {
@@ -435,7 +439,28 @@ namespace dann5 {
 
         inline Qexpr<Q_Type> arithmeticOp(const Qdef::Sp& pRdef,
                                                     const string& mark) const {
-            QnaryOp::Sp pOp = Factory<string, QnaryOp>::Instance().create(mark);
+            // REVIEW_START: Q integer expressions use Q integer operations
+            // The factory creates the Q whole (unsigned) addition and
+            // subtraction for '+' and '-'. Qint::operator+ and operator- use
+            // QaddQints and QsubtractQints, but an expression of Q integers
+            // ((x + y) + z) used the unsigned ones, so a chained sum of Q
+            // integers mixed signed and unsigned additions.
+            //QnaryOp::Sp pOp = Factory<string, QnaryOp>::Instance().create(mark);
+            QnaryOp::Sp pOp = nullptr;
+            if constexpr (std::is_same<Q_Type, Qint>::value)
+            {
+                if (mark == Qadd::cMark())
+                    pOp = QnaryOp::Sp(new QaddQints());
+                else if (mark == Qsubtract::cMark())
+                    pOp = QnaryOp::Sp(new QsubtractQints());
+                else if (mark == Qmultiply::cMark())
+                    pOp = QnaryOp::Sp(new QmultiplyQints());
+                else if (mark == Qdivide::cMark())
+                    pOp = QnaryOp::Sp(new QdivideQints());
+            }
+            if (pOp == nullptr)
+                pOp = Factory<string, QnaryOp>::Instance().create(mark);
+            // REVIEW_END
             Q_Type out(pOp->createOutId());
             pOp->operands(out.clone(),
                                 {as_const(*this).rootDef()->clone(), pRdef});
@@ -445,4 +470,4 @@ namespace dann5 {
     };
 };
 
-#endif /* Qexpr_h */
+#endif /* Qexpr_h */

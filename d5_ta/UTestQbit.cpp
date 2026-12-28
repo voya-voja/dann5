@@ -16,38 +16,14 @@ using namespace dann5test;
 
 using namespace dann5;
 using namespace dann5::ocean;
+#include "UTestSection.h" // REVIEW: unit-test sections
 
-void UTestQbit::runAll(ostream& out)
-{
-    // REVIEW_START: independent test sections
-    // section() writes the same " --- <title> ----" header as before and
-    // restarts the output ids (_&0, _+0, ...), so a change in one section
-    // doesn't renumber the helper nodes of the sections after it
-//  out << endl << " --- Initializations ----" << endl;
-    section(out, "Initializations");
-    initialization(out);
-//  out << endl << " --- Bitwise Expressions ----" << endl;
-    section(out, "Bitwise Expressions");
-    bitwise(out);
-//  out << endl << " --- Comparison Expressions ----" << endl;
-    section(out, "Comparison Expressions");
-    comparison(out);
-//  out << endl << " --- Assignments ----" << endl;
-    section(out, "Assignments");
-    assignment(out);
-//  out << endl << " --- Equal Expressions vs. Assignments ----" << endl;
-    section(out, "Equal Expressions vs. Assignments");
-    eq_asign(out);
-//  out << endl << " --- Friends & enemies problem ----" << endl;
-    section(out, "Friends & enemies problem");
-    friends_enemies(out);
-//  out << endl << " --- Vertex problem ----" << endl;
-    section(out, "Vertex problem");
-    vertex(out);
-    // REVIEW_END
-}
+// REVIEW_START: unit-test sections as function objects
+// Each test method of this suite became the operator() of a section
+// (see UTestSection.h); the bodies are unchanged. The constructor adds
+// the sections in the order runAll() ran them.
 
-void UTestQbit::initialization(ostream& out)
+template<> void dann5test::InitUTest<Qbit>::operator()(ostream& out)
 {
     // Default constructor initializes Q bit with an empty id and
     // superposition value, plus initialize Q bit with a given id
@@ -83,7 +59,7 @@ void UTestQbit::initialization(ostream& out)
     out << "After the copy of 'a' is set to S => " << cQbit.toString() << endl;
 }
 
-void UTestQbit::assignment(ostream& out)
+template<> void dann5test::AssignmentUTest<Qbit>::operator()(ostream& out)
 {
     Qbit r("r"), x("x");
     Qassign<Qbit> qbitAssign = r = x;
@@ -164,7 +140,7 @@ void UTestQbit::assignment(ostream& out)
         << endl << qbitA3.solve();
 }
 
-void UTestQbit::bitwise(ostream& out)
+template<> void dann5test::BitwiseUTest<Qbit>::operator()(ostream& out)
 {
     Qbit x("x"), y("y", 5), _0("_0", 0), _1("_1", 1);
     
@@ -218,7 +194,7 @@ void UTestQbit::bitwise(ostream& out)
     out << " resulting in :" << endl << qbExpr.solve() << endl;
 }
 
-void UTestQbit::comparison(ostream& out)
+template<> void dann5test::ComparisonUTest<Qbit>::operator()(ostream& out)
 {
     Qbit a("a"), r("r"), b("b"), x("x"), y("y"), z("z"),
         _0("_0", 0), _1("_1", 1);
@@ -263,7 +239,7 @@ void UTestQbit::comparison(ostream& out)
         << xNeLe.solve() << endl;
 }
 
-void UTestQbit::eq_asign(ostream& out)
+template<> void dann5test::EqAssignUTest<Qbit>::operator()(ostream& out)
 {
     Qbit a("a"), r("r"), b("b"), x("x"), y("y"), z("z"),
         _0("_0", 0), _1("_1", 1);
@@ -302,7 +278,7 @@ void UTestQbit::eq_asign(ostream& out)
         << endl << axUl.solve() << endl;
 }
 
-void UTestQbit::friends_enemies(ostream& out)
+template<> void dann5test::FriendsEnemiesUTest<Qbit>::operator()(ostream& out)
 {
     Qbit x("xaviar"), y("yolanda"), z("zeke"), w("wanda");
     Qassign<Qbit> abFnEs = Qbit::_1 = (x.alike(y) & (y ^ z) & z.alike(w));
@@ -315,7 +291,7 @@ void UTestQbit::friends_enemies(ostream& out)
         << fNe << endl;
 }
 
-void UTestQbit::vertex(ostream& out)
+template<> void dann5test::VertexUTest<Qbit>::operator()(ostream& out)
 {
     const size_t noVertices = 5;
     Qbit _1("_1", 1), _0("_0", 0), vertices[noVertices];
@@ -333,6 +309,25 @@ void UTestQbit::vertex(ostream& out)
         << "|     |" << endl
         << "|     |" << endl
         << "b --- c" << endl;
+    // REVIEW_START: the square with all 4 edges, then with 3 edges
+    {
+        Qexpr<Qbit> fullSV = (vertices[0] ^ vertices[1]) & (vertices[1] ^ vertices[2])
+                          & (vertices[2] ^ vertices[3]) & (vertices[3] ^ vertices[0]);
+        Qassign<Qbit> afullSV = _1 = fullSV;
+        QuboCompiler fullCompiler; afullSV.compile(fullCompiler);
+        QuboAnalyzer fullAnalyzer(fullCompiler.qubo());
+        out << endl << "---- Square a-b-c-d with all 4 edges, equation:" << endl
+            << afullSV.toString() << endl << "     " << fullAnalyzer.nodesNo()
+            << " nodes and " << fullAnalyzer.branchesNo() << " branches" << endl;
+        verticesBinder.reset(); verticesBinder.add(afullSV.compute());
+        out << "---- Square a-b-c-d with all 4 edges, solutions:" << endl
+            << verticesBinder << endl;
+        out << "The same square with 3 edges: c-d is left out. In the path" << endl
+            << "d-a-b-c the values alternate, so c != d anyway: both" << endl
+            << "descriptions have the same solutions, and the shorter one has" << endl
+            << "a smaller QUBO, which matters for a solver's limits." << endl;
+    }
+    // REVIEW_END
     Qexpr<Qbit> xbSV = ((vertices[0] ^ vertices[1])
                         & (vertices[0] ^ vertices[3])
                         & (vertices[2] ^ vertices[1]));
@@ -340,6 +335,11 @@ void UTestQbit::vertex(ostream& out)
     QuboCompiler compiler; axbSV.compile(compiler);
     out << endl << "---- Square a-b-c-d equation:" << endl << axbSV.toString()
         << endl << "     QUBO: " << compiler.qubo() << endl;
+    // REVIEW_START: node and branch counts, to compare with all 4 edges
+    QuboAnalyzer squareAnalyzer(compiler.qubo());
+    out << "     " << squareAnalyzer.nodesNo() << " nodes and "
+        << squareAnalyzer.branchesNo() << " branches" << endl;
+    // REVIEW_END
     verticesBinder.reset(); verticesBinder.add(axbSV.compute());
     out << "---- Square a-b-c-d solutions:" << endl << verticesBinder << endl;
 
@@ -384,4 +384,69 @@ void UTestQbit::vertex(ostream& out)
         << " branches " << " solutions:" << endl;
     verticesBinder.reset(); verticesBinder.add(problemAssignment.compute());
     out << verticesBinder << endl;
+
+    // REVIEW_START: pentagon with exact solutions
+    // A pentagon can't have every two neighbours different (see the
+    // compromise section), but "exactly one pair of neighbours is equal" is
+    // the best a 5-cycle can do, and that statement has exact solutions.
+    // ^ gives a value (true when two vertices differ); it adds no constraint.
+    {
+        Qbinder pentagonBinder;
+        for(int at = 0; at < 5; at++) pentagonBinder << vertices[at];
+        Qexpr<Qbit> ab = vertices[0] ^ vertices[1], bc = vertices[1] ^ vertices[2],
+                   ce = vertices[2] ^ vertices[4], ed = vertices[4] ^ vertices[3],
+                   da = vertices[3] ^ vertices[0];
+        out << "==========================================================" << endl;
+        out << "a --- d" << endl
+            << "|      \\" << endl
+            << "|       e" << endl
+            << "|      /" << endl
+            << "b --- c" << endl;
+        out << "A pentagon can't have all neighbours different: going around it" << endl
+            << "the values alternate, and after 5 steps a would need the" << endl
+            << "opposite of its own value. At best exactly one pair of" << endl
+            << "neighbours is equal, which this statement requires." << endl;
+        Qassign<Qbit> onePair = _1 =
+              (bc & ce & ed & da) | (ab & ce & ed & da) | (ab & bc & ed & da)
+            | (ab & bc & ce & da) | (ab & bc & ce & ed);
+        compiler.reset(); onePair.compile(compiler);
+        QuboAnalyzer anlyzeP1(compiler.qubo());
+        out << endl << "---- Pentagon a-b-c-e-d, exactly one equal pair, equation:"
+            << endl << onePair.toString() << endl
+            << "---- " << anlyzeP1.nodesNo() << " nodes and "
+            << anlyzeP1.branchesNo() << " branches, 10 solutions:" << endl;
+        pentagonBinder.reset(); pentagonBinder.add(onePair.compute());
+        out << pentagonBinder << Validity() << endl;
+
+        out << endl << "The same, with the equal pair 0-0: 5 of the 10 solutions." << endl
+            << "(v ^ _1) is true when v is 0. Writing (v == _0) instead" << endl
+            << "would add the constraint v == _0, and its value would be v (0)." << endl;
+        Qassign<Qbit> onePairF = _1 =
+              (bc & ce & ed & da & (vertices[0] ^ _1))
+            | (ab & ce & ed & da & (vertices[1] ^ _1))
+            | (ab & bc & ed & da & (vertices[2] ^ _1))
+            | (ab & bc & ce & da & (vertices[4] ^ _1))
+            | (ab & bc & ce & ed & (vertices[3] ^ _1));
+        compiler.reset(); onePairF.compile(compiler);
+        QuboAnalyzer anlyzeP2(compiler.qubo());
+        out << endl << "---- Pentagon a-b-c-e-d, exactly one equal pair, 0-0, equation:"
+            << endl << onePairF.toString() << endl
+            << "---- " << anlyzeP2.nodesNo() << " nodes and "
+            << anlyzeP2.branchesNo() << " branches, 5 solutions:" << endl;
+        pentagonBinder.reset(); pentagonBinder.add(onePairF.compute());
+        out << pentagonBinder << Validity() << endl;
+    }
+    // REVIEW_END
 }
+
+UTestQbit::UTestQbit()
+{
+    add(make_shared<InitUTest<Qbit>>());
+    add(make_shared<BitwiseUTest<Qbit>>());
+    add(make_shared<ComparisonUTest<Qbit>>());
+    add(make_shared<AssignmentUTest<Qbit>>());
+    add(make_shared<EqAssignUTest<Qbit>>());
+    add(make_shared<FriendsEnemiesUTest<Qbit>>());
+    add(make_shared<VertexUTest<Qbit>>());
+}
+// REVIEW_END

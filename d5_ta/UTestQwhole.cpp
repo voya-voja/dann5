@@ -7,6 +7,7 @@
 #include "UTestQwhole.hpp"
 
 #include <Qwhole.h>
+#include <set> // REVIEW: prime candidates
 #include <Qblock.h>
 #include <Qroutine.h>
 #include <Qbinder.h>
@@ -19,43 +20,14 @@ using namespace dann5test;
 
 using namespace dann5;
 using namespace dann5::ocean;
+#include "UTestSection.h" // REVIEW: unit-test sections
 
-void UTestQwhole::runAll(ostream& out)
-{
-    // REVIEW_START: independent test sections
-    // section() writes the same " --- <title> ----" header as before and
-    // restarts the output ids (_&0, _+0, ...), so a change in one section
-    // doesn't renumber the helper nodes of the sections after it
-//  out << endl << " --- Initializations ----" << endl;
-    section(out, "Initializations");
-    initialization(out);
-//  out << endl << " --- Bitwise Expressions ----" << endl;
-    section(out, "Bitwise Expressions");
-    bitwise(out);
-//  out << endl << " --- Arithmetic Expressions ----" << endl;
-    section(out, "Arithmetic Expressions");
-    arithmetic(out);
-//  out << endl << " --- Comparison Expressions ----" << endl;
-    section(out, "Comparison Expressions");
-//    comparisonLogic(out);
-    comparison(out);
-//  out << endl << " --- Assignments ----" << endl;
-    section(out, "Assignments");
-    assignment(out);
-//  out << endl << " --- Factorial ----" << endl;
-    section(out, "Factorial");
-    factorial(out);
-//  out << endl << " --- Prime numbers ----" << endl;
-    section(out, "Prime numbers");
-    primeTriangular(out);
-//  out << endl << " --- Prime numbers (6 * Qwhole +/- 1) algorithm ----"
-//      << endl;
-    section(out, "Prime numbers (6 * Qwhole +/- 1) algorithm");
-    prime6factor(out);
-    // REVIEW_END
-}
+// REVIEW_START: unit-test sections as function objects
+// Each test method of this suite became the operator() of a section
+// (see UTestSection.h); the bodies are unchanged. The constructor adds
+// the sections in the order runAll() ran them.
 
-void UTestQwhole::initialization(ostream& out)
+template<> void dann5test::InitUTest<Qwhole>::operator()(ostream& out)
 {
     // Default constructor initializes Q whole with an empty id and
     // supperposition value, plus initialize Q whole with a given id and
@@ -103,84 +75,7 @@ void UTestQwhole::initialization(ostream& out)
         << Bits(Qbin(cQwhole)) << endl;
 }
 
-void UTestQwhole::bitwise(ostream& out)
-{
-    Qwhole x(3, "x"), y("y", 5), _0("_0", 0), _1("_1", 1);
-    Qexpr<Qbin> xI = ~x;
- 
-    QuboCompiler compiler; xI.compile(compiler);
-    out << "Expression '~x', INVERT (not) x is: " << xI << endl
-        << " Dann5 virtual code: " << xI.toString(true) << endl;
-    out << " It's Qubo is '" << compiler.qubo()<< "'" << endl;
-    out << " resulting in :" << endl << xI.solve() << endl;
-
-    Qexpr<Qbin> qbExpr = x & y;
-    compiler.reset(); qbExpr.compile(compiler);
-    out << "Expression AND: " << qbExpr << endl
-        << " Dann5 virtual code: " << qbExpr.toString(true) << endl
-        << " It's Qubo is '" << compiler.qubo()<< "'" << endl;
-    out << " resulting in :" << endl << qbExpr.solve() << endl;
-
-    qbExpr = x.nand(y);
-    compiler.reset(); qbExpr.compile(compiler);
-    out << "Expression NAND: " << qbExpr << endl
-        << " Dann5 virtual code: " << qbExpr.toString(true) << endl
-        << " It's Qubo is '" << compiler.qubo()<< "'" << endl;
-    out << " resulting in :" << endl << qbExpr.solve() << endl;
-
-    x.resize(4);
-    out << "**** x has been resized to 4 qbits ****" << endl
-        << " decomposed: " << x.toString(true) << endl << endl;
-
-    qbExpr = x | y;
-    compiler.reset(); qbExpr.compile(compiler);
-    out << "Expression OR: " << qbExpr << endl
-        << " Dann5 virtual code: " << qbExpr.toString(true) << endl
-        << " It's Qubo is '" << compiler.qubo()<< "'" << endl;
-    out << " resulting in :" << endl << qbExpr.solve() << endl;
-
-    qbExpr = x.nor(y);
-    compiler.reset(); qbExpr.compile(compiler);
-    out << "Expression NOR: " << qbExpr << endl
-        << " Dann5 virtual code: " << qbExpr.toString(true) << endl
-        << " It's Qubo is '" << compiler.qubo()<< "'" << endl;
-    out << " resulting in :" << endl << qbExpr.solve() << endl;
-
-    x[2].value(0);
-    out << "**** x's 2nd qbit is set to 0 ****" << endl
-        << " decomposed: " << x.toString(true) << endl << endl;
-
-    qbExpr = x ^ y;
-    compiler.reset(); qbExpr.compile(compiler);
-    out << "Expression UNLIKE (XOR): " << qbExpr << endl
-        << " Dann5 virtual code: " << qbExpr.toString(true) << endl
-        << " It's Qubo is '" << compiler.qubo()<< "'" << endl;
-    out << " resulting in :" << endl << qbExpr.solve() << endl;
-
-    qbExpr = x.nxor(y);
-    compiler.reset(); qbExpr.compile(compiler);
-    out << "Expression ALIKE (NXOR): " << qbExpr << endl
-        << " Dann5 virtual code: " << qbExpr.toString(true) << endl
-        << " It's Qubo is '" << compiler.qubo()<< "'" << endl;
-    out << " resulting in :" << endl << qbExpr.solve() << endl;
-
-    x.resize(2); y.resize(2);
-    out << "**** x & y have been resized to 2 qbits ****" << endl
-        << " decomposed: " << x.toString(true) << endl
-        << " decomposed: " << y.toString(true) << endl << endl;
-
-    qbExpr = (_1 & (x.nand(y))) ^ (Qbin(_0).alike(y | x));
-    QuboCompiler noFnlCmplr(false); qbExpr.compile(noFnlCmplr);
-    compiler.reset(); qbExpr.compile(compiler);
-    out << "Complex Expression" << endl << qbExpr << endl
-        << " Dann5 virtual code: " << qbExpr.toString(true) << endl
-        << " It's generic Qubo is '" << noFnlCmplr.qubo() << "'" << endl;
-    out << endl << " & finalized Qubo is '"
-        << compiler.qubo()<< "'" << endl;
-    out << " resulting in :" << endl << qbExpr.solve() << endl;
-}
-
-void UTestQwhole::arithmetic(ostream& out)
+template<> void dann5test::ArithmeticUTest<Qwhole>::operator()(ostream& out)
 {
     Qwhole x(2, "x"), y("y", 5), z(1, "z"), _3("_3", 3);
     Qexpr<Qwhole> qwExpr = x + y;
@@ -282,10 +177,24 @@ void UTestQwhole::arithmetic(ostream& out)
         << compiler.qubo()<< "'" << endl;
     out << " resulting in :" << endl << qwExpr.solve() << endl;
 /* Issue #6 */
+    // REVIEW_START: exact and compromise test sections
+    // with the 1-qubit z, z - (5 - x) has no exact solution: that version is
+    // in ArithmeticCompromiseUTest<Qwhole>; a 3-qubit z has 8 solutions
+    //qwxExpr.reset();
+    //qwxExpr = z - qwExpr;
+    Qwhole z3(3, "z");
     qwxExpr.reset();
-    qwxExpr = z - qwExpr;
+    qwxExpr = z3 - qwExpr;
+    // REVIEW_END
     noFnlCmplr.reset(); qwxExpr.compile(noFnlCmplr);
     compiler.reset(); qwxExpr.compile(compiler);
+    // REVIEW_START: explanation for the notebooks
+    out << "z - (5 - x) with a 3-qubit z: x has 2 Q bits, so 5 - x is 2..5." << endl
+        << "A Q whole result can't be negative, so z must be at least 5 - x;"
+        << endl << "with a 2-qubit result (0..3) z is 2..6 and needs 3 Q bits."
+        << endl << "Compare the 1-qubit z in Arithmetic Expressions: compromise."
+        << endl;
+    // REVIEW_END
     out << "Subtraction Expression" << endl << qwxExpr << endl
         << " Dann5 virtual code: " << qwxExpr.toString(true) << endl
         << " It's generic Qubo is '" << noFnlCmplr.qubo() << "'" << endl;
@@ -454,7 +363,7 @@ void UTestQwhole::arithmetic(ostream& out)
     out << " resulting in :" << endl << blck.solve() << endl;
 }
 
-void UTestQwhole::comparisonLogic(ostream& out)
+template<> void dann5test::ComparisonLogicUTest<Qwhole>::operator()(ostream& out)
 {
     Qbit _1("_1", 1), _0("_0", 0);
     Qwhole  y(4, "y"), r(4, "r"), x(5, "x");
@@ -560,7 +469,7 @@ void UTestQwhole::comparisonLogic(ostream& out)
     out << endl << xyBinder4 << endl;
 }
 
-void UTestQwhole::comparison(ostream& out)
+template<> void dann5test::ComparisonUTest<Qwhole>::operator()(ostream& out)
 {
     QuboCompiler compiler;
     Qwhole x(3, "x"), y("y", 5), z(3, "z"), w(3, "w");
@@ -777,7 +686,7 @@ void UTestQwhole::comparison(ostream& out)
         << "Qubo: " << compiler.qubo() << endl << xyAzLEx.solve() << endl;
 }
 
-void UTestQwhole::assignment(ostream& out)
+template<> void dann5test::AssignmentUTest<Qwhole>::operator()(ostream& out)
 {
     Qwhole r(2, "r"), x(3, "x");
     Qassign<Qwhole> qwholeAssign = r = x;
@@ -820,12 +729,23 @@ void UTestQwhole::assignment(ostream& out)
 //    out << "resulting in solutions:" << endl << qwholeAssign.solve()<< "WRONG!!!"
 //    << endl << endl;
 
-    Qwhole y("y", 6), z(2, "z"), k(2, "k");
+    // REVIEW_START: exact and compromise test sections
+    // with y = 6 and a 2-qubit r, y = r - x has no exact solution: that
+    // version is in AssignmentCompromiseUTest<Qwhole>; y = 2 has 6 solutions
+    //Qwhole y("y", 6), z(2, "z"), k(2, "k");
+    Qwhole y("y", 2), z(2, "z"), k(2, "k");
+    // REVIEW_END
     Qassign<Qwhole> a1 = y = r - x, a2 = k = y - z;
     Qblock blck;
     blck = a1, a2;
     QuboCompiler noFnlCmplr(false); blck.compile(noFnlCmplr);
     compiler.reset(); blck.compile(compiler);
+    // REVIEW_START: explanation for the notebooks
+    out << "{ y = 2 = r - x; k = y - z } with a 2-qubit r (0..3) and a" << endl
+        << "3-qubit x: r - x = 2 means r = x + 2, so x is 0 or 1 and r is 2" << endl
+        << "or 3; k = 2 - z can't be negative, so z is 0, 1 or 2: 6 solutions." << endl
+        << "Compare y = 6 in Assignments: compromise." << endl;
+    // REVIEW_END
     out << "Subtraction Expression" << endl << blck << endl
         << " Dann5 virtual code: " << blck.toString(true) << endl;
     out << " It's generic Qubo is '" << noFnlCmplr.qubo() << "'" << endl
@@ -864,7 +784,7 @@ void UTestQwhole::assignment(ostream& out)
 
 }
 
-void UTestQwhole::factorial(ostream& out)
+template<> void dann5test::FactorialUTest<Qwhole>::operator()(ostream& out)
 {
     Qwhole M("M", 42), p(3, "p"), q(2, "q"), r(2, "r");
     Qassign<Qwhole> mM = M = p * q * r;
@@ -898,17 +818,190 @@ void UTestQwhole::factorial(ostream& out)
 
 }
 
-void UTestQwhole::primeTriangular(ostream& out)
+// REVIEW_START: prime candidates and a factoring check
+namespace
 {
+    // For every candidate value of p, the first element of the binder, solve pId = a * b with a > 1 and b > 1. An exact solution is
+    // a factorization (the candidate is composite); no exact solution, with
+    // an exact solver, proves that the candidate is prime.
+    void factorCandidates(ostream& out, const Qbinder& solutions,
+                          size_t noSolutions)
+    {
+        // the binder's first element is the candidate p; the binder knows
+        // its values, including Q bits with a known value (e.g. p0 = 1 in
+        // p = 6s + 1), which are not in the samples
+        Qwhole::Sp pP = dynamic_pointer_cast<Qwhole>(solutions.elements()[0]);
+        const string& pId = pP->id();
+        size_t pWidth = pP->noqbs();
+        set<unsigned long long> candidates;
+        for (size_t at = 0; at < noSolutions; at++)
+            candidates.insert(stoull(pP->solutionValue(at).toString()));
+        for (unsigned long long candidate : candidates)
+        {
+            Qwhole pc(pId, candidate), a(pWidth - 1, "a"), b(pWidth - 1, "b");
+            Qassign<Qwhole> factors = pc = a * b;
+            Qblock factoring;
+            factoring = factors, a > Qwhole::_1, b > Qwhole::_1;
+            Qevaluations evaluations = factoring.compute();
+            out << " " << candidate << " = a * b, a > 1, b > 1: ";
+            if (!Qsolver::Active()->valid())
+            {
+                out << "no exact solution, " << candidate << " is prime"
+                    << endl;
+                continue;
+            }
+            Qbinder ab(evaluations);
+            ab = a, b;
+            out << "composite" << endl << ab;
+        }
+        out << endl;
+    }
+
+    // The natural-looking "p is not a product" statement, and why it finds
+    // every p: the unknowns of a block mean "there exist values", so
+    // p != a * b, a > 1, b > 1 holds whenever some a, b > 1 have a product
+    // other than p. "p is prime" (no a, b > 1 with a * b == p) is a "for
+    // all" condition, which one statement can't express.
+    void notAProduct(ostream& out)
+    {
+        Qwhole p(3, "p"), a(2, "a"), b(2, "b");
+        Qblock notProduct;
+        notProduct = p != a * b, (a > Qwhole::_1 & b > Qwhole::_1);
+        out << "*** Not a product: p != a * b with a > 1 and b > 1" << endl
+            << notProduct << endl;
+        Qevaluations solution = notProduct.compute();
+        Qbinder pab(solution);
+        pab = p, a, b;
+        out << " resulting in :" << endl << pab << UTestSection::Validity()
+            << endl;
+        out << "Every p from 0 to 7 appears, also 4 = 2 * 2 and 6 = 2 * 3: the" << endl
+            << "block means 'there exist a, b > 1 whose product isn't p', which" << endl
+            << "is true for almost every p. In ((a > 1) & (b > 1)) each > adds its" << endl
+            << "constraint; the value a & b is not required to be anything. 'p is" << endl
+            << "prime' means no a, b > 1 have a * b == p, a 'for all' condition;" << endl
+            << "solve p == a * b, a > 1, b > 1 instead: an exact solution means" << endl
+            << "composite, valid() false means prime (see the factoring above)." << endl;
+    }
+
+    // REVIEW_START: prime numbers in four steps (Voya, 27 Dec 2026)
+    // 1. find the prime candidates p = 6s + 1 (or 6s - 1), s > 0,
+    // 2. find the non-primes among them in one run: the same block with
+    //    p == a * b, a > 1, b > 1 added,
+    // 3. remove the non-primes from the candidates,
+    // 4. the rest are the primes.
+    set<unsigned long long> values(const Qevaluations& solutions, Qwhole& p)
+    {
+        Qbinder binder(solutions);
+        binder = p;
+        Qwhole::Sp pP = dynamic_pointer_cast<Qwhole>(binder.elements()[0]);
+        set<unsigned long long> found;
+        for (size_t at = 0; at < solutions.size(); at++)
+            found.insert(stoull(pP->solutionValue(at).toString()));
+        return found;
+    }
+
+    void printSet(ostream& out, const string& title,
+                  const set<unsigned long long>& numbers)
+    {
+        out << title << ":";
+        for (unsigned long long number : numbers) out << " " << number;
+        out << endl;
+    }
+
+    void primes6s(ostream& out, bool plus)
+    {
+        string form = plus ? "6s + 1" : "6s - 1";
+        Qwhole prime(6, "p"), s(3, "s"), a(4, "a"), b(4, "b"), _6("6_", 6);
+        Qassign<Qwhole> candidate = plus ? (prime = _6 * s + Qwhole::_1)
+                                         : (prime = _6 * s - Qwhole::_1);
+        out << "*** Primes p = " << form << ", s > 0, with a 6-qubit p and a"
+            << " 3-qubit s" << endl;
+        // 1. prime candidates
+        Qblock candidates;
+        candidates = candidate, s > Qwhole::_0;
+        out << "1. Prime candidates:" << endl << candidates << endl;
+        set<unsigned long long> all = values(candidates.compute(), prime);
+        printSet(out, "   p", all);
+        // 2. non-primes among the candidates, in one run
+        Qblock nonPrimes;
+        nonPrimes = candidate, s > Qwhole::_0, prime == a * b,
+                    a > Qwhole::_1, b > Qwhole::_1;
+        out << "2. Non-primes among them:" << endl << nonPrimes << endl;
+        Qevaluations composite = nonPrimes.compute();
+        Qbinder pab(composite);
+        pab = prime, a, b;
+        out << pab;
+        set<unsigned long long> nonPrime = values(composite, prime);
+        printSet(out, "   p", nonPrime);
+        // 3. and 4. remove the non-primes: the rest are primes
+        set<unsigned long long> primes;
+        for (unsigned long long candidateValue : all)
+            if (nonPrime.find(candidateValue) == nonPrime.end())
+                primes.insert(candidateValue);
+        printSet(out, "3. and 4. Primes (candidates without the non-primes)",
+                 primes);
+        out << endl;
+    }
+    // REVIEW_END
+
+    // Prime candidates p = s^2 + k t^2 with p mod 8 = 1, filtered by trial
+    // division: for p <= 31 (5 Q bits) a composite odd p has a factor 3 or 5
+    // (a factor <= sqrt(31)). With a constant divisor, "p isn't divisible by
+    // 3" is a statement whose unknowns exist (the quotient and remainder of
+    // p % 3), so it can be part of the block.
+    void trialDivision(ostream& out, unsigned long long k)
+    {
+        Qwhole prime(5, "p"), s(2, "s"), t(1, "t"), K(to_string(k) + "_", k),
+               _3("3_", 3), _5("5_", 5), _0("0_", 0);
+        Qbin _7("7_", 7);
+        Qassign<Qwhole> form = prime = s * s + K * t * t;
+        Qassign<Qbin> p1mod8 = Qbin::_1 = prime & _7;
+        Qassign<Qbin> s1mod2 = Qbin::_1 = s & Qwhole::_1;
+        Qassign<Qbin> t1mod2 = Qbin::_1 = t & Qwhole::_1;
+        Qblock primeNo;
+        primeNo = form, p1mod8, s1mod2, t1mod2,
+                  (prime % _3) != _0, (prime % _5) != _0;
+        out << "*** Prime candidates p = s^2 + " << k << "t^2, p mod 8 = 1, "
+            << "p % 3 != 0, p % 5 != 0:" << endl << primeNo << endl;
+        Qevaluations solution = primeNo.compute();
+        Qbinder pst(solution);
+        pst = prime, s, t;
+        out << " resulting in :" << endl << pst << UTestSection::Validity() << endl;
+    }
+}
+// REVIEW_END
+
+void dann5test::QwholePrimeUTest::operator()(ostream& out)
+{
+    // REVIEW_START: prime candidates
+    out << "Each block finds the numbers p of a form, e.g. s^2 + 8t^2 with" << endl
+        << "p mod 8 = 1. Every prime with p mod 8 = 1 has that form, but not" << endl
+        << "every number of that form is prime, so the results are prime" << endl
+        << "candidates. Each candidate is then factored: p = a * b with" << endl
+        << "a > 1 and b > 1. A factorization exists for a composite number;" << endl
+        << "for a prime there is no exact solution. A solver finds values" << endl
+        << "that exist (a factorization), so 'p is prime' (no a, b exist)" << endl
+        << "can't be one statement; it is shown by valid() being false." << endl;
+    // REVIEW_END
     p3_s2t(out);
     p5_s4t(out);
     p1_s8t(out);
     p1_s16t(out);
     p1_s8st8t(out);
     p7_s4st2t(out);
+    // REVIEW_START: trial division
+    out << "Trial division: for p <= 31 an odd composite p has a factor 3 or" << endl
+        << "5, so adding p % 3 != 0 and p % 5 != 0 to the block leaves only" << endl
+        << "primes (9 and 25 above are removed). This works because the" << endl
+        << "divisors are constants; it needed carries of two additions into" << endl
+        << "the same variable p to have their own names (fixed 27 Dec 2026)." << endl;
+    trialDivision(out, 8);
+    trialDivision(out, 16);
+    notAProduct(out);
+    // REVIEW_END
 }
 
-void UTestQwhole::p3_s2t(ostream& out)
+void dann5test::QwholePrimeUTest::p3_s2t(ostream& out)
 {
     Qwhole prime(5, "p"), s(2, "s"), t(1, "t"), _2("2_", 2);
     Qblock primeNo;
@@ -935,16 +1028,17 @@ void UTestQwhole::p3_s2t(ostream& out)
             << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
     QuboAnalyzer analyse(compiler.qubo());
     out << endl
-        << "*** Prime number p = s^2 + 2t^2, p mod 8 = 3, gcd(s,t) = 1 has: "
+        << "*** Prime candidates p = s^2 + 2t^2, p mod 8 = 3, gcd(s,t) = 1 has: "
         << analyse.nodesNo() << " # of node and # of branches: "
         << analyse.branchesNo() << endl;
     Qevaluations solution = primeNo.compute();
     Qbinder pst(solution);
     pst = prime, s, t;
     out << " resulting in :" << endl << pst << endl;
+    factorCandidates(out, pst, solution.size()); // REVIEW: factoring check
 }
 
-void UTestQwhole::p5_s4t(ostream& out)
+void dann5test::QwholePrimeUTest::p5_s4t(ostream& out)
 {
     Qwhole prime(5, "p"), s(2, "s"), t(1, "t"), _4("4_", 4);
     Qblock primeNo;
@@ -971,16 +1065,17 @@ void UTestQwhole::p5_s4t(ostream& out)
             << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
     QuboAnalyzer analyse(compiler.qubo());
     out << endl
-        << "*** Prime number p = s^2 + 4t^2, p mod 8 = 5, gcd(s,t) = 1 has: "
+        << "*** Prime candidates p = s^2 + 4t^2, p mod 8 = 5, gcd(s,t) = 1 has: "
         << analyse.nodesNo() << " # of node and # of branches: "
         << analyse.branchesNo() << endl;
     Qevaluations solution = primeNo.compute();
     Qbinder pst(solution);
     pst = prime, s, t;
     out << " resulting in :" << endl << pst << endl;
+    factorCandidates(out, pst, solution.size()); // REVIEW: factoring check
 }
 
-void UTestQwhole::p1_s8t(ostream& out)
+void dann5test::QwholePrimeUTest::p1_s8t(ostream& out)
 {
     Qwhole prime(5, "p"), s(2, "s"), t(1, "t"), _8("8_", 8);
     Qblock primeNo;
@@ -1007,7 +1102,7 @@ void UTestQwhole::p1_s8t(ostream& out)
             << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
     QuboAnalyzer analyse(compiler.qubo());
     out << endl
-        << "*** Prime number p = s^2 + 8t^2, p mod 8 = 1, gcd(s,t) = 1 has: "
+        << "*** Prime candidates p = s^2 + 8t^2, p mod 8 = 1, gcd(s,t) = 1 has: "
         << analyse.nodesNo() << " # of node and # of branches: "
         << analyse.branchesNo() << endl;
 
@@ -1015,9 +1110,10 @@ void UTestQwhole::p1_s8t(ostream& out)
     Qbinder pst(solution);
     pst = prime, s, t;
     out << " resulting in :" << endl << pst << endl;
+    factorCandidates(out, pst, solution.size()); // REVIEW: factoring check
 }
 
-void UTestQwhole::p1_s16t(ostream& out)
+void dann5test::QwholePrimeUTest::p1_s16t(ostream& out)
 {
     Qwhole prime(5, "p"), s(2, "s"), t(1, "t"), _16("16_", 16);
     Qroutine primeNo("prime");
@@ -1044,7 +1140,7 @@ void UTestQwhole::p1_s16t(ostream& out)
             << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
     QuboAnalyzer analyse(compiler.qubo());
     out << endl
-        << "*** Prime number p = s^2 + 16t^2, p mod 8 = 1, gcd(s,t) = 1 has: "
+        << "*** Prime candidates p = s^2 + 16t^2, p mod 8 = 1, gcd(s,t) = 1 has: "
         << analyse.nodesNo() << " # of node and # of branches: "
         << analyse.branchesNo() << endl;
 
@@ -1052,9 +1148,10 @@ void UTestQwhole::p1_s16t(ostream& out)
     Qbinder pst(solution);
     pst = prime, s, t;
     out << " resulting in :" << endl << pst << endl;
+    factorCandidates(out, pst, solution.size()); // REVIEW: factoring check
 }
 
-void UTestQwhole::p1_s8st8t(ostream& out)
+void dann5test::QwholePrimeUTest::p1_s8st8t(ostream& out)
 {
     Qwhole prime(5, "p"), s(2, "s"), t(1, "t"), _8("8_", 8);
     Qblock primeNo;
@@ -1081,19 +1178,27 @@ void UTestQwhole::p1_s8st8t(ostream& out)
         << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
     QuboAnalyzer analyse(compiler.qubo());
     out << endl
-        << "*** Prime number p = s2 + 8st + 8t2, p mod 8 = 1, gcd(s,t) = 1 has: "
+        << "*** Prime candidates p = s2 + 8st + 8t2, p mod 8 = 1, gcd(s,t) = 1 has: "
         << analyse.nodesNo() << " # of node and # of branches: "
         << analyse.branchesNo() << endl;
 
-    /*  Commente out due to a high # of nodes
-        Qevaluations solution = primeNo.compute();
-        Qbinder pst(solution);
-        pst = prime, s, t;
-        out << " resulting in :" << endl << pst << endl;
-    */
+    // REVIEW_START: solved with the elimination solver (it was too big
+    // for the exhaustive solver)
+    ///*  Commente out due to a high # of nodes
+    //Qevaluations solution = primeNo.compute();
+    //Qbinder pst(solution);
+    //pst = prime, s, t;
+    //out << " resulting in :" << endl << pst << endl;
+    //*/
+    Qevaluations solution = primeNo.compute();
+    Qbinder pst(solution);
+    pst = prime, s, t;
+    out << " resulting in :" << endl << pst << endl;
+    factorCandidates(out, pst, solution.size());
+    // REVIEW_END
 }
 
-void UTestQwhole::p7_s4st2t(ostream& out)
+void dann5test::QwholePrimeUTest::p7_s4st2t(ostream& out)
 {
     Qwhole prime(5, "p"), s(2, "s"), t(1, "t"), _2("2_", 2), _4("4_", 4);
     Qblock primeNo;
@@ -1120,26 +1225,51 @@ void UTestQwhole::p7_s4st2t(ostream& out)
             << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
     QuboAnalyzer analyse(compiler.qubo());
     out << endl
-        << "*** Prime number p = s2 + 4st + 2t2, p mod 8 = 7, gcd(s,t) = 1 has: "
+        << "*** Prime candidates p = s2 + 4st + 2t2, p mod 8 = 7, gcd(s,t) = 1 has: "
         << analyse.nodesNo() << " # of node and # of branches: "
         << analyse.branchesNo() << endl;
 
-    /*  Commente out due to a high # of nodes   
-        Qevaluations solution = primeNo.compute();
-        Qbinder pst(solution);
-        pst = prime, s, t;
-        out << " resulting in :" << endl << pst << endl;
-    */
+    // REVIEW_START: solved with the elimination solver (it was too big
+    // for the exhaustive solver)
+    ///*  Commente out due to a high # of nodes
+    //Qevaluations solution = primeNo.compute();
+    //Qbinder pst(solution);
+    //pst = prime, s, t;
+    //out << " resulting in :" << endl << pst << endl;
+    //*/
+    Qevaluations solution = primeNo.compute();
+    Qbinder pst(solution);
+    pst = prime, s, t;
+    out << " resulting in :" << endl << pst << endl;
+    factorCandidates(out, pst, solution.size());
+    // REVIEW_END
 }
 
-void UTestQwhole::prime6factor(ostream& out)
+void dann5test::QwholePrime6UTest::operator()(ostream& out)
 {
+    // REVIEW_START: prime candidates
+    out << "Every prime above 3 has the form 6s - 1 or 6s + 1, but not every" << endl
+        << "number of that form is prime (e.g. 25 = 6 * 4 + 1), so the results" << endl
+        << "are prime candidates; each is factored as in Prime numbers." << endl;
+    // REVIEW_END
     p6sm1(out);
     pp1e6s(out);
     p6sp1(out);
+    // REVIEW_START: prime numbers in four steps
+    out << "Prime numbers in four steps: 1. the solver finds the prime" << endl
+        << "candidates; 2. in one more run it finds the non-primes among them" << endl
+        << "(the same block with p == a * b, a > 1, b > 1); 3. the non-primes" << endl
+        << "are removed from the candidates; 4. the rest are the primes. Step 2" << endl
+        << "finds all non-primes at once; checking each candidate on its own" << endl
+        << "(as above) needs one run per candidate. 'p is prime' itself can't be" << endl
+        << "one statement: it says no a, b exist, and a solver finds values" << endl
+        << "that exist." << endl;
+    primes6s(out, true);
+    primes6s(out, false);
+    // REVIEW_END
 }
 
-void UTestQwhole::p6sm1(ostream& out)
+void dann5test::QwholePrime6UTest::p6sm1(ostream& out)
 {
     Qwhole prime(4, "p"), s(2, "s"), _6("6_", 6);
     Qblock prime6m1;
@@ -1153,15 +1283,22 @@ void UTestQwhole::p6sm1(ostream& out)
     out << " It's generic Qubo is '" << noFnlCmplr.qubo() << "'" << endl
         << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
     QuboAnalyzer analyse(compiler.qubo());
-    out << endl << "*** Prime number p = 6s - 1 has: " << analyse.nodesNo()
+    //out << endl << "*** Prime number p = 6s - 1 has: " << analyse.nodesNo()
+    out << endl << "*** Prime candidates p = 6s - 1 has: " << analyse.nodesNo() // REVIEW
         << " # of node and # of branches: " << analyse.branchesNo() << endl;
     Qevaluations solution = prime6m1.compute();
     Qbinder pst(solution);
     pst = prime, s;
     out << " resulting in :" << endl << pst << endl;
+    // REVIEW_START: why s = 3 is missing
+    out << "s = 0 would give -1 (a Q whole can't be negative) and s = 3 would" << endl
+        << "give 17, which doesn't fit in the 4-qubit p (0..15), so neither is" << endl
+        << "a solution. p = 6s + 1 below declares a 5-qubit p (0..31)." << endl;
+    // REVIEW_END
+    factorCandidates(out, pst, solution.size()); // REVIEW: factoring check
 }
 
-void UTestQwhole::pp1e6s(ostream& out)
+void dann5test::QwholePrime6UTest::pp1e6s(ostream& out)
 {
     Qwhole prime(4, "p"), s(2, "s"), _6("6_", 6);
     Qexpr<Qwhole> prmXpr(_6 * s == prime + Qwhole::_1);
@@ -1172,20 +1309,32 @@ void UTestQwhole::pp1e6s(ostream& out)
     out << " It's generic Qubo is '" << noFnlCmplr.qubo() << "'" << endl
         << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
     QuboAnalyzer analyseX(compiler.qubo());
-    out << endl << "*** Prime number p = 6s - 1 has: " << analyseX.nodesNo()
+    // REVIEW_START: the equation form of 6s - 1
+    //out << endl << "*** Prime number p = 6s - 1 has: " << analyseX.nodesNo()
+    out << endl << "The same candidates written as an equation: the subtraction" << endl
+        << "p = 6s - 1 and the equation 6s == p + 1 must give the same results."
+        << endl;
+    out << endl << "*** Prime candidates 6s == p + 1 (p = 6s - 1 written as an "
+        << "equation) has: " << analyseX.nodesNo()
+    // REVIEW_END
         << " # of node and # of branches: " << analyseX.branchesNo() << endl;
     Qevaluations solutionX = prmXpr.compute();
     Qbinder pstX(solutionX);
     pstX = prime, s;
     out << " resulting in :" << endl << pstX << endl;
+    factorCandidates(out, pstX, solutionX.size()); // REVIEW: factoring check
 }
 
-void UTestQwhole::p6sp1(ostream& out)
+void dann5test::QwholePrime6UTest::p6sp1(ostream& out)
 {
     Qwhole prime(5, "p"), s(2, "s"), _6("6_", 6);
     Qblock prime6p1;
     {
-        prime6p1 = prime = _6 * s + Qwhole::_1;
+        // REVIEW_START: s = 0 gives p = 1, which is not prime (and has no
+        // factorization a * b with a, b > 1 either), so s > 0
+        //prime6p1 = prime = _6 * s + Qwhole::_1;
+        prime6p1 = prime = _6 * s + Qwhole::_1, s > Qwhole::_0;
+        // REVIEW_END
     }
     QuboCompiler noFnlCmplr(false); prime6p1.compile(noFnlCmplr);
     QuboCompiler compiler; prime6p1.compile(compiler);
@@ -1194,10 +1343,81 @@ void UTestQwhole::p6sp1(ostream& out)
     out << " It's generic Qubo is '" << noFnlCmplr.qubo() << "'" << endl
         << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
     QuboAnalyzer analyse2(compiler.qubo());
-    out << endl << "*** Prime number p = 6s + 1 has: "
+    //out << endl << "*** Prime number p = 6s + 1 has: "
+    out << endl << "*** Prime candidates p = 6s + 1, s > 0 has: " // REVIEW
         << analyse2.nodesNo() << " # of node and # of branches: " << analyse2.branchesNo() << endl;
     Qevaluations solution2 = prime6p1.compute();
     Qbinder pst2(solution2);
     pst2 = prime, s;
     out << " resulting in :" << endl << pst2 << endl;
+    factorCandidates(out, pst2, solution2.size()); // REVIEW: factoring check
 }
+
+// REVIEW_START: exact and compromise test sections
+template<> void dann5test::ArithmeticCompromiseUTest<Qwhole>::operator()(ostream& out)
+{
+    // z - (5 - x) with a 1-qubit z: 5 - x is 2..5, so z can't be big enough
+    Qwhole x(2, "x"), y("y", 5), z(1, "z");
+    Qexpr<Qwhole> qwExpr = y - x;
+    Qexpr<Qwhole> qwxExpr = z - qwExpr;
+    QuboCompiler noFnlCmplr(false); qwxExpr.compile(noFnlCmplr);
+    QuboCompiler compiler; qwxExpr.compile(compiler);
+    out << "z - (5 - x) with a 1-qubit z: z is declared as 0 or 1, but 5 - x" << endl
+        << "is 2..5 and a Q whole result can't be negative. A Q whole is" << endl
+        << "extended with 0 Q bits, so the declared width is kept and no" << endl
+        << "exact solution exists; the solver returns its best compromise" << endl
+        << "and valid() is false. To get solutions, declare z wider (see the" << endl
+        << "3-qubit z in Arithmetic Expressions). Extending z with free Q bits" << endl
+        << "would silently make z wider, and the printed 1-qubit z would not" << endl
+        << "be the value used." << endl;
+    out << "Subtraction Expression" << endl << qwxExpr << endl
+        << " Dann5 virtual code: " << qwxExpr.toString(true) << endl
+        << " It's generic Qubo is '" << noFnlCmplr.qubo() << "'" << endl;
+    out << endl << " & finalized Qubo is '"
+        << compiler.qubo()<< "'" << endl;
+    out << " resulting in :" << endl << qwxExpr.solve() << endl
+        << Validity() << endl;
+}
+
+template<> void dann5test::AssignmentCompromiseUTest<Qwhole>::operator()(ostream& out)
+{
+    // y = 6 = r - x with a 2-qubit r: r would have to be at least 6
+    Qwhole r(2, "r"), x(3, "x");
+    Qwhole y("y", 6), z(2, "z"), k(2, "k");
+    Qassign<Qwhole> a1 = y = r - x, a2 = k = y - z;
+    Qblock blck;
+    blck = a1, a2;
+    QuboCompiler noFnlCmplr(false); blck.compile(noFnlCmplr);
+    QuboCompiler compiler; blck.compile(compiler);
+    out << "{ y = 6 = r - x; k = y - z } with a 2-qubit r: r - x = 6 means" << endl
+        << "r = x + 6, so r would have to be at least 6, but r is declared" << endl
+        << "as 0..3. The declared width is kept (a Q whole is extended with" << endl
+        << "0 Q bits), so no exact solution exists; the solver returns its" << endl
+        << "best compromise and valid() is false. With a 3-qubit r (0..7)" << endl
+        << "there are solutions; see y = 2 in Assignments for an exact one." << endl;
+    out << "Subtraction Expression" << endl << blck << endl
+        << " Dann5 virtual code: " << blck.toString(true) << endl;
+    out << " It's generic Qubo is '" << noFnlCmplr.qubo() << "'" << endl
+        << " & finalized Qubo is '" << compiler.qubo() << "'" << endl;
+    out  << " resulting in :" << endl << blck.solve() << endl
+        << Validity() << endl;
+}
+// REVIEW_END
+
+UTestQwhole::UTestQwhole()
+{
+    add(make_shared<InitUTest<Qwhole>>());
+    add(make_shared<BitwiseUTest<Qwhole>>());
+    add(make_shared<ArithmeticUTest<Qwhole>>());
+    add(make_shared<ArithmeticCompromiseUTest<Qwhole>>()); // REVIEW: compromise
+    add(make_shared<ComparisonUTest<Qwhole>>());
+    add(make_shared<AssignmentUTest<Qwhole>>());
+    add(make_shared<AssignmentCompromiseUTest<Qwhole>>()); // REVIEW: compromise
+    add(make_shared<FactorialUTest<Qwhole>>());
+    add(make_shared<QwholePrimeUTest>());
+    add(make_shared<QwholePrime6UTest>());
+    // ComparisonLogicUTest<Qwhole> is defined above but was not run
+    // by runAll() before either:
+    // add(make_shared<ComparisonLogicUTest<Qwhole>>());
+}
+// REVIEW_END

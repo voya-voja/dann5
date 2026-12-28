@@ -627,7 +627,8 @@ namespace dann5 {
         Qaddition(const string& id, size_t size, const Qdef::Sp pOut, const Qaddition::Carry::Sp pCarry);
 
         // Copy constructor
-        Qaddition(const Qaddition& right) : QcellOp(right), mpCarry(right.mpCarry)
+        Qaddition(const Qaddition& right) : QcellOp(right), mpCarry(right.mpCarry),
+            mCarryTag(right.mCarryTag) // REVIEW: carry tag
         {
             mpCarry->addition(this);
         };
@@ -661,6 +662,20 @@ namespace dann5 {
         // set carry cell output
         void set(const Carry::Sp& pCarry) { mpCarry = pCarry; };
 
+        // REVIEW_START: carry tag
+        // A carry is named after the addition's output, #[<output>]. When a
+        // narrower Q integer receives a wider result, its sign Q bit is
+        // repeated (sign extension), so several additions share one output
+        // cell and their carries got one name and were merged as one node
+        // (e.g. #[M3] for bits 3..6 of '-4 = p * q * r'). The operation sets a
+        // tag for the bit of a repeated output, e.g. "@4", and the carry is
+        // named #[M3@4]. Without a tag the name is unchanged.
+        void carryTag(const string& tag);
+
+        // Returns the carry tag, empty if none
+        const string& carryTag() const { return mCarryTag; };
+        // REVIEW_END
+
     protected:
         // get a reference to carry cell output
         Carry& carry() { return *mpCarry; };
@@ -670,6 +685,7 @@ namespace dann5 {
 
     private:
         Carry::Sp	mpCarry;
+        string      mCarryTag;  // REVIEW: carry tag, e.g. "@4"
     };
 
     // A Quantum xOr is a binary Q addition
@@ -852,4 +868,4 @@ namespace dann5 {
     };
 };
 
-#endif /* QcellOps_h */
+#endif /* QcellOps_h */

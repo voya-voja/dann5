@@ -61,6 +61,16 @@ Qint::operator const long long() const
 	return(ll);
 }
 
+// REVIEW_START: sign extension
+void Qint::extend(size_t size)
+{
+	if (noqbs() == 0)
+		Qnary::extend(size);
+	else
+		repeatTop(size);
+}
+// REVIEW_END
+
 void Qint::resize(size_t size, Qvalue value)
 {
 	// if unknown, resize as Q binary
@@ -87,17 +97,34 @@ string Qint::toString(bool decomposed, size_t forBit) const
 		long long value = (*this);
 		vStr = to_string(value);
 	}
-	size_t size = noqbs();
+	//size_t size = noqbs();
+	size_t size = printedWidth(PrintAsDefined()); // REVIEW: sign extension
 	string id = Qdef::toString(decomposed);
 	return id + "\\" + to_string(size) + "q:" + vStr + "\\";
 }
+
+// REVIEW_START: sign extension
+// The width to print: Q bits that repeat the sign Q bit (added by extend())
+// are not counted, so x\3q stays x\3q when an operation sign extends it
+size_t Qint::printedWidth(bool asDefined) const
+{
+	if (!asDefined) return noqbs();
+	if (Qnary::printedWidth() < noqbs()) return Qnary::printedWidth();
+	Qcells bits = as_const(*this);
+	size_t width = bits.size();
+	while (width > 1 && bits[width - 1] == bits[width - 2])
+		width--;
+	return width;
+}
+// REVIEW_END
 
 string Qint::solution(size_t atEvltn) const
 {
 	long long v = solutionValue(atEvltn);
 	string valueStr = to_string(v);
 	string id = Qdef::toString();
-	return id + "\\" + to_string(noqbs()) + "b:" + valueStr + "\\";
+	//return id + "\\" + to_string(noqbs()) + "b:" + valueStr + "\\";
+	return id + "\\" + to_string(printedWidth(PrintAsDefined())) + "b:" + valueStr + "\\"; // REVIEW: sign extension
 }
 
 long long Qint::solutionValue(size_t atEvltn) const
@@ -314,7 +341,9 @@ Qexpr<Qint> Qint::operator+(const Qexpr<Qint>& right) const
 
 Qexpr<Qint> Qint::operator*(const Qint& right) const
 {
-	Qop::Sp pOp(new Qmultiply());
+	// REVIEW: signed multiplication
+	//Qop::Sp pOp(new Qmultiply());
+	Qop::Sp pOp(new QmultiplyQints());
     Qint out(pOp->createOutId());
     pOp->operands(out.clone(), {clone(), right.clone()});
 
@@ -324,7 +353,9 @@ Qexpr<Qint> Qint::operator*(const Qint& right) const
 
 Qexpr<Qint> Qint::operator*(const Qexpr<Qint>& right) const
 {
-	Qop::Sp pOp(new Qmultiply());
+	// REVIEW: signed multiplication
+	//Qop::Sp pOp(new Qmultiply());
+	Qop::Sp pOp(new QmultiplyQints());
     Qint out(pOp->createOutId());
     pOp->operands(out.clone(), {clone(), right.rootDef()->clone()});
 
@@ -352,7 +383,9 @@ Qexpr<Qint> Qint::operator-(const Qexpr<Qint>& right) const
 
 Qexpr<Qint> Qint::operator/(const Qint& right) const
 {
-    Qop::Sp pOp(new Qdivide());
+    // REVIEW: signed multiplication
+	//Qop::Sp pOp(new Qdivide());
+	Qop::Sp pOp(new QdivideQints());
     Qint out(pOp->createOutId());
     pOp->operands(out.clone(), {clone(), right.clone()});
     Qexpr<Qint> expr(pOp);
@@ -361,7 +394,9 @@ Qexpr<Qint> Qint::operator/(const Qint& right) const
 
 Qexpr<Qint> Qint::operator/(const Qexpr<Qint>& right) const
 {
-    Qop::Sp pOp(new Qdivide());
+    // REVIEW: signed multiplication
+	//Qop::Sp pOp(new Qdivide());
+	Qop::Sp pOp(new QdivideQints());
     Qint out(pOp->createOutId());
     pOp->operands(out.clone(), {clone(), right.rootDef()->clone()});
     Qexpr<Qint> expr(pOp);

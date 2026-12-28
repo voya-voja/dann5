@@ -109,3 +109,60 @@ arithmetic and factoring (multiplier circuits), and gate-model signed adders.
 
 The failures are the code bugs above, not the comparison: the same suites
 pass when their own (shuffled) log is used as the baseline.
+
+## 8. Fixes on 26 Dec 2026 (evening), and what is still open
+
+Fixed (verified on Linux, Clang 18):
+- **Multi-bit NOR** (committed `2c89ca7`): the auxiliary node no longer inherits a known output value.
+- **Variables silently widened**: new `Qnary::extend()` (0 for Qbin/Qwhole) and
+  `Qint::extend()` (repeat the sign qubit) replace `resize()` with unknown qubits in
+  assignment binding (`Qassign.cpp`), function operands (`Qfunc.cpp`) and existing
+  operation outputs (`QnaryOp.cpp`). `r = r + x` now keeps r at 2 qubits.
+- **Comparisons**: one plain-operand path in `QnaryOps.cpp` for `!=, <, <=, >, >=`;
+  the expression branches used the wrong carry; `aux` is as wide as the wider operand.
+  Qint operands are compared as signed (sign extended, top bit inverted).
+- **Qint addition** is exact two's complement: sign extension, sum width from the
+  operands' value ranges; `Qexpr<Qint>` now uses the Qint operations; `QaddQints::clone()`
+  added (a copy used to be an unsigned `Qadd`). Qint subtraction width from ranges.
+- **Qint multiplication**: Baugh-Wooley (`QmultiplyQints`, `QdivideQints`).
+- **Nested Qwhole subtraction** `z - (y - x)`: the inner equation is now compiled.
+
+Result: ut_qbit, ut_qbool, ut_qbin, ut_qwhole pass against baselines rebuilt from the
+new logs (qwhole 155 s).
+
+Open:
+- **ut_qint runtime**: exact signed arithmetic needs more qubits (addition blocks 23 → 27
+  nodes, division with `x != 0` 30 → 42). The local exhaustive solver (2^n) cannot finish
+  the qint suite in CI time. Options: a smarter local solver (branch-and-bound or
+  simulated annealing), smaller Qint test cases, or running these blocks on D-Wave.
+- **Nested Qint subtraction** still wrong; its equation compilation is disabled for Qint.
+- **Derived-operation width**: the equation of a subtraction can cover fewer bits than
+  its sum when the minuend is narrow (e.g. 1-qubit z in `z - (y - x)`).
+- Qbin `==` with different widths (open question, above).
+
+## 9. Exact elimination solver (27 Dec 2026)
+
+`D5ElimSolver` (`dann5/ocean/D5ElimSolver.h/.cpp`) is a second local solver next to
+`D5QuboSolver`, which is unchanged. It returns the same results, all lowest-energy
+evaluations plus `valid()`, `minEnergy()` and `validEnergy()`, using variable (bucket)
+elimination instead of trying all 2^n samples. Its work grows with 2^width (largest
+number of neighbours of a node when it is eliminated, at most 24), and gate-based QUBOs
+have small widths.
+
+Switching: `Qsolver::Active(solver)` as before; by name with
+`Qsolver::Active("elim")` / `"exhaustive"` after `dann5::ocean::RegisterSolvers()`;
+default name from `Qsolver::Default(name)`, else env `DANN5_SOLVER`, else `exhaustive`
+(used by `Qsolver::Active()` when no solver was set). `d5_ut --solver elim|exhaustive`.
+CTest runs `--solver elim`. Python: `Qsolver.Active(D5ElimSolver())`.
+
+Verification: all 149 qwhole, 53 qbin, 45 qbit, 39 qbool blocks give the same solution
+sets with both solvers, except one block without an exact solution, where both return the
+same 18 lowest-energy samples but print them in a different order. Baselines mark such
+blocks `#! NO EXACT SOLUTION`, and their solution lines are not compared. All five suites
+together: 0.17 s (exhaustive: qwhole alone 155-192 s, qint infeasible).
+
+Qint with the new solver: 60 of 65 checked blocks correct. Open: nested Qint subtraction;
+`r = r * x` (11 missing); `_3_ = x + y` with x, y of 2 qubits; Factorial (2 missing);
+`x == (y + z)` is right when solved directly but printed wrong in the unit test.
+Also fixed today: Qint prints its declared width (repeated sign Q bits not counted); a
+Qint input of `==` is sign extended; the Qint comparison helper had one Q bit too many.

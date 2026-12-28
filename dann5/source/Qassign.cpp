@@ -42,8 +42,18 @@ void Qassignment::bind()
 	{
 		Qnary::Sp pAssignee = dynamic_pointer_cast<Qnary>(mpAssignee);
 		if (pAssignee != nullptr)
-			// if Qnary result, size result to have same # of Q bits as expression
-			pAssignee->resize(exprSize);
+		{
+			// REVIEW_START: assignment keeps the assignee's width
+			// The assignee used to be resized with new bits in superposition,
+			// so 'r = r + x' with a 2-qubit r silently made r a 4-qubit
+			// variable (Voya's binding problem 3). Now the new bits are known:
+			// 0 for Q whole and Q binary, a copy of the sign bit for Q integer
+			// (see Qint::extend), so the expression's result has to fit into
+			// the assignee, as declared.
+			//pAssignee->resize(exprSize);
+			pAssignee->extend(exprSize);
+			// REVIEW_END
+		}
 		else
 			throw std::logic_error("Error@Qassignment: The Q equation result and expression are of different type!");
 	}

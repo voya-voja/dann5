@@ -13,7 +13,7 @@ Qnary::Qnary(const string& id, const Qcells& cells)
 }
 
 Qnary::Qnary(const Qnary& right) 
-	:Qdef(right) 
+	:Qdef(right), mPrintedWidth(right.mPrintedWidth) // REVIEW: printed width
 {
 	initCells(right.mCells);
 }
@@ -80,6 +80,8 @@ void Qnary::resize(size_t size, Qvalue value)
 {
     Qvalue aValue = value;
     size_t oSize = mCells.size();
+    // REVIEW: an explicit resize sets a new width, the earlier is not printed
+    if (size != oSize) mPrintedWidth = 0;
 
     if(size > oSize && aValue == cSuperposition && noqbs() != 0 && !any())
         aValue = 0; // this is a constant
@@ -88,6 +90,29 @@ void Qnary::resize(size_t size, Qvalue value)
 	for (size_t at = oSize; at < size; at++)
 		mCells[at] = create( aValue, at);
 }
+
+// REVIEW_START: extend an operand without new unknowns
+void Qnary::extend(size_t size)
+{
+	size_t oSize = mCells.size();
+	if (size <= oSize) return;
+	if (mPrintedWidth == 0 && oSize > 0) mPrintedWidth = oSize;
+	mCells.resize(size);
+	for (size_t at = oSize; at < size; at++)
+		mCells[at] = create(0, at);
+}
+
+void Qnary::repeatTop(size_t size)
+{
+	size_t oSize = mCells.size();
+	if (size <= oSize || oSize == 0) return;
+	if (mPrintedWidth == 0) mPrintedWidth = oSize;
+	Qcell::Sp pTop = mCells[oSize - 1];
+	mCells.resize(size);
+	for (size_t at = oSize; at < size; at++)
+		mCells[at] = pTop;
+}
+// REVIEW_END
 
 bool Qnary::all(Qvalue value) const
 {

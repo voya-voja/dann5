@@ -14,6 +14,7 @@
 #include <Qcompiler.h>
 
 #include <Qubo.h>
+#include <map> // REVIEW: known nodes
 #include <QnaryOp.h>
 #include <QcellOps.h>
 
@@ -53,6 +54,7 @@ namespace dann5{
                 mQubo = Qubo();
                 mGroundEnergy = 0;
                 mConstantEnergy = 0;
+                mKnown.clear(); // REVIEW: known nodes
             };
 
             // Returns the energy that a valid solution of the last compiled
@@ -108,6 +110,18 @@ namespace dann5{
             // "no valid solution" signal
             double mGroundEnergy;   // Sum of compiled tables' ground energies
             double mConstantEnergy; // Sum of energies dropped by finalization
+            // REVIEW_START: known nodes
+            // Nodes with a known value (0 or 1) seen so far. Statements of a
+            // block share variables by name, but each statement has its own
+            // Q cells: in { p = 6 * s + 1; p == a * b } p0 is known to be 1
+            // in the first statement and unknown in the second, so the second
+            // statement's p0 was left free. A finalized compiler now uses a
+            // known value for every node of the same name, also in tables
+            // compiled before the value was seen.
+            map<string, Qvalue> mKnown;
+            // Substitutes a known node value into the compiled qubo
+            void substitute(const string& name, Qvalue value);
+            // REVIEW_END
         };
     
         // A specialization of quantum operation compiler that translates the

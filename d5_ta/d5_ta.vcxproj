@@ -89,6 +89,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -103,6 +105,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -118,6 +122,8 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>../dann5/include;../dann5/ocean/include;../dann5/qiskit/include;../../eigen-master;%userprofile%/AppData/Local/Envs/d5o/Lib/site-packages/pybind11/include;%userprofile%/AppData/Local/Programs/Python/Python310/Include</AdditionalIncludeDirectories>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -135,6 +141,7 @@
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>../dann5/include;../dann5/ocean/include;../dann5/qiskit/include;../../eigen-master;../../../../AppData/Local/Envs/d5o/Lib/site-packages/pybind11/include;../../../../AppData/Local/Programs/Python/Python310/Include</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -146,6 +153,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\dann5\ocean\source\D5QuboSolver.cpp" />
+    <ClCompile Include="..\dann5\ocean\source\D5ElimSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\DwaveSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\QTfactory.cpp" />
     <ClCompile Include="..\dann5\ocean\source\Qubo.cpp" />
@@ -187,6 +195,8 @@
     <ClCompile Include="d5_ta.cpp" />
     <ClCompile Include="PNGen.cpp" />
     <ClCompile Include="UTest.cpp" />
+    <ClCompile Include="UTestBaseline.cpp" />
+    <ClCompile Include="UTestSection.cpp" />
     <ClCompile Include="UTestQbin.cpp" />
     <ClCompile Include="UTestQbit.cpp" />
     <ClCompile Include="UTestQbool.cpp" />
@@ -229,6 +239,7 @@
     <ClInclude Include="..\dann5\include\ULint.h" />
     <ClInclude Include="..\dann5\include\Utility.h" />
     <ClInclude Include="..\dann5\ocean\include\D5QuboSolver.h" />
+    <ClInclude Include="..\dann5\ocean\include\D5ElimSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\DwaveSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\Qubo.h" />
     <ClInclude Include="..\dann5\ocean\include\QuboAnalyzer.h" />
@@ -238,6 +249,8 @@
     <ClInclude Include="..\dann5\qiskit\include\QiskitSolver.h" />
     <ClInclude Include="PNGen.h" />
     <ClInclude Include="UTest.h" />
+    <ClInclude Include="UTestBaseline.h" />
+    <ClInclude Include="UTestSection.h" />
     <ClInclude Include="UTestQbin.hpp" />
     <ClInclude Include="UTestQbit.h" />
     <ClInclude Include="UTestQbool.hpp" />

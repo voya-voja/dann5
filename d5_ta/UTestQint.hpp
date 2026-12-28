@@ -7,39 +7,26 @@
 #define UTestQint_hpp
 
 #include "UTest.h"
+#include "UTestSection.h" // REVIEW: unit-test sections
 
 using namespace std;
 
 namespace dann5test
 {
     // Unit tests of Qint operations
+    // REVIEW_START: unit-test sections as function objects
+    // Unit tests of Qint: a list of test sections (see UTestSection.h),
+    // added by the constructor and run by UTest::runAll()
     class UTestQint : public UTest
     {
     public:
-        // Default constructor
-        UTestQint() {};
+        // Adds the Qint test sections
+        UTestQint();
 
-        // execute all unit tests
-        void runAll(ostream& out);
-
-        // test Qint object initialization (constructors)
-        void initialization(ostream& out);
-        // test Qint assignments
-        void assignment(ostream& out);
-        // test Qint inhereted bitwise operations and expressions
-        void bitwise(ostream& out);
-        // test Qint arithmetic operations and expressions
-        void arithmetic(ostream& out);
-        // test Qint comparison operations and expressions
-        void comparison(ostream& out);
- 
-        // use Qint to solve factorial problem
-        void factorial(ostream& out);
     protected:
         // Provides a unique prefix of the test file name
         virtual string filePrefix() { return "qint"; };
-
-    private:
     };
+    // REVIEW_END
 };
 #endif /* UTestQint_hpp */

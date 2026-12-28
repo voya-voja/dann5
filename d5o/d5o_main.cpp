@@ -8,6 +8,7 @@
 #include <Qubo.h>
 
 #include <D5QuboSolver.h>
+#include <D5ElimSolver.h>
 #include <QuboAnalyzer.h>
 #include <QuboCompiler.h>
 #include <DwaveSolver.h>
@@ -212,6 +213,37 @@ PYBIND11_MODULE(d5o, m) {
 		.def("reset", &D5QuboSolver::reset, 
 			R"pbdoc( reset solutions, assessed minimum energy, qubo, and nodes
 					 and branches of analyses)pbdoc");
+
+/*--- D5ElimSolver.h definitions ---*/
+	py::class_<D5ElimSolver, D5ElimSolver::Sp, Qsolver>(m,
+		"D5ElimSolver",
+			R"pbdoc( An exact local QUBO solver: returns all evaluations with
+			the lowest energy, as D5QuboSolver does, by variable elimination
+			instead of trying all 2^n samples. Much faster for gate-based
+			statements; use Qsolver.Active(D5ElimSolver()) to switch.)pbdoc")
+
+		.def(py::init<>(), "Default constructor")
+
+		.def("solution", static_cast<Qevaluations (D5ElimSolver::*)
+								(const Qstatement&)>(&D5ElimSolver::solution),
+			"Returns the lowest-energy quantum evaluations of a quantum statement")
+		.def("solution", static_cast<Qevaluations(D5ElimSolver::*)(const Qubo&)>
+													(&D5ElimSolver::solution),
+			"Returns the lowest-energy quantum evaluations of a QUBO")
+		.def("solution", static_cast<const Qevaluations & (D5ElimSolver::*)
+											() const>(&D5ElimSolver::solution),
+			"Returns the last quantum evaluations")
+		.def("minEnergy", &D5ElimSolver::minEnergy,
+			"returns the lowest evaluated energy")
+		.def("valid", &D5ElimSolver::valid,
+			R"pbdoc(Returns False when the last solved statement has no valid
+					 solution; the returned samples are then the lowest-energy
+					 compromise, not exact solutions.)pbdoc")
+		.def("validEnergy", &D5ElimSolver::validEnergy,
+			"Returns the energy a valid solution of the last statement must have.")
+		.def("width", &D5ElimSolver::width,
+			"Returns the largest elimination width of the last solved QUBO")
+		.def("reset", &D5ElimSolver::reset, "reset the last solution");
 
 /*--- DwaveSolver.h definitions ---*/
 	py::class_<DwaveSolver, DwaveSolver::Sp, Qsolver, QuboAnalyzer, PyDwaveSolver>(m,

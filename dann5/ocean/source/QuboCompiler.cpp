@@ -90,6 +90,30 @@ void QuboCompiler::qubo(const QcellOp* pCellOp)
     }
     if ((iSize + oSize) > ports.size())
         return;
+    // REVIEW_START: known nodes
+    if (mFinalized)
+    {
+        for (QuboTable::IoPort& port : ports)
+        {
+            auto known = mKnown.find(port.name);
+            if (port.value == cSuperposition)
+            {
+                if (known != mKnown.end())
+                    port.value = known->second;
+            }
+            else if (known == mKnown.end())
+            {
+                mKnown[port.name] = port.value;
+                substitute(port.name, port.value);
+            }
+            else if (known->second != port.value)
+            {   // the same node is 0 in one statement and 1 in another: no
+                // assignment satisfies both, so no solution can be valid
+                mGroundEnergy -= 1e9;
+            }
+        }
+    }
+    // REVIEW_END
     // create QuboTable rule object for this operand
     QuboTable::Sp pQubo = QTfactory::Instance().create(pCellOp->identifier());
     mQubo += pQubo->qubo(ports, mFinalized);
@@ -159,3 +183,30 @@ void QubosCompiler::compile(const Qop& op)
     }
     mQubos.push_back(subQubo);
 }
+
+// REVIEW_START: known nodes
+void QuboCompiler::substitute(const string& name, Qvalue value)
+{
+    Qubo substituted;
+    for (const auto& element : mQubo)
+    {
+        const Qkey& key = element.first;
+        double energy = element.second;
+        bool first = key.first == name, second = key.second == name;
+        if (!first && !second)
+        {
+            substituted[key] += energy;
+            continue;
+        }
+        if (value != 1) continue;           // a 0 node removes its elements
+        if (first && second)
+            mConstantEnergy += energy;      // a linear element of a 1 node
+        else
+        {   // a quadratic element with a 1 node becomes linear
+            const string& other = first ? key.second : key.first;
+            substituted[Qkey(other, other)] += energy;
+        }
+    }
+    mQubo = substituted;
+}
+// REVIEW_END

@@ -9,45 +9,27 @@
 #define UTestQbin_hpp
 
 #include "UTest.h"
+#include "UTestSection.h" // REVIEW: unit-test sections
 
 using namespace std;
 
 namespace dann5test
 {
     // Unit tests of Qbin operations
+    // REVIEW_START: unit-test sections as function objects
+    // Unit tests of Qbin: a list of test sections (see UTestSection.h),
+    // added by the constructor and run by UTest::runAll()
     class UTestQbin : public UTest
     {
     public:
-        // Default constructor
-        UTestQbin() {};
-        
-        // execute all unit tests
-        void runAll(ostream& out);
-        
-        // test Qbin object initialization (constructors)
-        void initialization(ostream& out);
-        // test inherented Qnary functionality
-        void testQnary(ostream& out);
-        // test Qbin assignments
-        void assignment(ostream& out);
-        // test Qbin binwise operations and expressions
-        void bitwise(ostream& out);
-        // test Qbin comparison operations and expressions
-        void comparison(ostream& out);
-
-        // test compares Qbin equal expressions and assignments
-        void eq_asign(ostream& out);
-        // Dwave's friends & enemies problem solved using Qbin logic
-        void friends_enemies(ostream& out);
-        // Based on Dwave's vertex triangle and sqare graph problem solved using Qbin logic
-        void vertex(ostream& out);
+        // Adds the Qbin test sections
+        UTestQbin();
 
     protected:
         // Provides a unique prefix of the test file name
         virtual string filePrefix() { return "qbin"; };
-
-    private:
     };
+    // REVIEW_END
 };
 
 #endif /* UTestQbin_hpp */

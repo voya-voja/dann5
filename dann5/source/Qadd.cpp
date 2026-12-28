@@ -2,6 +2,7 @@
 #include <Factory.h>
 #include <Qbit.h>
 #include <Qint.h>
+#include <algorithm>
 
 using namespace dann5;
 
@@ -117,7 +118,8 @@ QaddQints::QaddQints()
 {}
 
 QaddQints::QaddQints(const QaddQints& right)
-	: Qadd(right), mCarryoverBits(right.mCarryoverBits)
+	: Qadd(right), mCarryoverBits(right.mCarryoverBits),
+	  mLow(right.mLow), mHigh(right.mHigh) // REVIEW: signed addition
 {}
 
 QaddQints::~QaddQints()
@@ -132,6 +134,11 @@ void QaddQints::add(const Qevaluations& samples)
 
 string QaddQints::solution(size_t atEvltn) const
 {
+	// REVIEW_START: signed addition
+	// The sum is exact now (see refreshOnInputs), so the printed result needs
+	// no correction from the last two carry Q bits.
+	return Qop::solution(atEvltn);
+	// REVIEW_END
 	string opStr(Qop::solution(atEvltn));
 
 	Qbit& lastCarryoverBit = *dynamic_pointer_cast<Qbit>(mCarryoverBits[1]);
@@ -157,14 +164,90 @@ string QaddQints::solution(size_t atEvltn) const
 	return opStr;
 }
 
+// REVIEW_START: signed addition
+// The range of values of a Q integer addition input: the range of a nested
+// Q integer addition, the value of a known Q integer, or the range of its
+// width otherwise (Q bits repeating the sign Q bit are not counted)
+void QaddQints::rangeOf(const Qdef::Sp& pInput, long long& low, long long& high)
+{
+	QaddQints::Sp pAdd = dynamic_pointer_cast<QaddQints>(pInput);
+	if (pAdd != nullptr && (pAdd->mLow != 0 || pAdd->mHigh != 0))
+	{
+		low = pAdd->mLow;
+		high = pAdd->mHigh;
+		return;
+	}
+	Qnary::Sp pNary = dynamic_pointer_cast<Qnary>(pInput);
+	// for an operation use its result variable: its Q cells are operations
+	// whose value() is computed, not the value of the result
+	QnaryOp::Sp pOp = dynamic_pointer_cast<QnaryOp>(pInput);
+	if (pOp != nullptr && dynamic_pointer_cast<Qnary>(pOp->Qop::output()) != nullptr)
+		pNary = dynamic_pointer_cast<Qnary>(pOp->Qop::output());
+	Qcells bits = as_const(*pNary);
+	size_t width = bits.size();
+	while (width > 1 && bits[width - 1] == bits[width - 2])
+		width--;
+	bool known = width > 0;
+	long long value = 0;
+	for (size_t at = 0; known && at < width; at++)
+	{
+		Qvalue bit = bits[at]->value();
+		if (bit == cSuperposition)
+			known = false;
+		else if (bit == 1)
+			value |= (1LL << at);
+	}
+	if (known)
+	{
+		if (width < 64 && bits[width - 1]->value() == 1)
+			value -= (1LL << width);
+		low = high = value;
+		return;
+	}
+	if (width == 0) width = 1;
+	low = -(1LL << (width - 1));
+	high = (1LL << (width - 1)) - 1;
+}
+
+// The number of Q bits a two's complement value in [low, high] needs
+size_t QaddQints::bitsFor(long long low, long long high)
+{
+	size_t bits = 1;
+	while (bits < 63 && (low < -(1LL << (bits - 1)) || high > (1LL << (bits - 1)) - 1))
+		bits++;
+	return bits;
+}
+// REVIEW_END
+
 void QaddQints::refreshOnInputs()
 {	// NOTE: test without resizing them
 	Qnaries ins = Qnaries(Qop::inputs());
 	size_t nqbts0 = ins[0]->noqbs(), nqbts1 = ins[1]->noqbs();
-	if (nqbts0 < nqbts1)
-		ins[0]->resize(nqbts1);
-	else if (nqbts0 > nqbts1)
-		ins[1]->resize(nqbts0);
+	// REVIEW_START: signed addition
+	// The inputs used to be resized with new Q bits in superposition (new
+	// unknowns, not a sign extension), and the n-bit sum wrapped around; only
+	// the printed result was corrected afterwards (see solution()). Now both
+	// inputs are sign extended by one Q bit more than the wider of them, by
+	// repeating their sign Q bit, so the (n+1)-bit sum of two n-bit two's
+	// complement values is exact and the carry out of the top Q bit is not
+	// part of the result.
+	//if (nqbts0 < nqbts1)
+	//	ins[0]->resize(nqbts1);
+	//else if (nqbts0 > nqbts1)
+	//	ins[1]->resize(nqbts0);
+	// The sum gets as many Q bits as its range of values needs, e.g.
+	// x\3q + (-2) is in [-6, 1] and needs 4 Q bits, adding z\2q to it gives
+	// [-8, 2], which still fits in 4 Q bits. Adding one Q bit at every level
+	// of a chained sum would make the QUBO much bigger than necessary.
+	long long low0, high0, low1, high1;
+	rangeOf(Qop::inputs()[0], low0, high0);
+	rangeOf(Qop::inputs()[1], low1, high1);
+	mLow = low0 + low1;
+	mHigh = high0 + high1;
+	size_t size = (std::max)((std::max)(nqbts0, nqbts1), bitsFor(mLow, mHigh));
+	ins[0]->repeatTop(size);
+	ins[1]->repeatTop(size);
+	// REVIEW_END
 	Qadd::refreshOnInputs();
 }
  
@@ -180,4 +263,4 @@ void QaddQints::refreshOnOutput()
 		Qbit carryoverBit(Qaddition::Carry::Symbol(pOut->id() + to_string(at)));
 		mCarryoverBits.push_back(carryoverBit.clone());
 	}
-}
+}

@@ -50,8 +50,17 @@ string Qexpression::solutions() const
 
 Qevaluations Qexpression::compute()
 {
-	if(mSolutions.size() != 0)
-		reset();
+	// REVIEW_START: results of shared variables are cleared before solving
+	// Variables and sub-expressions can be shared with other statements,
+	// e.g. qwExpr in z - qwExpr after qwExpr was solved. Their Q cells kept
+	// the results of the earlier solve and the new results were appended, so
+	// row i printed z from one solution and x from another. The results are
+	// now always cleared before solving, not only when this statement has
+	// results of its own.
+	//if(mSolutions.size() != 0)
+	//	reset();
+	reset();
+	// REVIEW_END
     Qsolver::Sp pSolver = Qsolver::Active();
 	Qevaluations evaluations = pSolver->solution(*this);
 	return evaluations;

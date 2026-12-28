@@ -135,7 +135,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
-      <AdditionalDependencies>../../../../AppData/Local/Programs/Python/Python310/libs/Python310_d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>../../../../AppData/Local/Programs/Python/Python310/libs/Python310.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateMapFile>false</GenerateMapFile>
       <MapFileName>$(OutDir)$(TargetName).map</MapFileName>
       <MapExports>true</MapExports>
@@ -178,6 +178,7 @@
     <ClInclude Include="..\dann5\include\Qtype.h" />
     <ClInclude Include="..\dann5\include\Qvalue.h" />
     <ClInclude Include="..\dann5\ocean\include\D5QuboSolver.h" />
+    <ClInclude Include="..\dann5\ocean\include\D5ElimSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\DwaveSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\Qubo.h" />
     <ClInclude Include="..\dann5\ocean\include\QuboAnalyzer.h" />
@@ -187,6 +188,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\dann5\ocean\source\D5QuboSolver.cpp" />
+    <ClCompile Include="..\dann5\ocean\source\D5ElimSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\DwaveSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\QTfactory.cpp" />
     <ClCompile Include="..\dann5\ocean\source\Qubo.cpp" />

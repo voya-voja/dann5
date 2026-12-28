@@ -411,8 +411,20 @@ inline void Qaddition::initialize()
         mpCarry->output(pCarryOut);
     }
     // refresh carry out id to be consistent with addition out id
-    pCarryOut->id(Carry::Symbol(pAdditionOut->id()));
+    //pCarryOut->id(Carry::Symbol(pAdditionOut->id()));
+    pCarryOut->id(Carry::Symbol(pAdditionOut->id() + mCarryTag)); // REVIEW: carry tag
 }
+
+// REVIEW_START: carry tag
+void Qaddition::carryTag(const string& tag)
+{
+    if (tag == mCarryTag) return;
+    mCarryTag = tag;
+    Qdef::Sp pAdditionOut = Qop::output(), pCarryOut = mpCarry->Qop::output();
+    if (pAdditionOut != nullptr && pCarryOut != nullptr)
+        pCarryOut->id(Carry::Symbol(pAdditionOut->id() + mCarryTag));
+}
+// REVIEW_END
 
 /*** Carry Operation ***/
 string Qaddition::Carry::Carry::Symbol(const string& addTag)
@@ -459,7 +471,8 @@ string Qaddition::Carry::toString(bool decomposed, size_t forBit) const
 		if (value != cSuperposition) valueStr = to_string(value);
 		else valueStr.append(1, cSuperposition);
 
-		cStr += Symbol(pOut->id()) + "\\" + valueStr + "\\";
+		//cStr += Symbol(pOut->id()) + "\\" + valueStr + "\\";
+		cStr += Symbol(pOut->id() + mpAddition->carryTag()) + "\\" + valueStr + "\\"; // REVIEW: carry tag
 		return cStr;
 	}
 	return Symbol(mpAddition->Qop::toString(decomposed));

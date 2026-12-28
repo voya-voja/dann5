@@ -50,7 +50,8 @@ string Qwhole::toString(bool decomposed, size_t forBit) const
 		unsigned long long value = (*this);
 		vStr = to_string(value);
 	}
-	size_t size = noqbs();
+	//size_t size = noqbs();
+	size_t size = printedWidth(PrintAsDefined()); // REVIEW: printed width
 	string id = Qdef::toString(decomposed);
 	return id + "\\" + to_string(size) + "q:" + vStr + "\\";
 }
@@ -65,7 +66,8 @@ string Qwhole::solution(size_t atEvltn) const
 
 	string valueStr = to_string(value.to_ullong());
 	string id = Qdef::toString();
-	return id + "\\" + to_string(size) + "b:" + valueStr + "\\";
+	//return id + "\\" + to_string(size) + "b:" + valueStr + "\\";
+	return id + "\\" + to_string(printedWidth(PrintAsDefined())) + "b:" + valueStr + "\\"; // REVIEW: printed width
 }
 
 ULint Qwhole::solutionValue(size_t atEvltn) const
@@ -377,4 +379,4 @@ Qexpr<Qwhole> Qwhole::operator%(const Qexpr<Qwhole>& right) const
 	pOp->operands(out.clone(), { clone(), right.rootDef()->clone() });
 	Qexpr<Qwhole> expr(pOp);
 	return expr;
-}
+}

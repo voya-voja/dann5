@@ -9,6 +9,7 @@
 
 #include <Logger.h>
 
+#include <Qnary.h>
 #include <Qwhole.h>
 
 #include <Qassign.h>
@@ -17,6 +18,7 @@
 #include <Qroutine.h>
 
 #include <D5QuboSolver.h>
+#include <D5ElimSolver.h>
 #include <Utility.h>
 
 #include "UTestQbit.h"
@@ -288,6 +290,10 @@ void modTest()
     QuboCompiler compiler;
     modAssign.compile(compiler);
     QuboAnalyzer analyzer(compiler.qubo());
+    // print the statement with the widths used in the calculation, then its size
+    Qnary::PrintAsDefined(false);
+    cout << modAssign << endl;
+    Qnary::PrintAsDefined(true);
     cout << analyzer.nodesNo() << " nodes & " << analyzer.branchesNo() << " branches" << endl;
     cout << modAssign.solve() << endl;
     cout << "############################" << endl;
@@ -317,36 +323,9 @@ void modTest()
     std::time_t result_e = std::time(nullptr);
     std::cout << std::asctime(std::localtime(&result_e))
         << "duration: " << result_e - result_s << " seconds\n";
-
-    cout << "############################" << endl;
-
-    Qroutine mod1("r = n % d; 1 < d");
-    {
-        Qassign<Qwhole> modAssign1 = r = n % d;
-        mod1 = (Qwhole::_1 < d), modAssign1; //, (Qwhole::_0 < n)
-        cout << mod1 << endl << mod1.toString(true) << endl;
-    }
-    QuboCompiler compiler2;
-    mod1.compile(compiler2);
-    QuboAnalyzer analyzer2(compiler2.qubo());
-    cout << analyzer2.nodesNo() << " nodes & " << analyzer2.branchesNo() << " branches" << endl;
-     
-    result_s = std::time(nullptr);
-    std::cout << std::asctime(std::localtime(&result_s));
-
-    auto mod1Solutions = mod1.compute();
-
-    Qbinder mod1Binder;
-    mod1Binder << r << n << d;
-    mod1Binder.add(mod1Solutions);
-    cout << mod1Binder << endl;
-
-    result_e = std::time(nullptr);
-    std::cout << std::asctime(std::localtime(&result_e))
-        << "duration: " << result_e - result_s << " seconds\n";
 }
 
-// REVIEW_START: simpleModTest - small modulo cases the local exact solver can finish
+// simpleModTest - small modulo cases the local exact solver can finish
 // Helper: compiles and solves r = n % d, printing size, solutions, validity and time.
 // r should have the same width as d (as in modTest()).
 static void runModCase(const string& title, Qwhole& r, Qwhole& n, Qwhole& d)
@@ -396,17 +375,17 @@ void simpleModTest()
         runModCase("4-qubit n % 3", r, n, d);
     }
 }
-// REVIEW_END
 
 int main(int argc, const char * argv[])
 {
     _lf("main");
-    Qsolver::Active(D5QuboSolver::Sp(new D5QuboSolver()));
+ //   Qsolver::Active(D5QuboSolver::Sp(new D5QuboSolver()));
+    Qsolver::Active(D5ElimSolver::Sp(new D5ElimSolver()));
 
-    simpleModTest();
+//    simpleModTest();
 //    modTest();
 //    neTest();
-//    unitTests();
+    unitTests();
 
 //    testQbitQiskit();
 //    testQbinQiskit();

@@ -78,6 +78,13 @@ namespace dann5 {
         // operand
         ~QaddQints();
 
+        // REVIEW_START: signed addition
+        // Return a Qdef's shared pointer pointing to a copy of this object.
+        // Without this override a copy of a QaddQints was a plain (unsigned)
+        // Qadd, e.g. the substitute operation of QsubtractQints.
+        virtual Qdef::Sp clone() const { return Qdef::Sp(new QaddQints(*this)); };
+        // REVIEW_END
+
         // Adds a evaluation set containing nodes with solutions values,
         // the nodes should correspond to carryover this Q add operation
         virtual void add(const Qevaluations& samples);
@@ -97,7 +104,20 @@ namespace dann5 {
 
     private:
         Qdefs mCarryoverBits;
+        // REVIEW_START: signed addition
+    public:
+        // The range of values this Q integer addition can take, from the
+        // ranges of its inputs; it sets the number of Q bits of the sum
+        long long low() const { return mLow; };
+        long long high() const { return mHigh; };
+        // The range of values of a Q integer (addition) input
+        static void rangeOf(const Qdef::Sp& pInput, long long& low, long long& high);
+        // The number of Q bits a two's complement value in [low, high] needs
+        static size_t bitsFor(long long low, long long high);
+    private:
+        long long mLow = 0, mHigh = 0;
+        // REVIEW_END
     };
 };
 
-#endif /* Qadd_h */
+#endif /* Qadd_h */

@@ -23,6 +23,7 @@
 #include <chrono>
 // REVIEW_END
 #include <D5QuboSolver.h>
+#include <D5ElimSolver.h> // REVIEW: switching between solvers
 #include "UTestQbit.h"
 #include "UTestQbool.hpp"
 #include "UTestQbin.hpp"
@@ -37,7 +38,28 @@ using namespace dann5test;
 int main(int argc, const char* argv[])
 {
     // the unit tests solve statements with the local dann5 QUBO solver
-    Qsolver::Active(D5QuboSolver::Sp(new D5QuboSolver()));
+    // REVIEW_START: switching between solvers
+    // '--solver <name>' picks a registered local solver ("exhaustive" or
+    // "elim"); without it the default is used: DANN5_SOLVER, else exhaustive
+    //Qsolver::Active(D5QuboSolver::Sp(new D5QuboSolver()));
+    RegisterSolvers();
+    string solverName = Qsolver::Default();
+    vector<string> args;
+    for (int at = 1; at < argc; at++)
+    {
+        string arg(argv[at]);
+        if (arg == "--solver" && at + 1 < argc)
+            solverName = argv[++at];
+        else
+            args.push_back(arg);
+    }
+    if (!Qsolver::Active(solverName))
+    {
+        cerr << "Unknown solver '" << solverName << "'" << endl;
+        return 2;
+    }
+    cout << "=== solver: " << solverName << endl;
+    // REVIEW_END
 
     // all unit test suites, identified by their baseline file prefix
     vector<pair<string, shared_ptr<UTest>>> suites = {
@@ -49,7 +71,8 @@ int main(int argc, const char* argv[])
     };
 
     // no arguments: run all suites, otherwise only the named ones
-    vector<string> selected(argv + 1, argv + argc);
+    //vector<string> selected(argv + 1, argv + argc);
+    vector<string> selected(args); // REVIEW: switching between solvers
     size_t failed = 0, run = 0;
     for (const string& name : selected)
     {
@@ -76,9 +99,13 @@ int main(int argc, const char* argv[])
         string status = suite.second->run();
         auto seconds = chrono::duration_cast<chrono::seconds>(
                             chrono::steady_clock::now() - start).count();
+        // REVIEW: differences in compromise sections are warnings, the suite
+        // still passes
+        bool warned = status.find("warning(s) in compromise sections") != string::npos;
         cout << status << endl
              << "=== " << suite.first << ": "
-             << (suite.second->passed() ? "PASSED" : "FAILED")
+             << (suite.second->passed() ? (warned ? "PASSED with warnings" : "PASSED")
+                                        : "FAILED")
              << " in " << seconds << " s" << endl << endl << flush;
         // REVIEW_END
         if (!suite.second->passed())

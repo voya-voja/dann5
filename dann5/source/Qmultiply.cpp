@@ -1,5 +1,8 @@
 #include <Qmultiply.h>
 #include <Qwhole.h>
+#include <Qbit.h>
+#include <QcellOps.h>
+#include <Factory.h>
 
 using namespace dann5;
 
@@ -40,7 +43,10 @@ QcellMatrix Qmultiply::x(const Qdefs& args) const
 	return xMatrix;
 }
 
-void Qmultiply::sumDiagonal(const QcellMatrix& matrix)
+// REVIEW_START: signed multiplication
+//void Qmultiply::sumDiagonal(const QcellMatrix& matrix)
+void Qmultiply::sumDiagonal(const QcellMatrix& matrix, const vector<size_t>& ones)
+// REVIEW_END
 {
 	// resize X cells to a # of diagonals + 1 = # of rows + # of cols of xMatrix
 	Index size = matrix.rows() + matrix.cols();
@@ -58,6 +64,12 @@ void Qmultiply::sumDiagonal(const QcellMatrix& matrix)
 		// It is initialized with carry Q cells, if any
 		Qdefs ins(carryStack);
 		carryStack.clear();	// reset carryStack to accumulate any carry Q cells
+		// REVIEW_START: signed multiplication
+		// constant 1 Q bits added at this position (Q integer multiplication)
+		for (size_t one : ones)
+			if (one == size_t(at))
+				ins.push_back(Qbit::_1.clone());
+		// REVIEW_END
 
 		// starting with right-most diagonal and inputs for at Q cell sum
 		QcellMatrix diagonal = matrix.diagonal(diagonalOffset - at);
@@ -99,3 +111,36 @@ void Qmultiply::sumDiagonal(const QcellMatrix& matrix)
 		}
 	}
 }
+
+// REVIEW_START: signed multiplication
+/*** Multiplication of Quantum integers (Baugh-Wooley) ***/
+
+void QmultiplyQints::refreshOnInputs()
+{
+	const Qdefs& args = Qop::inputs();
+	Qnary::Sp pLeft = dynamic_pointer_cast<Qnary>(args[0]),
+		pRight = dynamic_pointer_cast<Qnary>(args[1]);
+	size_t rows = pLeft->noqbs(), columns = pRight->noqbs();
+	if (rows < 2 || columns < 2)
+	{	// a 1-qubit Q integer holds 0 or -1; keep the unsigned logic
+		Qmultiply::refreshOnInputs();
+		return;
+	}
+	QcellMatrix xMatrix(rows, columns);
+	for (size_t atRow = 0; atRow < rows; atRow++)
+	{
+		for (size_t atCol = 0; atCol < columns; atCol++)
+		{	// a sign Q bit times an ordinary Q bit is negative: use NAND
+			bool leftSign = atRow == rows - 1, rightSign = atCol == columns - 1;
+			string mark = (leftSign != rightSign) ? Qnand::cMark() : Qand::cMark();
+			QcellOp::Sp pOp = Factory<string, QcellOp>::Instance().create(mark);
+			Qbit out(pOp->createOutId());
+			pOp->operands(out.clone(), {(*pLeft)[atRow].clone(), (*pRight)[atCol].clone()});
+			xMatrix(atRow, atCol) = pOp;
+		}
+	}
+	QcellMatrix matrix = xMatrix.rowwise().reverse();
+	// constant corrections: 2^(n-1) + 2^(m-1) + 2^(n+m-1)
+	sumDiagonal(matrix, { rows - 1, columns - 1, rows + columns - 1 });
+}
+// REVIEW_END
