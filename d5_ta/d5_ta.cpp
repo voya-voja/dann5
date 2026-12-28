@@ -28,6 +28,7 @@
 #include "UTestQint.hpp"
 #include "UTestQufixed.hpp" // REVIEW: fixed-point quantum types
 #include "UTestQfixed.hpp"  // REVIEW: fixed-point quantum types
+#include "UTestCircuit.hpp" // REVIEW: local circuit solver
 
 #include <ULint.h>
 
@@ -262,6 +263,10 @@ void unitTests()
     cout << utQufixed.run() << endl;
     UTestQfixed utQfixed;
     cout << utQfixed.run() << endl;
+    // REVIEW_END
+    // REVIEW_START: local circuit solver
+    UTestCircuit utCircuit;
+    cout << utCircuit.run() << endl;
     // REVIEW_END
 }
 

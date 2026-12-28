@@ -163,6 +163,7 @@
     <ClCompile Include="..\dann5\qiskit\source\CircuitCompiler.cpp" />
     <ClCompile Include="..\dann5\qiskit\source\CircuitFactory.cpp" />
     <ClCompile Include="..\dann5\qiskit\source\QiskitSolver.cpp" />
+    <ClCompile Include="..\dann5\qiskit\source\CircuitSolver.cpp" />
     <ClCompile Include="..\dann5\source\Logger.cpp" />
     <ClCompile Include="..\dann5\source\Qadd.cpp" />
     <ClCompile Include="..\dann5\source\Qassign.cpp" />
@@ -206,6 +207,7 @@
     <ClCompile Include="UTestQint.cpp" />
     <ClCompile Include="UTestQufixed.cpp" />
     <ClCompile Include="UTestQfixed.cpp" />
+    <ClCompile Include="UTestCircuit.cpp" />
     <ClCompile Include="UTestQwhole.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -255,6 +257,7 @@
     <ClInclude Include="..\dann5\qiskit\include\CircuitCompiler.h" />
     <ClInclude Include="..\dann5\qiskit\include\Circuits.h" />
     <ClInclude Include="..\dann5\qiskit\include\QiskitSolver.h" />
+    <ClInclude Include="..\dann5\qiskit\include\CircuitSolver.h" />
     <ClInclude Include="PNGen.h" />
     <ClInclude Include="UTest.h" />
     <ClInclude Include="UTestBaseline.h" />
@@ -265,6 +268,7 @@
     <ClInclude Include="UTestQint.hpp" />
     <ClInclude Include="UTestQufixed.hpp" />
     <ClInclude Include="UTestQfixed.hpp" />
+    <ClInclude Include="UTestCircuit.hpp" />
     <ClInclude Include="UTestQwhole.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

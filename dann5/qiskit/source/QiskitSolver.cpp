@@ -9,15 +9,23 @@ using namespace dann5::qiskit;
 
 /**** dann5 Qiskit Solver ****/
 
+// REVIEW_START: QiskitSolver is a CircuitSolver
+//QiskitSolver::QiskitSolver(bool lowest)
+//	:mLowest(lowest)//, mMinEnergy(cMaxEnergy)
 QiskitSolver::QiskitSolver(bool lowest)
-	:mLowest(lowest)//, mMinEnergy(cMaxEnergy)
+	:CircuitSolver(lowest)
 {
 }
+// REVIEW_END
 
 QiskitSolver::~QiskitSolver()
 {
 }
 
+// REVIEW_START: QiskitSolver is a CircuitSolver
+// solution(statement), solution(circuit) and reset() are inherited from
+// CircuitSolver
+/*
 Qevaluations QiskitSolver::solution(const Qstatement& statement)
 {
 	reset();
@@ -42,3 +50,5 @@ void  QiskitSolver::reset()
 	mCircuit.reset();
 //	mMinEnergy = cMaxEnergy;
 }
+*/
+// REVIEW_END

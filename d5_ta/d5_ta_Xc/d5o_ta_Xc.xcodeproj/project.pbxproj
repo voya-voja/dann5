@@ -51,6 +51,7 @@
 		A25189842BB9B4FC00FDEAED /* Circuit.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189802BB9B4FC00FDEAED /* Circuit.cpp */; };
 		A25189852BB9B4FC00FDEAED /* CircuitCompiler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189812BB9B4FC00FDEAED /* CircuitCompiler.cpp */; };
 		A25189862BB9B4FC00FDEAED /* QiskitSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189822BB9B4FC00FDEAED /* QiskitSolver.cpp */; };
+		09090556F8EE2D52D6E8DAA4 /* CircuitSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 49FFB014A3D3C753ED9C7EC3 /* CircuitSolver.cpp */; };
 		A251898D2BB9B51500FDEAED /* DwaveSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189872BB9B51500FDEAED /* DwaveSolver.cpp */; };
 		A251898E2BB9B51500FDEAED /* Qubo.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189882BB9B51500FDEAED /* Qubo.cpp */; };
 		A251898F2BB9B51500FDEAED /* QuboAnalyzer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189892BB9B51500FDEAED /* QuboAnalyzer.cpp */; };
@@ -60,6 +61,7 @@
 		A25189922BB9B51500FDEAED /* QuboCompiler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A251898C2BB9B51500FDEAED /* QuboCompiler.cpp */; };
 		A2F834612BF7FD5F002A8D4C /* UTest.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A2F834602BF7FD5F002A8D4C /* UTest.cpp */; };
 		A14B0A02981C4A19B3C47E81 /* UTestQfixed.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C92F8C521E69541A530BCCD6 /* UTestQfixed.cpp */; };
+		4A44550844C5BEA3E533F130 /* UTestCircuit.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 07E103F3DAB88C74334DBE5E /* UTestCircuit.cpp */; };
 		36965CAE983F86DFDECE6DA0 /* UTestQufixed.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20488AB9DE23408D5C806B30 /* UTestQufixed.cpp */; };
 		E8D19E8739F6B36444FA1825 /* UTestSection.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6C6864A02D0B1FD7F0B8BC23 /* UTestSection.cpp */; };
 		2AAC32F03DB61CB23504FE46 /* UTestBaseline.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2F5D783315E75E7137A6B26A /* UTestBaseline.cpp */; };
@@ -166,6 +168,7 @@
 		A25189802BB9B4FC00FDEAED /* Circuit.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Circuit.cpp; path = ../../dann5/qiskit/source/Circuit.cpp; sourceTree = "<group>"; };
 		A25189812BB9B4FC00FDEAED /* CircuitCompiler.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = CircuitCompiler.cpp; path = ../../dann5/qiskit/source/CircuitCompiler.cpp; sourceTree = "<group>"; };
 		A25189822BB9B4FC00FDEAED /* QiskitSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QiskitSolver.cpp; path = ../../dann5/qiskit/source/QiskitSolver.cpp; sourceTree = "<group>"; };
+		49FFB014A3D3C753ED9C7EC3 /* CircuitSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = CircuitSolver.cpp; path = ../../dann5/qiskit/source/CircuitSolver.cpp; sourceTree = "<group>"; };
 		A25189872BB9B51500FDEAED /* DwaveSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = DwaveSolver.cpp; path = ../../dann5/ocean/source/DwaveSolver.cpp; sourceTree = "<group>"; };
 		A25189882BB9B51500FDEAED /* Qubo.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qubo.cpp; path = ../../dann5/ocean/source/Qubo.cpp; sourceTree = "<group>"; };
 		A25189892BB9B51500FDEAED /* QuboAnalyzer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QuboAnalyzer.cpp; path = ../../dann5/ocean/source/QuboAnalyzer.cpp; sourceTree = "<group>"; };
@@ -174,6 +177,7 @@
 		05C65EFE49EF30B32F9AF8A9 /* D5ElimSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = D5ElimSolver.cpp; path = ../../dann5/ocean/source/D5ElimSolver.cpp; sourceTree = "<group>"; };
 		A251898C2BB9B51500FDEAED /* QuboCompiler.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QuboCompiler.cpp; path = ../../dann5/ocean/source/QuboCompiler.cpp; sourceTree = "<group>"; };
 		A25189942BB9B55400FDEAED /* QiskitSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = QiskitSolver.h; path = ../../dann5/qiskit/include/QiskitSolver.h; sourceTree = "<group>"; };
+		D53EBE1694F771A4E2AFDC27 /* CircuitSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CircuitSolver.h; path = ../../dann5/qiskit/include/CircuitSolver.h; sourceTree = "<group>"; };
 		A25189952BB9B55400FDEAED /* Circuits.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Circuits.h; path = ../../dann5/qiskit/include/Circuits.h; sourceTree = "<group>"; };
 		A25189962BB9B55400FDEAED /* CircuitCompiler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CircuitCompiler.h; path = ../../dann5/qiskit/include/CircuitCompiler.h; sourceTree = "<group>"; };
 		A25189972BB9B56A00FDEAED /* QuboCompiler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = QuboCompiler.h; path = ../../dann5/ocean/include/QuboCompiler.h; sourceTree = "<group>"; };
@@ -185,11 +189,13 @@
 		A2A5354428C6C5E8002C4145 /* d5o_ta_Xc */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = d5o_ta_Xc; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2F834602BF7FD5F002A8D4C /* UTest.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTest.cpp; path = ../UTest.cpp; sourceTree = "<group>"; };
 		C92F8C521E69541A530BCCD6 /* UTestQfixed.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTestQfixed.cpp; path = ../UTestQfixed.cpp; sourceTree = "<group>"; };
+		07E103F3DAB88C74334DBE5E /* UTestCircuit.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTestCircuit.cpp; path = ../UTestCircuit.cpp; sourceTree = "<group>"; };
 		20488AB9DE23408D5C806B30 /* UTestQufixed.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTestQufixed.cpp; path = ../UTestQufixed.cpp; sourceTree = "<group>"; };
 		6C6864A02D0B1FD7F0B8BC23 /* UTestSection.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTestSection.cpp; path = ../UTestSection.cpp; sourceTree = "<group>"; };
 		2F5D783315E75E7137A6B26A /* UTestBaseline.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTestBaseline.cpp; path = ../UTestBaseline.cpp; sourceTree = "<group>"; };
 		A2F834622BF7FD89002A8D4C /* UTest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UTest.h; path = ../UTest.h; sourceTree = "<group>"; };
 		7AA350F6F03D45FCB1F56821 /* UTestQfixed.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; name = UTestQfixed.hpp; path = ../UTestQfixed.hpp; sourceTree = "<group>"; };
+		55F8A5C63091DC8560CAFD18 /* UTestCircuit.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; name = UTestCircuit.hpp; path = ../UTestCircuit.hpp; sourceTree = "<group>"; };
 		EEAC08947538D2A40D9D3D24 /* UTestQufixed.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; name = UTestQufixed.hpp; path = ../UTestQufixed.hpp; sourceTree = "<group>"; };
 		B1BA9B65400BAB109FA5C2C4 /* UTestSection.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UTestSection.h; path = ../UTestSection.h; sourceTree = "<group>"; };
 		8142976098DC592C9D20AF34 /* UTestBaseline.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UTestBaseline.h; path = ../UTestBaseline.h; sourceTree = "<group>"; };
@@ -213,6 +219,7 @@
 				A25189202BB9B42400FDEAED /* PNGen.h */,
 				A2F834622BF7FD89002A8D4C /* UTest.h */,
 				7AA350F6F03D45FCB1F56821 /* UTestQfixed.hpp */,
+				55F8A5C63091DC8560CAFD18 /* UTestCircuit.hpp */,
 				EEAC08947538D2A40D9D3D24 /* UTestQufixed.hpp */,
 				B1BA9B65400BAB109FA5C2C4 /* UTestSection.h */,
 				8142976098DC592C9D20AF34 /* UTestBaseline.h */,
@@ -234,6 +241,7 @@
 				A25189122BB9B3FD00FDEAED /* PNGen.cpp */,
 				A2F834602BF7FD5F002A8D4C /* UTest.cpp */,
 				C92F8C521E69541A530BCCD6 /* UTestQfixed.cpp */,
+				07E103F3DAB88C74334DBE5E /* UTestCircuit.cpp */,
 				20488AB9DE23408D5C806B30 /* UTestQufixed.cpp */,
 				6C6864A02D0B1FD7F0B8BC23 /* UTestSection.cpp */,
 				2F5D783315E75E7137A6B26A /* UTestBaseline.cpp */,
@@ -340,6 +348,7 @@
 				A25189962BB9B55400FDEAED /* CircuitCompiler.h */,
 				A25189952BB9B55400FDEAED /* Circuits.h */,
 				A25189942BB9B55400FDEAED /* QiskitSolver.h */,
+				D53EBE1694F771A4E2AFDC27 /* CircuitSolver.h */,
 			);
 			name = qiskit;
 			sourceTree = "<group>";
@@ -364,6 +373,7 @@
 				A25189812BB9B4FC00FDEAED /* CircuitCompiler.cpp */,
 				A251897F2BB9B4FC00FDEAED /* CircuitFactory.cpp */,
 				A25189822BB9B4FC00FDEAED /* QiskitSolver.cpp */,
+				49FFB014A3D3C753ED9C7EC3 /* CircuitSolver.cpp */,
 			);
 			name = qiskit;
 			sourceTree = "<group>";
@@ -460,6 +470,7 @@
 				A25189782BB9B4CF00FDEAED /* Qfunc.cpp in Sources */,
 				A251897C2BB9B4CF00FDEAED /* Qcell.cpp in Sources */,
 				A25189862BB9B4FC00FDEAED /* QiskitSolver.cpp in Sources */,
+				09090556F8EE2D52D6E8DAA4 /* CircuitSolver.cpp in Sources */,
 				A251896E2BB9B4CF00FDEAED /* QcellOps.cpp in Sources */,
 				A251896F2BB9B4CF00FDEAED /* QlogicCompiler.cpp in Sources */,
 				A25189642BB9B4CF00FDEAED /* Qop.cpp in Sources */,
@@ -501,6 +512,7 @@
 				AED15FFF7D99E50CF8AF1086 /* D5ElimSolver.cpp in Sources */,
 				A2F834612BF7FD5F002A8D4C /* UTest.cpp in Sources */,
 				A14B0A02981C4A19B3C47E81 /* UTestQfixed.cpp in Sources */,
+				4A44550844C5BEA3E533F130 /* UTestCircuit.cpp in Sources */,
 				36965CAE983F86DFDECE6DA0 /* UTestQufixed.cpp in Sources */,
 				E8D19E8739F6B36444FA1825 /* UTestSection.cpp in Sources */,
 				2AAC32F03DB61CB23504FE46 /* UTestBaseline.cpp in Sources */,

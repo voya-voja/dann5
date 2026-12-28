@@ -11,7 +11,8 @@ set(D5_UTEST_SOURCES
     UTestQwhole.cpp
     UTestQint.cpp
     UTestQufixed.cpp   # REVIEW: fixed-point quantum types
-    UTestQfixed.cpp)   # REVIEW: fixed-point quantum types
+    UTestQfixed.cpp    # REVIEW: fixed-point quantum types
+    UTestCircuit.cpp)  # REVIEW: local circuit solver
 
 # d5_ta: interactive test application (main in d5_ta.cpp)
 add_executable(d5_ta d5_ta.cpp PNGen.cpp ${D5_UTEST_SOURCES})
@@ -20,7 +21,10 @@ target_link_libraries(d5_ta PRIVATE
 
 # d5_ut: unit test runner, returns non-zero exit code on failure
 add_executable(d5_ut d5_ut.cpp ${D5_UTEST_SOURCES})
-target_link_libraries(d5_ut PRIVATE dann5_core dann5_ocean pybind11::embed)
+# REVIEW: the circuit suite tests the local circuit solver (dann5_qiskit)
+#target_link_libraries(d5_ut PRIVATE dann5_core dann5_ocean pybind11::embed)
+target_link_libraries(d5_ut PRIVATE
+    dann5_core dann5_ocean dann5_qiskit pybind11::embed)
 
 # REVIEW_START: one CTest test per module
 # Each module (and each section in it) now starts the ids of auxiliary nodes
@@ -35,7 +39,9 @@ target_link_libraries(d5_ut PRIVATE dann5_core dann5_ocean pybind11::embed)
 #          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 # set_tests_properties(unit_tests PROPERTIES TIMEOUT 3600)
 # REVIEW: qufixed and qfixed, the fixed-point quantum types
-foreach(suite qbit qbool qbin qwhole qint qufixed qfixed)
+# REVIEW: circuit, the local circuit solver
+#foreach(suite qbit qbool qbin qwhole qint qufixed qfixed)
+foreach(suite qbit qbool qbin qwhole qint qufixed qfixed circuit)
     # REVIEW: the tests use the exact elimination solver (D5ElimSolver); the
     # exhaustive solver can't finish the qint suite. Run 'd5_ut --solver
     # exhaustive <suite>' to compare.

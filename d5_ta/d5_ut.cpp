@@ -31,6 +31,7 @@
 #include "UTestQint.hpp"
 #include "UTestQufixed.hpp" // REVIEW: fixed-point quantum types
 #include "UTestQfixed.hpp"  // REVIEW: fixed-point quantum types
+#include "UTestCircuit.hpp" // REVIEW: local circuit solver
 
 using namespace std;
 using namespace dann5;
@@ -73,6 +74,8 @@ int main(int argc, const char* argv[])
         // REVIEW: fixed-point quantum types
         { "qufixed", make_shared<UTestQufixed>() },
         { "qfixed",  make_shared<UTestQfixed>() },
+        // REVIEW: local circuit solver
+        { "circuit", make_shared<UTestCircuit>() },
     };
 
     // no arguments: run all suites, otherwise only the named ones

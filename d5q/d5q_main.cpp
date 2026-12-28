@@ -9,6 +9,7 @@
 #include <Circuits.h>
 
 #include <CircuitCompiler.h>
+#include <CircuitSolver.h> // REVIEW: local circuit solver
 #include <QiskitSolver.h>
 
 #include <pybind11/stl.h>
@@ -253,8 +254,66 @@ PYBIND11_MODULE(d5q, m) {
 		.def("stage", static_cast<void (CircuitCompiler::*)(CircuitCompiler::Stage)>(&CircuitCompiler::stage),
 			"Changes finalized status mode and resets the compiler object");
 
+	// REVIEW_START: local circuit solver
+	/*--- CircuitSolver.h definitions ---*/
+	py::class_<CircuitSolver, CircuitSolver::Sp, Qsolver> circuitSolver(m,
+		"CircuitSolver", R"pbdoc( A local solver of dann5 circuits. It runs the circuit's 2^k
+							classical runs, one for each value of its k qubits in
+							superposition: exact and complete results, in the same order
+							every time. A circuit with an h after another gate on the same
+							qubit needs a statevector simulation and raises an error.)pbdoc");
+
+	py::enum_<CircuitSolver::Mode>(circuitSolver, "Mode",
+		"How solve() reports the results of the 2^k runs")
+		.value("distinct", CircuitSolver::cDistinct,
+			"each distinct result once, like the counts of a Qiskit simulator (default)")
+		.value("all", CircuitSolver::cAll,
+			"one evaluation per run, a truth table in the order of the inputs' values")
+		.export_values();
+
+	circuitSolver
+		.def(py::init<bool>(), py::arg("lowest") = true,
+			R"pbdoc( Default constructor.)pbdoc")
+		.def("solution", static_cast<Qevaluations(CircuitSolver::*)
+			(const Qstatement&)>(&CircuitSolver::solution),
+			R"pbdoc(Compiles a quantum statement into a dann5 circuit, solves it and
+					returns its quantum evaluations.)pbdoc")
+		.def("solution", static_cast<Qevaluations(CircuitSolver::*)
+			(const D5circuit&)>(&CircuitSolver::solution),
+			R"pbdoc(Solves a given dann5 circuit and returns its quantum evaluations.)pbdoc")
+		.def("solution", static_cast<const Qevaluations & (CircuitSolver::*)
+			() const>(&CircuitSolver::solution),
+			"Returns quantum evaluations")
+		.def("solution", static_cast<void (CircuitSolver::*)(const Qevaluations&)>
+			(&CircuitSolver::solution),
+			"Sets quantum evaluations")
+		.def("circuit", &CircuitSolver::circuit,
+			R"pbdoc(Returns the circuit being solved.)pbdoc")
+		.def("mode", static_cast<CircuitSolver::Mode (CircuitSolver::*)() const>
+			(&CircuitSolver::mode),
+			"Returns how solve() reports the results of the runs")
+		.def("mode", static_cast<void (CircuitSolver::*)(CircuitSolver::Mode)>
+			(&CircuitSolver::mode),
+			"Sets how solve() reports the results of the runs")
+		.def("counts", &CircuitSolver::counts,
+			R"pbdoc(For each evaluation of solution(), the number of runs with the same
+					result; its probability is counts()[at] / runs().)pbdoc")
+		.def("runs", &CircuitSolver::runs,
+			R"pbdoc(The number of runs of the last local solve(): 2^k for k qubits in
+					superposition.)pbdoc")
+		.def("reset", &CircuitSolver::reset,
+			R"pbdoc(Resets evaluated solutions, counts and the corresponding circuit.)pbdoc")
+		.def("solve", &CircuitSolver::solve,
+			R"pbdoc(Runs the circuit's 2^k classical runs and sets solution() and
+					counts().)pbdoc");
+	// REVIEW_END
+
 	/*--- QiskitSolver.h definitions ---*/
-	py::class_<QiskitSolver, QiskitSolver::Sp, Qsolver, PyQiskitSolver>(m,
+	// REVIEW_START: QiskitSolver is a CircuitSolver
+	// solution(...), circuit() and reset() are inherited from CircuitSolver
+	//py::class_<QiskitSolver, QiskitSolver::Sp, Qsolver, PyQiskitSolver>(m,
+	py::class_<QiskitSolver, QiskitSolver::Sp, CircuitSolver, PyQiskitSolver>(m,
+	// REVIEW_END
 		"QiskitSolver", R"pbdoc( Qiskit solver is an adapter-superclass of dann5 quantum solver
 							(Qsolver) and all implementations of Qiskit quantum simulators and
 							backends. It evaluates solutions for a given Circuit or a given
@@ -269,24 +328,26 @@ PYBIND11_MODULE(d5q, m) {
 			(&QiskitSolver::lowest),
 			"sets a lowest energy flag")
 */
-		.def("solution", static_cast<Qevaluations(QiskitSolver::*)
-			(const Qstatement&)>(&QiskitSolver::solution),
-			R"pbdoc(Returns quantum evaluations for a given quantum statement.)pbdoc")
-		.def("solution", static_cast<Qevaluations(QiskitSolver::*)
-			(const D5circuit&)>(&QiskitSolver::solution),
-			R"pbdoc(Returns quantum evaluations for a given dann5 circuit.)pbdoc")
-		.def("solution", static_cast<const Qevaluations & (QiskitSolver::*)
-			() const>(&QiskitSolver::solution),
-			"Returns quantum evaluations")
-		.def("solution", static_cast<void (QiskitSolver::*)(const Qevaluations&)>
-			(&QiskitSolver::solution),
-			"Sets quantum evaluations")
-
-		.def("circuit", &QiskitSolver::circuit,
-			R"pbdoc(Resets evaluated solutions and the coresponding circuit.)pbdoc")
-
-		.def("reset", &QiskitSolver::reset,
-			R"pbdoc(Resets evaluated solutions and the coresponding circuit.)pbdoc")
+		// REVIEW_START: QiskitSolver is a CircuitSolver (inherited)
+		//.def("solution", static_cast<Qevaluations(QiskitSolver::*)
+		//	(const Qstatement&)>(&QiskitSolver::solution),
+		//	R"pbdoc(Returns quantum evaluations for a given quantum statement.)pbdoc")
+		//.def("solution", static_cast<Qevaluations(QiskitSolver::*)
+		//	(const D5circuit&)>(&QiskitSolver::solution),
+		//	R"pbdoc(Returns quantum evaluations for a given dann5 circuit.)pbdoc")
+		//.def("solution", static_cast<const Qevaluations & (QiskitSolver::*)
+		//	() const>(&QiskitSolver::solution),
+		//	"Returns quantum evaluations")
+		//.def("solution", static_cast<void (QiskitSolver::*)(const Qevaluations&)>
+		//	(&QiskitSolver::solution),
+		//	"Sets quantum evaluations")
+		//
+		//.def("circuit", &QiskitSolver::circuit,
+		//	R"pbdoc(Resets evaluated solutions and the coresponding circuit.)pbdoc")
+		//
+		//.def("reset", &QiskitSolver::reset,
+		//	R"pbdoc(Resets evaluated solutions and the coresponding circuit.)pbdoc")
+		// REVIEW_END
 		.def("solve", &QiskitSolver::solve,
 			R"pbdoc(Override to run solve algorith on a coresponding Qiskit quantum
 					simulator or backend.)pbdoc");
