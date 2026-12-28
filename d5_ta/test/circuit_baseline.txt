@@ -132,6 +132,69 @@ x\2b:U\ y\2b:U\
 x\2b:U\ y\2b:U\ 
  agree: no
 
+Prime candidates p = 6 * f + 1, written three ways:
+As an assignment, which a circuit computes:
+p\3q:U\ = ((_6\3q:6\ * f\1q:U\) + _1\1q:1\)
+ the dann5 solver:
+p\3b:1\; _*1\4b:0\; _6\3b:6\; f\1b:0\; _1\1b:1\
+p\3b:7\; _*1\4b:6\; _6\3b:6\; f\1b:1\; _1\1b:1\
+ the circuit solver (2 runs):
+p\3b:1\; _*1\4b:0\; _6\3b:6\; f\1b:0\; _1\1b:1\
+p\3b:7\; _*1\4b:6\; _6\3b:6\; f\1b:1\; _1\1b:1\
+ agree: yes
+
+As an expression: the circuit computes both sides of == but
+doesn't check that they are equal:
+((p\3q:U\ + _1\1q:1\) == (_6\3q:6\ * f\1q:U\))
+ the dann5 solver:
+_+7\4b:6\; p\3b:5\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+ the circuit solver (16 runs):
+_+7\4b:1\; p\3b:0\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
+_+7\4b:7\; p\3b:0\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+_+7\4b:2\; p\3b:1\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
+_+7\4b:4\; p\3b:1\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+_+7\4b:3\; p\3b:2\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
+_+7\4b:5\; p\3b:2\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+_+7\4b:4\; p\3b:3\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
+_+7\4b:2\; p\3b:3\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+_+7\4b:5\; p\3b:4\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
+_+7\4b:3\; p\3b:4\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+_+7\4b:6\; p\3b:5\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
+_+7\4b:0\; p\3b:5\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+_+7\4b:7\; p\3b:6\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
+_+7\4b:1\; p\3b:6\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+_+7\4b:8\; p\3b:7\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
+_+7\4b:14\; p\3b:7\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+ agree: no
+
+As a block of assignments and an expression: == again isn't
+checked; it computes into pP1's Q bits (exclusive or):
+{
+	_6Tf\3q:U\ = (_6\3q:6\ * f\1q:U\);
+	(pP1\4q:U\ == _6Tf\3q:U\);
+	pP1\4q:U\ = (p\3q:U\ + _1\1q:1\);
+}
+ the dann5 solver:
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:6\; _6Tf\3b:6\ pP1\4b:6\; p\3b:5\; _1\1b:1\
+ the circuit solver (16 runs):
+ _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:1\; _6Tf\3b:0\ pP1\4b:1\; p\3b:0\; _1\1b:1\
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:7\; _6Tf\3b:6\ pP1\4b:7\; p\3b:0\; _1\1b:1\
+ _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:2\; _6Tf\3b:0\ pP1\4b:2\; p\3b:1\; _1\1b:1\
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:4\; _6Tf\3b:6\ pP1\4b:4\; p\3b:1\; _1\1b:1\
+ _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:3\; _6Tf\3b:0\ pP1\4b:3\; p\3b:2\; _1\1b:1\
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:5\; _6Tf\3b:6\ pP1\4b:5\; p\3b:2\; _1\1b:1\
+ _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:4\; _6Tf\3b:0\ pP1\4b:4\; p\3b:3\; _1\1b:1\
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:2\; _6Tf\3b:6\ pP1\4b:2\; p\3b:3\; _1\1b:1\
+ _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:5\; _6Tf\3b:0\ pP1\4b:5\; p\3b:4\; _1\1b:1\
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:3\; _6Tf\3b:6\ pP1\4b:3\; p\3b:4\; _1\1b:1\
+ _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:6\; _6Tf\3b:0\ pP1\4b:6\; p\3b:5\; _1\1b:1\
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:0\; _6Tf\3b:6\ pP1\4b:0\; p\3b:5\; _1\1b:1\
+ _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:7\; _6Tf\3b:0\ pP1\4b:7\; p\3b:6\; _1\1b:1\
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:1\; _6Tf\3b:6\ pP1\4b:1\; p\3b:6\; _1\1b:1\
+ _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:8\; _6Tf\3b:0\ pP1\4b:8\; p\3b:7\; _1\1b:1\
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:14\; _6Tf\3b:6\ pP1\4b:14\; p\3b:7\; _1\1b:1\
+ agree: no
+
  --- Circuit solver: limits ----
 h; h on the same qubit always measures 0, because the two paths to
 1 cancel (interference). Classical runs can't show that, so the

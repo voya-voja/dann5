@@ -1404,6 +1404,77 @@ template<> void dann5test::AssignmentCompromiseUTest<Qwhole>::operator()(ostream
 }
 // REVIEW_END
 
+// REVIEW_START: modulo, moved from d5_ta.cpp (simpleModTest, runModCase and
+// modTest), where they were run by hand. The run times they printed are left
+// out: a baseline can't hold them.
+namespace
+{
+    // Prints r = n % d, the number of nodes and branches of its finalized
+    // QUBO, and its solutions (runModCase in d5_ta.cpp)
+    void showModulo(ostream& out, Qwhole& r, Qwhole& n, Qwhole& d)
+    {
+        Qassign<Qwhole> modAssign = r = n % d;
+        QuboCompiler compiler;
+        modAssign.compile(compiler);
+        QuboAnalyzer analyzer(compiler.qubo());
+        out << modAssign << endl << analyzer.nodesNo() << " nodes & "
+            << analyzer.branchesNo() << " branches" << endl
+            << modAssign.solve();
+    }
+}
+
+template<> void dann5test::ModuloUTest<Qwhole>::operator()(ostream& out)
+{
+    out << "r = n % d means n == q * d + r with 0 <= r < d, for some quotient q."
+        << endl << "r has the same width as d." << endl << endl;
+    {
+        Qwhole r(2, "r"), n("n", 13), d("d", 3);
+        out << "Both values known, 13 % 3:" << endl;
+        showModulo(out, r, n, d);
+        out << endl;
+    }
+    {
+        Qwhole r(2, "r"), n(3, "n"), d(2, "d");
+        out << "Both unknown: every n and d but d = 0, which has no remainder:"
+            << endl;
+        showModulo(out, r, n, d);
+        out << endl;
+    }
+    {
+        Qwhole r(2, "r"), n(4, "n"), d("d", 3);
+        out << "An unknown 4 Q bit number, known divisor 3:" << endl;
+        showModulo(out, r, n, d);
+        out << endl;
+    }
+    {
+        Qwhole r(2, "r"), n(4, "n"), d(2, "d"), f(2, "f");
+        out << "The same relation written as a routine, n = r + f * d, r < d,"
+            << endl << "0 < n, with a binder to show r, n, d and the quotient f"
+            << endl << "(modTest in d5_ta.cpp):" << endl;
+        Qbinder modBinder;
+        modBinder << r << n << d << f;
+        Qroutine mod("r = n % d");
+        mod = n = r + f * d, (r < d), (Qwhole::_0 < n);
+        QuboCompiler compiler;
+        mod.compile(compiler);
+        QuboAnalyzer analyzer(compiler.qubo());
+        out << mod << endl << analyzer.nodesNo() << " nodes & "
+            << analyzer.branchesNo() << " branches" << endl;
+        modBinder.add(mod.compute());
+        out << modBinder << endl;
+    }
+}
+
+template<> void dann5test::ModuloCompromiseUTest<Qwhole>::operator()(ostream& out)
+{
+    Qwhole r(2, "r"), n("n", 7), d("d", 0);
+    out << "7 % 0 has no remainder (division by 0). The solver returns its"
+        << endl << "best compromise and valid() is false:" << endl;
+    showModulo(out, r, n, d);
+    out << UTestSection::Validity() << endl;
+}
+// REVIEW_END
+
 UTestQwhole::UTestQwhole()
 {
     add(make_shared<InitUTest<Qwhole>>());
@@ -1414,6 +1485,9 @@ UTestQwhole::UTestQwhole()
     add(make_shared<AssignmentUTest<Qwhole>>());
     add(make_shared<AssignmentCompromiseUTest<Qwhole>>()); // REVIEW: compromise
     add(make_shared<FactorialUTest<Qwhole>>());
+    // REVIEW: modulo, moved from d5_ta.cpp
+    add(make_shared<ModuloUTest<Qwhole>>());
+    add(make_shared<ModuloCompromiseUTest<Qwhole>>());
     add(make_shared<QwholePrimeUTest>());
     add(make_shared<QwholePrime6UTest>());
     // ComparisonLogicUTest<Qwhole> is defined above but was not run

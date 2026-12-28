@@ -19,6 +19,7 @@
 #include <Qwhole.h>
 #include <Qbit.h>
 #include <Qblock.h>
+#include <Qassign.h>
 #include <CircuitSolver.h>
 #include <CircuitCompiler.h>
 
@@ -194,6 +195,37 @@ void CompareUTest::operator()(ostream& out)
         << endl << "after its internal nodes, not x0, x1, y0 and y1, so the solutions"
         << endl << "show U:" << endl;
     compare(out, x4 < y4);
+    out << endl;
+
+    // REVIEW_START: prime candidates p = 6f + 1 as circuits, moved from
+    // d5_ta.cpp (qiskitPNs)
+    out << "Prime candidates p = 6 * f + 1, written three ways:" << endl;
+    {
+        Qwhole prime(3, "p"), _6("_6", 6), factor(1, "f");
+        out << "As an assignment, which a circuit computes:" << endl;
+        compare(out, prime = _6 * factor + Qwhole::_1);
+        out << endl;
+    }
+    {
+        Qwhole prime(3, "p"), _6("_6", 6), factor(1, "f");
+        out << "As an expression: the circuit computes both sides of == but"
+            << endl << "doesn't check that they are equal:" << endl;
+        compare(out, prime + Qwhole::_1 == _6 * factor);
+        out << endl;
+    }
+    {
+        Qwhole prime(3, "p"), _6("_6", 6), factor(1, "f");
+        Qwhole pP1(4, "pP1"), _6Tf(3, "_6Tf");
+        Qassign<Qwhole> assPp1(pP1 = prime + Qwhole::_1),
+                        ass6tF(_6Tf = _6 * factor);
+        Qexpr<Qwhole> eqExpr = assPp1 == ass6tF;
+        Qblock blckPN;
+        blckPN << ass6tF << eqExpr << assPp1;
+        out << "As a block of assignments and an expression: == again isn't"
+            << endl << "checked; it computes into pP1's Q bits (exclusive or):" << endl;
+        compare(out, blckPN);
+    }
+    // REVIEW_END
 }
 
 void LimitsUTest::operator()(ostream& out)

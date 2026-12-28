@@ -1464,6 +1464,111 @@ M\27q:132560640\ = ((p\8q:U\ * q\8q:U\) * r\8q:U\)
 
 # of nodes: 528	# of branches: 2107
 
+ --- Modulo ----
+r = n % d means n == q * d + r with 0 <= r < d, for some quotient q.
+r has the same width as d.
+
+Both values known, 13 % 3:
+r\2q:U\ = n\4q:13\ % d\2q:3\
+25 nodes & 53 branches
+r\2b:1\ n\4b:13\ d\2b:3\ 
+
+Both unknown: every n and d but d = 0, which has no remainder:
+r\2q:U\ = n\3q:U\ % d\2q:U\
+30 nodes & 82 branches
+r\2b:0\ n\3b:0\ d\2b:1\ 
+r\2b:0\ n\3b:1\ d\2b:1\ 
+r\2b:0\ n\3b:2\ d\2b:1\ 
+r\2b:0\ n\3b:3\ d\2b:1\ 
+r\2b:0\ n\3b:0\ d\2b:2\ 
+r\2b:1\ n\3b:1\ d\2b:2\ 
+r\2b:0\ n\3b:2\ d\2b:2\ 
+r\2b:1\ n\3b:3\ d\2b:2\ 
+r\2b:1\ n\3b:1\ d\2b:3\ 
+r\2b:0\ n\3b:0\ d\2b:3\ 
+r\2b:2\ n\3b:2\ d\2b:3\ 
+r\2b:0\ n\3b:3\ d\2b:3\ 
+r\2b:2\ n\3b:5\ d\2b:3\ 
+r\2b:1\ n\3b:4\ d\2b:3\ 
+r\2b:0\ n\3b:4\ d\2b:2\ 
+r\2b:1\ n\3b:5\ d\2b:2\ 
+r\2b:0\ n\3b:6\ d\2b:2\ 
+r\2b:1\ n\3b:7\ d\2b:2\ 
+r\2b:1\ n\3b:7\ d\2b:3\ 
+r\2b:0\ n\3b:6\ d\2b:3\ 
+r\2b:0\ n\3b:4\ d\2b:1\ 
+r\2b:0\ n\3b:5\ d\2b:1\ 
+r\2b:0\ n\3b:6\ d\2b:1\ 
+r\2b:0\ n\3b:7\ d\2b:1\ 
+
+An unknown 4 Q bit number, known divisor 3:
+r\2q:U\ = n\4q:U\ % d\2q:3\
+29 nodes & 66 branches
+r\2b:0\ n\4b:0\ d\2b:3\ 
+r\2b:1\ n\4b:1\ d\2b:3\ 
+r\2b:2\ n\4b:2\ d\2b:3\ 
+r\2b:0\ n\4b:3\ d\2b:3\ 
+r\2b:2\ n\4b:5\ d\2b:3\ 
+r\2b:1\ n\4b:4\ d\2b:3\ 
+r\2b:0\ n\4b:9\ d\2b:3\ 
+r\2b:2\ n\4b:11\ d\2b:3\ 
+r\2b:1\ n\4b:10\ d\2b:3\ 
+r\2b:0\ n\4b:6\ d\2b:3\ 
+r\2b:1\ n\4b:7\ d\2b:3\ 
+r\2b:2\ n\4b:8\ d\2b:3\ 
+r\2b:0\ n\4b:12\ d\2b:3\ 
+r\2b:1\ n\4b:13\ d\2b:3\ 
+r\2b:2\ n\4b:14\ d\2b:3\ 
+r\2b:0\ n\4b:15\ d\2b:3\ 
+
+The same relation written as a routine, n = r + f * d, r < d,
+0 < n, with a binder to show r, n, d and the quotient f
+(modTest in d5_ta.cpp):
+r = n % d : {
+	n\4q:U\ = (r\2q:U\ + (f\2q:U\ * d\2q:U\));
+	(r\2q:U\ < d\2q:U\);
+	(_0\1q:0\ < n\4q:U\);
+}
+33 nodes & 86 branches
+r\2b:0\ n\4b:2\ d\2b:1\ f\2b:2\ 
+r\2b:0\ n\4b:1\ d\2b:1\ f\2b:1\ 
+r\2b:0\ n\4b:3\ d\2b:1\ f\2b:3\ 
+r\2b:0\ n\4b:2\ d\2b:2\ f\2b:1\ 
+r\2b:0\ n\4b:4\ d\2b:2\ f\2b:2\ 
+r\2b:0\ n\4b:6\ d\2b:2\ f\2b:3\ 
+r\2b:1\ n\4b:1\ d\2b:2\ f\2b:0\ 
+r\2b:1\ n\4b:3\ d\2b:2\ f\2b:1\ 
+r\2b:1\ n\4b:5\ d\2b:2\ f\2b:2\ 
+r\2b:1\ n\4b:7\ d\2b:2\ f\2b:3\ 
+r\2b:2\ n\4b:2\ d\2b:3\ f\2b:0\ 
+r\2b:0\ n\4b:6\ d\2b:3\ f\2b:2\ 
+r\2b:2\ n\4b:8\ d\2b:3\ f\2b:2\ 
+r\2b:1\ n\4b:4\ d\2b:3\ f\2b:1\ 
+r\2b:1\ n\4b:10\ d\2b:3\ f\2b:3\ 
+r\2b:1\ n\4b:1\ d\2b:3\ f\2b:0\ 
+r\2b:1\ n\4b:7\ d\2b:3\ f\2b:2\ 
+r\2b:0\ n\4b:3\ d\2b:3\ f\2b:1\ 
+r\2b:2\ n\4b:5\ d\2b:3\ f\2b:1\ 
+r\2b:0\ n\4b:9\ d\2b:3\ f\2b:3\ 
+r\2b:2\ n\4b:11\ d\2b:3\ f\2b:3\ 
+
+
+ --- Modulo: compromise ----
+7 % 0 has no remainder (division by 0). The solver returns its
+best compromise and valid() is false:
+r\1q:U\ = n\3q:7\ % d\1q:0\
+9 nodes & 6 branches
+#! NO EXACT SOLUTION: no combination satisfies the statement; the solver's best compromise is printed. Qsolver::valid() should be false.
+r\1b:1\ n\3b:7\ d\1b:0\ 
+r\1b:1\ n\3b:7\ d\1b:0\ 
+r\1b:1\ n\3b:7\ d\1b:0\ 
+r\1b:1\ n\3b:7\ d\1b:0\ 
+r\1b:1\ n\3b:7\ d\1b:0\ 
+r\1b:1\ n\3b:7\ d\1b:0\ 
+r\1b:1\ n\3b:7\ d\1b:0\ 
+r\1b:1\ n\3b:7\ d\1b:0\ 
+ valid: false
+
  --- Prime numbers ----
 Each block finds the numbers p of a form, e.g. s^2 + 8t^2 with
 p mod 8 = 1. Every prime with p mod 8 = 1 has that form, but not
