@@ -11,6 +11,9 @@
 		A23A50462C6947B0004B8ABF /* Qmod.h in Headers */ = {isa = PBXBuildFile; fileRef = A23A50452C6947B0004B8ABF /* Qmod.h */; };
 		A25188A42BB8776300FDEAED /* Qroutine.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25188882BB8776200FDEAED /* Qroutine.cpp */; };
 		A25188A52BB8776300FDEAED /* Qint.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25188892BB8776200FDEAED /* Qint.cpp */; };
+		815148EE0328463F5A92AF65 /* Qfixedpoint.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 81C5678395F1717F099B9A95 /* Qfixedpoint.cpp */; };
+		DFEE9D0002C60898C0B40242 /* Qfixed.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BD3960C53C03C71FFC32243B /* Qfixed.cpp */; };
+		A78B96C2085F0E6D1628DA0C /* Qufixed.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4C2052D9F3290C9307E22681 /* Qufixed.cpp */; };
 		A25188A62BB8776300FDEAED /* Qexpr.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A251888A2BB8776200FDEAED /* Qexpr.cpp */; };
 		A25188A72BB8776300FDEAED /* Qfunc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A251888B2BB8776200FDEAED /* Qfunc.cpp */; };
 		A25188A82BB8776300FDEAED /* Qwhole.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A251888C2BB8776200FDEAED /* Qwhole.cpp */; };
@@ -48,6 +51,9 @@
 		A25188F12BB877DA00FDEAED /* Utility.h in Headers */ = {isa = PBXBuildFile; fileRef = A25188D02BB877D800FDEAED /* Utility.h */; };
 		A25188F22BB877DA00FDEAED /* Qmultiply.h in Headers */ = {isa = PBXBuildFile; fileRef = A25188D12BB877D800FDEAED /* Qmultiply.h */; };
 		A25188F32BB877DA00FDEAED /* Qint.h in Headers */ = {isa = PBXBuildFile; fileRef = A25188D22BB877D900FDEAED /* Qint.h */; };
+		FC9C60BA04965854168A0B22 /* Qfixedpoint.h in Headers */ = {isa = PBXBuildFile; fileRef = F4DAA5B59AC6D81437849651 /* Qfixedpoint.h */; };
+		D5FF1E1F4BFA57E0B1545AC5 /* Qfixed.h in Headers */ = {isa = PBXBuildFile; fileRef = CCA9E712CB71B451B981B00F /* Qfixed.h */; };
+		AFCEB7366E4516A5203DB197 /* Qufixed.h in Headers */ = {isa = PBXBuildFile; fileRef = 178DB612705714F3A6636B24 /* Qufixed.h */; };
 		A25188F42BB877DA00FDEAED /* Qvalue.h in Headers */ = {isa = PBXBuildFile; fileRef = A25188D32BB877D900FDEAED /* Qvalue.h */; };
 		A25188F52BB877DA00FDEAED /* Qevaluation.h in Headers */ = {isa = PBXBuildFile; fileRef = A25188D42BB877D900FDEAED /* Qevaluation.h */; };
 		A25188F62BB877DA00FDEAED /* Qassign.h in Headers */ = {isa = PBXBuildFile; fileRef = A25188D52BB877D900FDEAED /* Qassign.h */; };
@@ -78,6 +84,9 @@
 		A23A50452C6947B0004B8ABF /* Qmod.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qmod.h; path = ../../dann5/include/Qmod.h; sourceTree = "<group>"; };
 		A25188882BB8776200FDEAED /* Qroutine.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qroutine.cpp; path = ../../dann5/source/Qroutine.cpp; sourceTree = "<group>"; };
 		A25188892BB8776200FDEAED /* Qint.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qint.cpp; path = ../../dann5/source/Qint.cpp; sourceTree = "<group>"; };
+		81C5678395F1717F099B9A95 /* Qfixedpoint.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qfixedpoint.cpp; path = ../../dann5/source/Qfixedpoint.cpp; sourceTree = "<group>"; };
+		BD3960C53C03C71FFC32243B /* Qfixed.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qfixed.cpp; path = ../../dann5/source/Qfixed.cpp; sourceTree = "<group>"; };
+		4C2052D9F3290C9307E22681 /* Qufixed.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qufixed.cpp; path = ../../dann5/source/Qufixed.cpp; sourceTree = "<group>"; };
 		A251888A2BB8776200FDEAED /* Qexpr.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qexpr.cpp; path = ../../dann5/source/Qexpr.cpp; sourceTree = "<group>"; };
 		A251888B2BB8776200FDEAED /* Qfunc.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qfunc.cpp; path = ../../dann5/source/Qfunc.cpp; sourceTree = "<group>"; };
 		A251888C2BB8776200FDEAED /* Qwhole.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qwhole.cpp; path = ../../dann5/source/Qwhole.cpp; sourceTree = "<group>"; };
@@ -115,6 +124,9 @@
 		A25188D02BB877D800FDEAED /* Utility.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Utility.h; path = ../../dann5/include/Utility.h; sourceTree = "<group>"; };
 		A25188D12BB877D800FDEAED /* Qmultiply.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qmultiply.h; path = ../../dann5/include/Qmultiply.h; sourceTree = "<group>"; };
 		A25188D22BB877D900FDEAED /* Qint.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qint.h; path = ../../dann5/include/Qint.h; sourceTree = "<group>"; };
+		F4DAA5B59AC6D81437849651 /* Qfixedpoint.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qfixedpoint.h; path = ../../dann5/include/Qfixedpoint.h; sourceTree = "<group>"; };
+		CCA9E712CB71B451B981B00F /* Qfixed.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qfixed.h; path = ../../dann5/include/Qfixed.h; sourceTree = "<group>"; };
+		178DB612705714F3A6636B24 /* Qufixed.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qufixed.h; path = ../../dann5/include/Qufixed.h; sourceTree = "<group>"; };
 		A25188D32BB877D900FDEAED /* Qvalue.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qvalue.h; path = ../../dann5/include/Qvalue.h; sourceTree = "<group>"; };
 		A25188D42BB877D900FDEAED /* Qevaluation.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qevaluation.h; path = ../../dann5/include/Qevaluation.h; sourceTree = "<group>"; };
 		A25188D52BB877D900FDEAED /* Qassign.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qassign.h; path = ../../dann5/include/Qassign.h; sourceTree = "<group>"; };
@@ -172,6 +184,9 @@
 				A251888B2BB8776200FDEAED /* Qfunc.cpp */,
 				A25188952BB8776200FDEAED /* Qglbls_fctrs.cpp */,
 				A25188892BB8776200FDEAED /* Qint.cpp */,
+				81C5678395F1717F099B9A95 /* Qfixedpoint.cpp */,
+				BD3960C53C03C71FFC32243B /* Qfixed.cpp */,
+				4C2052D9F3290C9307E22681 /* Qufixed.cpp */,
 				A25188972BB8776200FDEAED /* QlogicCompiler.cpp */,
 				A23A50432C69478C004B8ABF /* Qmod.cpp */,
 				A25188A32BB8776300FDEAED /* Qmultiply.cpp */,
@@ -217,6 +232,9 @@
 				A25188C92BB877D800FDEAED /* Qexpr.h */,
 				A25188CA2BB877D800FDEAED /* Qfunc.h */,
 				A25188D22BB877D900FDEAED /* Qint.h */,
+				F4DAA5B59AC6D81437849651 /* Qfixedpoint.h */,
+				CCA9E712CB71B451B981B00F /* Qfixed.h */,
+				178DB612705714F3A6636B24 /* Qufixed.h */,
 				A25188DC2BB877D900FDEAED /* QlogicCompiler.h */,
 				A23A50452C6947B0004B8ABF /* Qmod.h */,
 				A25188D12BB877D800FDEAED /* Qmultiply.h */,
@@ -289,6 +307,9 @@
 				A25188F72BB877DA00FDEAED /* QderivedOps.h in Headers */,
 				A25189002BB877DA00FDEAED /* Qbit.h in Headers */,
 				A25188F32BB877DA00FDEAED /* Qint.h in Headers */,
+				FC9C60BA04965854168A0B22 /* Qfixedpoint.h in Headers */,
+				D5FF1E1F4BFA57E0B1545AC5 /* Qfixed.h in Headers */,
+				AFCEB7366E4516A5203DB197 /* Qufixed.h in Headers */,
 				A25188EA2BB877DA00FDEAED /* Qexpr.h in Headers */,
 				A25189092BB877DA00FDEAED /* QcellOps.h in Headers */,
 				A25188FA2BB877DA00FDEAED /* Qop.h in Headers */,
@@ -382,6 +403,9 @@
 				A25188B62BB8776300FDEAED /* Qdef.cpp in Sources */,
 				A25188A72BB8776300FDEAED /* Qfunc.cpp in Sources */,
 				A25188A52BB8776300FDEAED /* Qint.cpp in Sources */,
+				815148EE0328463F5A92AF65 /* Qfixedpoint.cpp in Sources */,
+				DFEE9D0002C60898C0B40242 /* Qfixed.cpp in Sources */,
+				A78B96C2085F0E6D1628DA0C /* Qufixed.cpp in Sources */,
 				A25188B92BB8776300FDEAED /* Qbinder.cpp in Sources */,
 				A25188A42BB8776300FDEAED /* Qroutine.cpp in Sources */,
 				A25188A62BB8776300FDEAED /* Qexpr.cpp in Sources */,

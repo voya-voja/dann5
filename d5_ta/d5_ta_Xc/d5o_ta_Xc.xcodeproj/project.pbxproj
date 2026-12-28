@@ -31,6 +31,9 @@
 		A251896F2BB9B4CF00FDEAED /* QlogicCompiler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189532BB9B4CE00FDEAED /* QlogicCompiler.cpp */; };
 		A25189702BB9B4CF00FDEAED /* Qglbls_fctrs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189542BB9B4CE00FDEAED /* Qglbls_fctrs.cpp */; };
 		A25189712BB9B4CF00FDEAED /* Qint.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189552BB9B4CE00FDEAED /* Qint.cpp */; };
+		815148EE0328463F5A92AF65 /* Qfixedpoint.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 81C5678395F1717F099B9A95 /* Qfixedpoint.cpp */; };
+		DFEE9D0002C60898C0B40242 /* Qfixed.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BD3960C53C03C71FFC32243B /* Qfixed.cpp */; };
+		A78B96C2085F0E6D1628DA0C /* Qufixed.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4C2052D9F3290C9307E22681 /* Qufixed.cpp */; };
 		A25189722BB9B4CF00FDEAED /* Qbool.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189562BB9B4CE00FDEAED /* Qbool.cpp */; };
 		A25189732BB9B4CF00FDEAED /* Qdef.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189572BB9B4CF00FDEAED /* Qdef.cpp */; };
 		A25189742BB9B4CF00FDEAED /* Qevaluation.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189582BB9B4CF00FDEAED /* Qevaluation.cpp */; };
@@ -53,8 +56,13 @@
 		A251898F2BB9B51500FDEAED /* QuboAnalyzer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189892BB9B51500FDEAED /* QuboAnalyzer.cpp */; };
 		A25189902BB9B51500FDEAED /* QTfactory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A251898A2BB9B51500FDEAED /* QTfactory.cpp */; };
 		A25189912BB9B51500FDEAED /* D5QuboSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A251898B2BB9B51500FDEAED /* D5QuboSolver.cpp */; };
+		AED15FFF7D99E50CF8AF1086 /* D5ElimSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 05C65EFE49EF30B32F9AF8A9 /* D5ElimSolver.cpp */; };
 		A25189922BB9B51500FDEAED /* QuboCompiler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A251898C2BB9B51500FDEAED /* QuboCompiler.cpp */; };
 		A2F834612BF7FD5F002A8D4C /* UTest.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A2F834602BF7FD5F002A8D4C /* UTest.cpp */; };
+		A14B0A02981C4A19B3C47E81 /* UTestQfixed.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C92F8C521E69541A530BCCD6 /* UTestQfixed.cpp */; };
+		36965CAE983F86DFDECE6DA0 /* UTestQufixed.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20488AB9DE23408D5C806B30 /* UTestQufixed.cpp */; };
+		E8D19E8739F6B36444FA1825 /* UTestSection.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6C6864A02D0B1FD7F0B8BC23 /* UTestSection.cpp */; };
+		2AAC32F03DB61CB23504FE46 /* UTestBaseline.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2F5D783315E75E7137A6B26A /* UTestBaseline.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -104,6 +112,9 @@
 		A25189342BB9B48F00FDEAED /* Qdef.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qdef.h; path = ../../dann5/include/Qdef.h; sourceTree = "<group>"; };
 		A25189352BB9B48F00FDEAED /* Qop.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qop.h; path = ../../dann5/include/Qop.h; sourceTree = "<group>"; };
 		A25189362BB9B48F00FDEAED /* Qint.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qint.h; path = ../../dann5/include/Qint.h; sourceTree = "<group>"; };
+		F4DAA5B59AC6D81437849651 /* Qfixedpoint.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qfixedpoint.h; path = ../../dann5/include/Qfixedpoint.h; sourceTree = "<group>"; };
+		CCA9E712CB71B451B981B00F /* Qfixed.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qfixed.h; path = ../../dann5/include/Qfixed.h; sourceTree = "<group>"; };
+		178DB612705714F3A6636B24 /* Qufixed.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qufixed.h; path = ../../dann5/include/Qufixed.h; sourceTree = "<group>"; };
 		A25189372BB9B48F00FDEAED /* Qroutine.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qroutine.h; path = ../../dann5/include/Qroutine.h; sourceTree = "<group>"; };
 		A25189382BB9B48F00FDEAED /* Qassign.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qassign.h; path = ../../dann5/include/Qassign.h; sourceTree = "<group>"; };
 		A25189392BB9B48F00FDEAED /* Qtype.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qtype.h; path = ../../dann5/include/Qtype.h; sourceTree = "<group>"; };
@@ -135,6 +146,9 @@
 		A25189532BB9B4CE00FDEAED /* QlogicCompiler.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QlogicCompiler.cpp; path = ../../dann5/source/QlogicCompiler.cpp; sourceTree = "<group>"; };
 		A25189542BB9B4CE00FDEAED /* Qglbls_fctrs.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qglbls_fctrs.cpp; path = ../../dann5/source/Qglbls_fctrs.cpp; sourceTree = "<group>"; };
 		A25189552BB9B4CE00FDEAED /* Qint.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qint.cpp; path = ../../dann5/source/Qint.cpp; sourceTree = "<group>"; };
+		81C5678395F1717F099B9A95 /* Qfixedpoint.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qfixedpoint.cpp; path = ../../dann5/source/Qfixedpoint.cpp; sourceTree = "<group>"; };
+		BD3960C53C03C71FFC32243B /* Qfixed.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qfixed.cpp; path = ../../dann5/source/Qfixed.cpp; sourceTree = "<group>"; };
+		4C2052D9F3290C9307E22681 /* Qufixed.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qufixed.cpp; path = ../../dann5/source/Qufixed.cpp; sourceTree = "<group>"; };
 		A25189562BB9B4CE00FDEAED /* Qbool.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qbool.cpp; path = ../../dann5/source/Qbool.cpp; sourceTree = "<group>"; };
 		A25189572BB9B4CF00FDEAED /* Qdef.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qdef.cpp; path = ../../dann5/source/Qdef.cpp; sourceTree = "<group>"; };
 		A25189582BB9B4CF00FDEAED /* Qevaluation.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qevaluation.cpp; path = ../../dann5/source/Qevaluation.cpp; sourceTree = "<group>"; };
@@ -157,6 +171,7 @@
 		A25189892BB9B51500FDEAED /* QuboAnalyzer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QuboAnalyzer.cpp; path = ../../dann5/ocean/source/QuboAnalyzer.cpp; sourceTree = "<group>"; };
 		A251898A2BB9B51500FDEAED /* QTfactory.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QTfactory.cpp; path = ../../dann5/ocean/source/QTfactory.cpp; sourceTree = "<group>"; };
 		A251898B2BB9B51500FDEAED /* D5QuboSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = D5QuboSolver.cpp; path = ../../dann5/ocean/source/D5QuboSolver.cpp; sourceTree = "<group>"; };
+		05C65EFE49EF30B32F9AF8A9 /* D5ElimSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = D5ElimSolver.cpp; path = ../../dann5/ocean/source/D5ElimSolver.cpp; sourceTree = "<group>"; };
 		A251898C2BB9B51500FDEAED /* QuboCompiler.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QuboCompiler.cpp; path = ../../dann5/ocean/source/QuboCompiler.cpp; sourceTree = "<group>"; };
 		A25189942BB9B55400FDEAED /* QiskitSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = QiskitSolver.h; path = ../../dann5/qiskit/include/QiskitSolver.h; sourceTree = "<group>"; };
 		A25189952BB9B55400FDEAED /* Circuits.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Circuits.h; path = ../../dann5/qiskit/include/Circuits.h; sourceTree = "<group>"; };
@@ -165,10 +180,19 @@
 		A25189982BB9B56A00FDEAED /* QuboAnalyzer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = QuboAnalyzer.h; path = ../../dann5/ocean/include/QuboAnalyzer.h; sourceTree = "<group>"; };
 		A25189992BB9B56A00FDEAED /* DwaveSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = DwaveSolver.h; path = ../../dann5/ocean/include/DwaveSolver.h; sourceTree = "<group>"; };
 		A251899A2BB9B56A00FDEAED /* D5QuboSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = D5QuboSolver.h; path = ../../dann5/ocean/include/D5QuboSolver.h; sourceTree = "<group>"; };
+		90DBDD6AB6B5FB0FF584071B /* D5ElimSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = D5ElimSolver.h; path = ../../dann5/ocean/include/D5ElimSolver.h; sourceTree = "<group>"; };
 		A251899B2BB9B56A00FDEAED /* Qubo.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qubo.h; path = ../../dann5/ocean/include/Qubo.h; sourceTree = "<group>"; };
 		A2A5354428C6C5E8002C4145 /* d5o_ta_Xc */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = d5o_ta_Xc; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2F834602BF7FD5F002A8D4C /* UTest.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTest.cpp; path = ../UTest.cpp; sourceTree = "<group>"; };
+		C92F8C521E69541A530BCCD6 /* UTestQfixed.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTestQfixed.cpp; path = ../UTestQfixed.cpp; sourceTree = "<group>"; };
+		20488AB9DE23408D5C806B30 /* UTestQufixed.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTestQufixed.cpp; path = ../UTestQufixed.cpp; sourceTree = "<group>"; };
+		6C6864A02D0B1FD7F0B8BC23 /* UTestSection.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTestSection.cpp; path = ../UTestSection.cpp; sourceTree = "<group>"; };
+		2F5D783315E75E7137A6B26A /* UTestBaseline.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UTestBaseline.cpp; path = ../UTestBaseline.cpp; sourceTree = "<group>"; };
 		A2F834622BF7FD89002A8D4C /* UTest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UTest.h; path = ../UTest.h; sourceTree = "<group>"; };
+		7AA350F6F03D45FCB1F56821 /* UTestQfixed.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; name = UTestQfixed.hpp; path = ../UTestQfixed.hpp; sourceTree = "<group>"; };
+		EEAC08947538D2A40D9D3D24 /* UTestQufixed.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; name = UTestQufixed.hpp; path = ../UTestQufixed.hpp; sourceTree = "<group>"; };
+		B1BA9B65400BAB109FA5C2C4 /* UTestSection.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UTestSection.h; path = ../UTestSection.h; sourceTree = "<group>"; };
+		8142976098DC592C9D20AF34 /* UTestBaseline.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UTestBaseline.h; path = ../UTestBaseline.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -188,6 +212,10 @@
 				A251890C2BB9B34500FDEAED /* dann5 */,
 				A25189202BB9B42400FDEAED /* PNGen.h */,
 				A2F834622BF7FD89002A8D4C /* UTest.h */,
+				7AA350F6F03D45FCB1F56821 /* UTestQfixed.hpp */,
+				EEAC08947538D2A40D9D3D24 /* UTestQufixed.hpp */,
+				B1BA9B65400BAB109FA5C2C4 /* UTestSection.h */,
+				8142976098DC592C9D20AF34 /* UTestBaseline.h */,
 				A25189212BB9B42400FDEAED /* UTestQbin.hpp */,
 				A25189242BB9B42400FDEAED /* UTestQbit.h */,
 				A25189232BB9B42400FDEAED /* UTestQbool.hpp */,
@@ -205,6 +233,10 @@
 				A25189162BB9B3FD00FDEAED /* d5_ta.cpp */,
 				A25189122BB9B3FD00FDEAED /* PNGen.cpp */,
 				A2F834602BF7FD5F002A8D4C /* UTest.cpp */,
+				C92F8C521E69541A530BCCD6 /* UTestQfixed.cpp */,
+				20488AB9DE23408D5C806B30 /* UTestQufixed.cpp */,
+				6C6864A02D0B1FD7F0B8BC23 /* UTestSection.cpp */,
+				2F5D783315E75E7137A6B26A /* UTestBaseline.cpp */,
 				A25189172BB9B3FD00FDEAED /* UTestQbin.cpp */,
 				A25189142BB9B3FD00FDEAED /* UTestQbit.cpp */,
 				A25189152BB9B3FD00FDEAED /* UTestQbool.cpp */,
@@ -238,6 +270,9 @@
 				A25189432BB9B49000FDEAED /* Qexpr.h */,
 				A251893D2BB9B48F00FDEAED /* Qfunc.h */,
 				A25189362BB9B48F00FDEAED /* Qint.h */,
+				F4DAA5B59AC6D81437849651 /* Qfixedpoint.h */,
+				CCA9E712CB71B451B981B00F /* Qfixed.h */,
+				178DB612705714F3A6636B24 /* Qufixed.h */,
 				A251893F2BB9B48F00FDEAED /* QlogicCompiler.h */,
 				A23A50402C67FA06004B8ABF /* Qmod.h */,
 				A25189462BB9B49000FDEAED /* Qmultiply.h */,
@@ -280,6 +315,9 @@
 				A251895C2BB9B4CF00FDEAED /* Qfunc.cpp */,
 				A25189542BB9B4CE00FDEAED /* Qglbls_fctrs.cpp */,
 				A25189552BB9B4CE00FDEAED /* Qint.cpp */,
+				81C5678395F1717F099B9A95 /* Qfixedpoint.cpp */,
+				BD3960C53C03C71FFC32243B /* Qfixed.cpp */,
+				4C2052D9F3290C9307E22681 /* Qufixed.cpp */,
 				A25189532BB9B4CE00FDEAED /* QlogicCompiler.cpp */,
 				A23A50412C67FA29004B8ABF /* Qmod.cpp */,
 				A251894D2BB9B4CE00FDEAED /* Qmultiply.cpp */,
@@ -310,6 +348,7 @@
 			isa = PBXGroup;
 			children = (
 				A251899A2BB9B56A00FDEAED /* D5QuboSolver.h */,
+				90DBDD6AB6B5FB0FF584071B /* D5ElimSolver.h */,
 				A25189992BB9B56A00FDEAED /* DwaveSolver.h */,
 				A251899B2BB9B56A00FDEAED /* Qubo.h */,
 				A25189982BB9B56A00FDEAED /* QuboAnalyzer.h */,
@@ -333,6 +372,7 @@
 			isa = PBXGroup;
 			children = (
 				A251898B2BB9B51500FDEAED /* D5QuboSolver.cpp */,
+				05C65EFE49EF30B32F9AF8A9 /* D5ElimSolver.cpp */,
 				A25189872BB9B51500FDEAED /* DwaveSolver.cpp */,
 				A251898A2BB9B51500FDEAED /* QTfactory.cpp */,
 				A25189882BB9B51500FDEAED /* Qubo.cpp */,
@@ -439,6 +479,9 @@
 				A25189762BB9B4CF00FDEAED /* QnaryOp.cpp in Sources */,
 				A25189842BB9B4FC00FDEAED /* Circuit.cpp in Sources */,
 				A25189712BB9B4CF00FDEAED /* Qint.cpp in Sources */,
+				815148EE0328463F5A92AF65 /* Qfixedpoint.cpp in Sources */,
+				DFEE9D0002C60898C0B40242 /* Qfixed.cpp in Sources */,
+				A78B96C2085F0E6D1628DA0C /* Qufixed.cpp in Sources */,
 				A25189922BB9B51500FDEAED /* QuboCompiler.cpp in Sources */,
 				A25189672BB9B4CF00FDEAED /* Qassign.cpp in Sources */,
 				A25189662BB9B4CF00FDEAED /* Qroutine.cpp in Sources */,
@@ -455,7 +498,12 @@
 				A25189692BB9B4CF00FDEAED /* Qmultiply.cpp in Sources */,
 				A251891A2BB9B3FD00FDEAED /* UTestQwhole.cpp in Sources */,
 				A25189912BB9B51500FDEAED /* D5QuboSolver.cpp in Sources */,
+				AED15FFF7D99E50CF8AF1086 /* D5ElimSolver.cpp in Sources */,
 				A2F834612BF7FD5F002A8D4C /* UTest.cpp in Sources */,
+				A14B0A02981C4A19B3C47E81 /* UTestQfixed.cpp in Sources */,
+				36965CAE983F86DFDECE6DA0 /* UTestQufixed.cpp in Sources */,
+				E8D19E8739F6B36444FA1825 /* UTestSection.cpp in Sources */,
+				2AAC32F03DB61CB23504FE46 /* UTestBaseline.cpp in Sources */,
 				A251898D2BB9B51500FDEAED /* DwaveSolver.cpp in Sources */,
 				A25189702BB9B4CF00FDEAED /* Qglbls_fctrs.cpp in Sources */,
 				A23A50422C67FA29004B8ABF /* Qmod.cpp in Sources */,
