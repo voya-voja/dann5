@@ -224,6 +224,11 @@ PYBIND11_MODULE(d5q, m) {
 		.def("initOperands", static_cast<void (D5circuit::*)(const QuOperandsMap&)>(&D5circuit::initOperands),
 			R"pbdoc(Sets a list of the circuit's operands requiring initialization.)pbdoc")
 			
+		// REVIEW_START: comparisons with check bits
+		.def("checks", &D5circuit::checks,
+			R"pbdoc(Returns the circuit's check bits: a run satisfies the statement
+					if all its check bits are 1.)pbdoc")
+		// REVIEW_END
 		.def("nodesNo", &D5circuit::nodesNo,
 			R"pbdoc(Number of logical quantum nodes required for this circuit.)pbdoc")
 		.def("reset", &D5circuit::reset,
@@ -301,6 +306,11 @@ PYBIND11_MODULE(d5q, m) {
 		.def("runs", &CircuitSolver::runs,
 			R"pbdoc(The number of runs of the last local solve(): 2^k for k qubits in
 					superposition.)pbdoc")
+		// REVIEW_START: comparisons with check bits
+		.def("passed", &CircuitSolver::passed,
+			R"pbdoc(The number of runs of the last local solve() whose check bits were
+					all 1, i.e. that satisfy the statement.)pbdoc")
+		// REVIEW_END
 		.def("reset", &CircuitSolver::reset,
 			R"pbdoc(Resets evaluated solutions, counts and the corresponding circuit.)pbdoc")
 		.def("solve", &CircuitSolver::solve,

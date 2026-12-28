@@ -12,6 +12,7 @@
 #include <Qcell.h>
 #include <Qnary.h>
 #include <QnaryOp.h>
+#include <QcellOps.h> // REVIEW: comparisons with check bits
 
 using namespace dann5;
 using namespace dann5::qiskit;
@@ -70,6 +71,19 @@ void CircuitCompiler::parseInstructions(const QcellOp* pCellOp)
     const Qdefs& ins = pCellOp->Qop::inputs();
     size_t iSize = ins.size();
     Qubits arguments;
+    // REVIEW_START: comparisons with check bits
+    // A comparison (==, !=, <, <=, >, >=) is a relation between its output,
+    // the left operand, and its input, the right one. A cell whose output
+    // already has a value (known, or already in the circuit) is a relation,
+    // too: it computes into a helper qubit and checks it against that value.
+    const string& mark = pCellOp->identifier();
+    // (~, invert, is a Qoperator too, but it computes its output)
+    bool comparison = mark == Qeq::cMark() || mark == Qneq::cMark()
+        || mark == Qlt::cMark() || mark == Qle::cMark()
+        || mark == Qgt::cMark() || mark == Qge::cMark();
+    Qcell::Sp pLeft = nullptr;              // a comparison's left operand
+    vector<pair<Qubit, Qubit>> toCheck;     // defined output, its helper
+    // REVIEW_END
     // process input ports
     for (size_t at = 0; at < iSize; at++)
     {
@@ -98,14 +112,55 @@ void CircuitCompiler::parseInstructions(const QcellOp* pCellOp)
         QcellOp::Sp pOp = dynamic_pointer_cast<QcellOp>(pOprnd);
         if (pOp != nullptr)
             pOprnd = compile(pOp);
-        arguments.push_back(mCircuit.output(pOprnd));
+        // REVIEW_START: comparisons with check bits
+        //arguments.push_back(mCircuit.output(pOprnd));
+        if (comparison)
+            pLeft = pOprnd;
+        else if (mCircuit.defined(pOprnd))
+        {   // compute into a helper and check it against the defined value
+            Qubit target = mCircuit.existing(pOprnd);
+            Qubit helper = mCircuit.helper(pOprnd->id());
+            arguments.push_back(helper);
+            toCheck.push_back(make_pair(target, helper));
+        }
+        else
+            arguments.push_back(mCircuit.output(pOprnd));
+        // REVIEW_END
     }
+    // REVIEW_START: comparisons with check bits
+    if (comparison && pLeft != nullptr)
+    {
+        bool copy = !mCircuit.defined(pLeft)
+            && (mark == Qeq::cMark() || mark == Qneq::cMark());
+        if (copy)   // an undefined left operand of == or != is computed:
+            arguments.push_back(mCircuit.output(pLeft));    // left = (!)right
+        else
+        {   // a check bit for left mark right
+            Qubit left = mCircuit.defined(pLeft) ? Qubit(mCircuit.existing(pLeft))
+                                                 : Qubit(mCircuit.free(pLeft));
+            Qubit check = mCircuit.helper("check");
+            mCircuit.Circuit::instructions() +=
+                OperatorCircuit::Check(mark, left, arguments[0], check);
+            mCircuit.check(check);
+            return;
+        }
+    }
+    // REVIEW_END
     if ((iSize + oSize) > arguments.size())
         return;
     // create Circuit rule object for this operand
     Circuit::Sp pCircuit = CircuitFactory::Instance().create(pCellOp->identifier());
     mCircuit.Circuit::instructions() += pCircuit->instructions(arguments);
     mCircuit.Circuit::operands() += pCircuit->operands();
+    // REVIEW_START: comparisons with check bits
+    for (auto& checked : toCheck)
+    {
+        Qubit check = mCircuit.helper("check");
+        mCircuit.Circuit::instructions() += OperatorCircuit::Check(
+            Qeq::cMark(), checked.first, checked.second, check);
+        mCircuit.check(check);
+    }
+    // REVIEW_END
 }
 
 Qcell::Sp CircuitCompiler::compile(const QcellOp::Sp& pCellOp)

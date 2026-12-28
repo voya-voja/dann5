@@ -19,6 +19,13 @@
 // complete (a simulator's limited number of shots can miss some), and come
 // in the same order every time.
 //
+// REVIEW_START: comparisons with check bits
+// A statement is a set of relations (==, <, a value assigned to a variable
+// that already has one, ...). The circuit computes a check bit for each, and
+// solve() keeps only the runs whose check bits are all 1: the runs that
+// satisfy the statement. valid() is false when no run does.
+// REVIEW_END
+//
 // A circuit with an h after another gate on the same qubit needs interference
 // (e.g. h; h on a qubit always measures 0), which classical runs can't show:
 // CircuitSolver throws logic_error for it. A future StatevectorSolver, derived
@@ -49,6 +56,8 @@ namespace dann5 {
             //            first found, like the counts of a Qiskit simulator;
             //  cAll:     one evaluation per run (all 2^k, a truth table), in
             //            the order of the inputs' values.
+            // REVIEW: both report only the runs that satisfy the statement
+            // (see passed())
             enum Mode {
                 cDistinct,
                 cAll
@@ -95,6 +104,16 @@ namespace dann5 {
             // in superposition
             size_t runs() const { return mRuns; };
 
+            // REVIEW_START: comparisons with check bits
+            // The number of runs of the last local solve() whose check bits
+            // were all 1, i.e. that satisfy the statement
+            size_t passed() const { return mPassed; };
+
+            // Returns false when no run of the last local solve() satisfied
+            // the statement
+            virtual bool valid() const { return mPassed > 0; };
+            // REVIEW_END
+
             // Resets evaluated solutions, counts and the corresponding circuit
             virtual void reset();
 
@@ -116,6 +135,7 @@ namespace dann5 {
             Qevaluations    mSolution;  // Solution evaluations
             vector<size_t>  mCounts;    // runs per evaluation of mSolution
             size_t          mRuns;      // runs of the last local solve()
+            size_t          mPassed;    // runs whose check bits were all 1
             D5circuit       mCircuit;   // the circuit being solved
         };
     };

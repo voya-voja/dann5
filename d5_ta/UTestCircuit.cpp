@@ -78,15 +78,32 @@ namespace
     {
         out << statement << endl;
         string dann5Solutions = statement.solve();
+        // REVIEW_START: comparisons with check bits
+        // A statement without an exact solution: the dann5 solver returns a
+        // best compromise, which depends on the solver, so only the validity
+        // is printed and compared
+        bool dann5Valid = Qsolver::Active()->valid();
+        if (!dann5Valid) dann5Solutions = " no exact solution\n";
+        // REVIEW_END
         statement.reset();
         CircuitSolver solver;
         statement.add(solver.solution(statement));
         string circuitSolutions = statement.solutions();
+        // REVIEW_START: comparisons with check bits
+        if (!solver.valid()) circuitSolutions = " no exact solution\n";
+        //out << " the dann5 solver:" << endl << dann5Solutions
+        //    << " the circuit solver (" << solver.runs() << " runs):" << endl
+        //    << circuitSolutions << " agree: "
+        //    << (sortedLines(dann5Solutions) == sortedLines(circuitSolutions)
+        //        ? "yes" : "no") << endl;
         out << " the dann5 solver:" << endl << dann5Solutions
-            << " the circuit solver (" << solver.runs() << " runs):" << endl
+            << " the circuit solver (" << solver.passed() << " of "
+            << solver.runs() << " runs pass the checks):" << endl
             << circuitSolutions << " agree: "
-            << (sortedLines(dann5Solutions) == sortedLines(circuitSolutions)
+            << (dann5Valid == solver.valid()
+                && sortedLines(dann5Solutions) == sortedLines(circuitSolutions)
                 ? "yes" : "no") << endl;
+        // REVIEW_END
     }
 
     // Prints a circuit solver's evaluations with their counts
@@ -166,6 +183,12 @@ void CompareUTest::operator()(ostream& out)
     out << "The same statements, solved by the active dann5 solver and by the"
         << endl << "circuit solver on the circuit CircuitCompiler makes of them:"
         << endl << endl;
+    // REVIEW_START: comparisons with check bits
+    out << "A statement is a set of relations. The circuit computes what it can"
+        << endl << "and a check bit for each relation: a comparison, or a cell whose"
+        << endl << "result already has a value. The circuit solver keeps the runs"
+        << endl << "whose check bits are all 1." << endl << endl;
+    // REVIEW_END
 
     // REVIEW_START: finalize the circuit when it is asked for
     // A statement of single Q bits gets its h and measure instructions now
@@ -184,17 +207,26 @@ void CompareUTest::operator()(ostream& out)
     Qwhole x2(2, "x"), y2(2, "y"), z(2, "z");
     Qblock times;
     times << (y2 == x2) << (z = x2 * y2);
-    out << "The product doesn't fit z's 2 Q bits for x = y = 2 or 3. The dann5"
-        << endl << "solver keeps only exact products; the circuit drops the carries,"
-        << endl << "so it also gives z = 4 mod 4 = 0 and z = 9 mod 4 = 1:" << endl;
+    // REVIEW_START: comparisons with check bits
+    //out << "The product doesn't fit z's 2 Q bits for x = y = 2 or 3. The dann5"
+    //    << endl << "solver keeps only exact products; the circuit drops the carries,"
+    //    << endl << "so it also gives z = 4 mod 4 = 0 and z = 9 mod 4 = 1:" << endl;
+    out << "The product doesn't fit z's 2 Q bits for x = y = 2 or 3: the carries"
+        << endl << "beyond z must be 0, and their check bits keep only the exact"
+        << endl << "products:" << endl;
+    // REVIEW_END
     compare(out, times);
     out << endl;
 
     Qwhole x3(2, "x"), y3(2, "y"), three("t", 3);
-    out << "Equal to a known value: the circuit computes the sum into the known"
-        << endl << "value's Q bits (exclusive or) instead of checking it, so it gives"
-        << endl << "all 16 inputs; the statement needs its runs filtered (or a search"
-        << endl << "such as Grover's) to keep the 4 that sum to 3:" << endl;
+    // REVIEW_START: comparisons with check bits
+    //out << "Equal to a known value: the circuit computes the sum into the known"
+    //    << endl << "value's Q bits (exclusive or) instead of checking it, so it gives"
+    //    << endl << "all 16 inputs; the statement needs its runs filtered (or a search"
+    //    << endl << "such as Grover's) to keep the 4 that sum to 3:" << endl;
+    out << "Equal to a known value: a check bit per Q bit compares the sum with"
+        << endl << "3, and 4 of the 16 runs pass:" << endl;
+    // REVIEW_END
     compare(out, x3 + y3 == three);
     out << endl;
 
@@ -203,11 +235,15 @@ void CompareUTest::operator()(ostream& out)
     //out << "A comparison of Q whole numbers: the circuit measures Q bits named"
     //    << endl << "after its internal nodes, not x0, x1, y0 and y1, so the solutions"
     //    << endl << "show U:" << endl;
-    out << "A comparison of Q whole numbers: like ==, the circuit computes it"
-        << endl << "but doesn't require it, so it gives all 16 pairs of x and y. Each"
-        << endl << "pair appears twice: the circuit also puts an internal carry"
-        << endl << "(_<0c2) in superposition, and its two values give two runs:"
-        << endl;
+    //out << "A comparison of Q whole numbers: like ==, the circuit computes it"
+    //    << endl << "but doesn't require it, so it gives all 16 pairs of x and y. Each"
+    //    << endl << "pair appears twice: the circuit also puts an internal carry"
+    //    << endl << "(_<0c2) in superposition, and its two values give two runs:"
+    //    << endl;
+    // REVIEW_END
+    // REVIEW_START: comparisons with check bits
+    out << "A comparison of Q whole numbers: dann5 writes x < y as x = d + y with"
+        << endl << "a carry that must not be 0; the checks keep the 6 pairs:" << endl;
     // REVIEW_END
     compare(out, x4 < y4);
     out << endl;
@@ -223,8 +259,12 @@ void CompareUTest::operator()(ostream& out)
     }
     {
         Qwhole prime(3, "p"), _6("_6", 6), factor(1, "f");
-        out << "As an expression: the circuit computes both sides of == but"
-            << endl << "doesn't check that they are equal:" << endl;
+        // REVIEW_START: comparisons with check bits
+        //out << "As an expression: the circuit computes both sides of == but"
+        //    << endl << "doesn't check that they are equal:" << endl;
+        out << "As an expression: both sides are computed and checked equal:"
+            << endl;
+        // REVIEW_END
         compare(out, prime + Qwhole::_1 == _6 * factor);
         out << endl;
     }
@@ -236,9 +276,30 @@ void CompareUTest::operator()(ostream& out)
         Qexpr<Qwhole> eqExpr = assPp1 == ass6tF;
         Qblock blckPN;
         blckPN << ass6tF << eqExpr << assPp1;
-        out << "As a block of assignments and an expression: == again isn't"
-            << endl << "checked; it computes into pP1's Q bits (exclusive or):" << endl;
+        // REVIEW_START: comparisons with check bits
+        //out << "As a block of assignments and an expression: == again isn't"
+        //    << endl << "checked; it computes into pP1's Q bits (exclusive or):" << endl;
+        out << "As a block of assignments and an expression: pP1 is assigned,"
+            << endl << "so == checks it against _6Tf:" << endl;
+        // REVIEW_END
         compare(out, blckPN);
+    }
+    // REVIEW_END
+    // REVIEW_START: comparisons with check bits
+    out << endl << "Primality by unsatisfiability: p = a * b with a > 1 and b > 1 has a"
+        << endl << "solution for a composite p and none for a prime:" << endl;
+    {
+        Qwhole a(3, "a"), b(3, "b"), p("p", 6);
+        Qblock factors;
+        factors << (p == a * b) << (a > Qwhole::_1) << (b > Qwhole::_1);
+        compare(out, factors);
+        out << endl;
+    }
+    {
+        Qwhole a(3, "a"), b(3, "b"), p("p", 7);
+        Qblock factors;
+        factors << (p == a * b) << (a > Qwhole::_1) << (b > Qwhole::_1);
+        compare(out, factors);
     }
     // REVIEW_END
 }

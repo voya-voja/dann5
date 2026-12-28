@@ -460,6 +460,15 @@ namespace dann5 {
             // in and out Qu(antum) bit
             static Instruction Swap(const Qubit& in, const Qubit& out);
 
+            // REVIEW_START: comparisons with check bits
+            // Returns instructions that set the check bit 'check' (which must
+            // be 0) to 1 when 'left mark right' holds, for a mark of ==, !=,
+            // <, <=, > or >=, and leave left and right unchanged. A solver
+            // keeps the runs whose check bits are all 1.
+            static Instructions Check(const string& mark, const Qubit& left,
+                                      const Qubit& right, const Qubit& check);
+            // REVIEW_END
+
         protected:
             // default constructor 
             OperatorCircuit() : Circuit() {};
@@ -839,6 +848,35 @@ namespace dann5 {
             // list of instructions
             void measure();
 
+            // REVIEW_START: comparisons with check bits
+            // A statement is a set of relations: a cell whose output already
+            // has a value (a known value, or a qubit in the circuit) doesn't
+            // compute that output, it checks it. These methods let the
+            // compiler build such checks.
+
+            // Returns true if the operand has a value in the circuit: it is
+            // known, or it is already one of the circuit's operands
+            bool defined(const Qcell::Sp&) const;
+
+            // Returns the qubit of a defined operand; a known operand not yet
+            // in the circuit is added, and initialized to its value
+            QuantumBit existing(const Qcell::Sp&);
+
+            // Adds an unknown operand as a free input, in superposition
+            QuantumBit free(const Qcell::Sp&);
+
+            // Adds and returns a new helper qubit, initially 0, named after
+            // the given name with a circuit-wide count, e.g. ?x0#1
+            QuantumBit helper(const string& name);
+
+            // Marks a qubit as a check bit: a run satisfies the statement if
+            // all its check bits are 1
+            void check(const QuantumBit& qubit) { mChecks.push_back(qubit); };
+
+            // Returns the circuit's check bits
+            const Qubits& checks() const { return mChecks; };
+            // REVIEW_END
+
             // Resets a circuit into initial state
             virtual void reset() {
                 Circuit::reset();
@@ -848,6 +886,9 @@ namespace dann5 {
                 // REVIEW: a reset circuit can be initialized and measured again
                 mInitialized = false;
                 mMeasured = false;
+                // REVIEW: comparisons with check bits
+                mChecks.clear();
+                mHelpers = 0;
             };
 
         protected:
@@ -862,6 +903,10 @@ namespace dann5 {
             QuOperandsMap       mInitOperands;
             bool                mInitialized = false,
                                 mMeasured    = false;
+            // REVIEW_START: comparisons with check bits
+            Qubits              mChecks;        // check bits of the relations
+            size_t              mHelpers = 0;   // helper qubits added so far
+            // REVIEW_END
         };
     };
 };

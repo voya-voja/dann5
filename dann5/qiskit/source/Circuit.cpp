@@ -291,6 +291,13 @@ InvertCircuit::InvertCircuit()
 
 Instructions InvertCircuit::create(const Qubits& arguments) const
 {
+    // REVIEW_START: invert into an output
+    // The compiler passes the input and the output of o = ~i: o gets the
+    // inverted input, and i is unchanged
+    if (arguments.size() == 2)
+        return { OperatorCircuit::ControlledNot(arguments[0], arguments[1]),
+                 Not(arguments[1]) };
+    // REVIEW_END
     if (arguments.size() != 1)
         // REVIEW_START: error message with the arguments' size
         // Adding a number to a string literal moved the pointer into the text
@@ -327,6 +334,38 @@ Instruction OperatorCircuit::Swap(const Qubit& in, const Qubit& out)
     // o_0: -X-
     return Instruction("swap", { in, out });
 }
+
+// REVIEW_START: comparisons with check bits
+Instructions OperatorCircuit::Check(const string& mark, const Qubit& left,
+                                    const Qubit& right, const Qubit& check)
+{
+    Instruction notLeft = InvertCircuit::Not(left),
+                notRight = InvertCircuit::Not(right),
+                notCheck = InvertCircuit::Not(check);
+    // check = left ^ right: 1 when they differ
+    if (mark == Qneq::cMark())
+        return { ControlledNot(left, check), ControlledNot(right, check) };
+    if (mark == Qeq::cMark())
+        return { ControlledNot(left, check), ControlledNot(right, check),
+                 notCheck };
+    // check = !left & right: left < right
+    if (mark == Qlt::cMark())
+        return { notLeft, BinaryOpCircuit::Toffoli(left, right, check), notLeft };
+    // check = left & !right: left > right
+    if (mark == Qgt::cMark())
+        return { notRight, BinaryOpCircuit::Toffoli(left, right, check), notRight };
+    // left <= right is !(left > right)
+    if (mark == Qle::cMark())
+        return { notRight, BinaryOpCircuit::Toffoli(left, right, check), notRight,
+                 notCheck };
+    // left >= right is !(left < right)
+    if (mark == Qge::cMark())
+        return { notLeft, BinaryOpCircuit::Toffoli(left, right, check), notLeft,
+                 notCheck };
+    throw logic_error("Error @OperatorCircuit::Check: unknown relation '"
+        + mark + "'");
+}
+// REVIEW_END
 
 /**** Binary Operation Circuit ****/
 Instruction BinaryOpCircuit::Toffoli(const Qubit& in0, const Qubit& in1, 
@@ -848,7 +887,9 @@ D5circuit::D5circuit(const D5circuit& right)
                     mInitOperands(right.mInitOperands),
     // REVIEW: a copy of an initialized (measured) circuit is initialized
     // (measured): initialize() and measure() don't add their instructions again
-                    mInitialized(right.mInitialized), mMeasured(right.mMeasured)
+                    mInitialized(right.mInitialized), mMeasured(right.mMeasured),
+    // REVIEW: comparisons with check bits
+                    mChecks(right.mChecks), mHelpers(right.mHelpers)
 {
 
 }
@@ -944,6 +985,48 @@ QuantumBit D5circuit::output(const Qcell::Sp& pOperand)
         oprnds[quReg.mName] = quOperand;
     return quOperand.first;
 }
+
+// REVIEW_START: comparisons with check bits
+bool D5circuit::defined(const Qcell::Sp& pOperand) const
+{
+    if (pOperand->value() != cSuperposition) return true;
+    return operands().find(pOperand->id()) != operands().end();
+}
+
+QuantumBit D5circuit::existing(const Qcell::Sp& pOperand)
+{
+    string id = pOperand->id();
+    auto found = operands().find(id);
+    if (found != operands().end())
+        return found->second.first;
+    // a known operand not yet in the circuit: a 1 gets an x gate
+    QuReg quReg(1, id);
+    mIns[id] = quReg;
+    QuOperand quOperand(Qubit(quReg, 0), pOperand->value());
+    operands()[id] = quOperand;
+    mInitOperands[id] = quOperand;
+    return quOperand.first;
+}
+
+QuantumBit D5circuit::free(const Qcell::Sp& pOperand)
+{
+    string id = pOperand->id();
+    QuReg quReg(1, id);
+    mIns[id] = quReg;
+    QuOperand quOperand(Qubit(quReg, 0), cSuperposition);
+    operands()[id] = quOperand;
+    mInitOperands[id] = quOperand;
+    return quOperand.first;
+}
+
+QuantumBit D5circuit::helper(const string& name)
+{
+    QuReg quReg(1, "?" + name + "#" + to_string(++mHelpers));
+    mOuts[quReg.mName] = quReg;
+    operands()[quReg.mName] = QuOperand(Qubit(quReg, 0), 0);
+    return Qubit(quReg, 0);
+}
+// REVIEW_END
 
 void D5circuit::initialize()
 {

@@ -26,6 +26,11 @@ values (a is bit 0 of the run number): the truth table of &.
 The same statements, solved by the active dann5 solver and by the
 circuit solver on the circuit CircuitCompiler makes of them:
 
+A statement is a set of relations. The circuit computes what it can
+and a check bit for each relation: a comparison, or a cell whose
+result already has a value. The circuit solver keeps the runs
+whose check bits are all 1.
+
 An expression computes its result into a new Q bit, _&0:
 (a\S\ & b\S\)
  the dann5 solver:
@@ -33,7 +38,7 @@ _&0\0\; a\0\; b\0\
 _&0\0\; a\1\; b\0\
 _&0\0\; a\0\; b\1\
 _&0\1\; a\1\; b\1\
- the circuit solver (4 runs):
+ the circuit solver (4 of 4 runs pass the checks):
 _&0\0\; a\0\; b\0\
 _&0\0\; a\1\; b\0\
 _&0\0\; a\0\; b\1\
@@ -59,7 +64,7 @@ s\3b:4\; x\2b:2\; y\2b:2\
 s\3b:5\; x\2b:3\; y\2b:2\
 s\3b:5\; x\2b:2\; y\2b:3\
 s\3b:6\; x\2b:3\; y\2b:3\
- the circuit solver (16 runs):
+ the circuit solver (16 of 16 runs pass the checks):
 s\3b:0\; x\2b:0\; y\2b:0\
 s\3b:1\; x\2b:1\; y\2b:0\
 s\3b:2\; x\2b:2\; y\2b:0\
@@ -78,9 +83,9 @@ s\3b:5\; x\2b:2\; y\2b:3\
 s\3b:6\; x\2b:3\; y\2b:3\
  agree: yes
 
-The product doesn't fit z's 2 Q bits for x = y = 2 or 3. The dann5
-solver keeps only exact products; the circuit drops the carries,
-so it also gives z = 4 mod 4 = 0 and z = 9 mod 4 = 1:
+The product doesn't fit z's 2 Q bits for x = y = 2 or 3: the carries
+beyond z must be 0, and their check bits keep only the exact
+products:
 {
 	(y\2q:U\ == x\2q:U\);
 	z\2q:U\ = (x\2q:U\ * y\2q:U\);
@@ -88,46 +93,28 @@ so it also gives z = 4 mod 4 = 0 and z = 9 mod 4 = 1:
  the dann5 solver:
  y\2b:0\; x\2b:0\ z\2b:0\; x\2b:0\; y\2b:0\
  y\2b:1\; x\2b:1\ z\2b:1\; x\2b:1\; y\2b:1\
- the circuit solver (4 runs):
+ the circuit solver (2 of 4 runs pass the checks):
  y\2b:0\; x\2b:0\ z\2b:0\; x\2b:0\; y\2b:0\
  y\2b:1\; x\2b:1\ z\2b:1\; x\2b:1\; y\2b:1\
- y\2b:2\; x\2b:2\ z\2b:0\; x\2b:2\; y\2b:2\
- y\2b:3\; x\2b:3\ z\2b:1\; x\2b:3\; y\2b:3\
- agree: no
+ agree: yes
 
-Equal to a known value: the circuit computes the sum into the known
-value's Q bits (exclusive or) instead of checking it, so it gives
-all 16 inputs; the statement needs its runs filtered (or a search
-such as Grover's) to keep the 4 that sum to 3:
+Equal to a known value: a check bit per Q bit compares the sum with
+3, and 4 of the 16 runs pass:
 ((x\2q:U\ + y\2q:U\) == t\2q:3\)
  the dann5 solver:
 _+2\3b:3\; x\2b:3\; y\2b:0\; t\2b:3\
 _+2\3b:3\; x\2b:2\; y\2b:1\; t\2b:3\
 _+2\3b:3\; x\2b:1\; y\2b:2\; t\2b:3\
 _+2\3b:3\; x\2b:0\; y\2b:3\; t\2b:3\
- the circuit solver (16 runs):
-_+2\3b:3\; x\2b:0\; y\2b:0\; t\2b:3\
-_+2\3b:2\; x\2b:1\; y\2b:0\; t\2b:3\
-_+2\3b:1\; x\2b:2\; y\2b:0\; t\2b:3\
-_+2\3b:0\; x\2b:3\; y\2b:0\; t\2b:3\
-_+2\3b:2\; x\2b:0\; y\2b:1\; t\2b:3\
-_+2\3b:1\; x\2b:1\; y\2b:1\; t\2b:3\
-_+2\3b:0\; x\2b:2\; y\2b:1\; t\2b:3\
-_+2\3b:7\; x\2b:3\; y\2b:1\; t\2b:3\
-_+2\3b:1\; x\2b:0\; y\2b:2\; t\2b:3\
-_+2\3b:0\; x\2b:1\; y\2b:2\; t\2b:3\
-_+2\3b:7\; x\2b:2\; y\2b:2\; t\2b:3\
-_+2\3b:6\; x\2b:3\; y\2b:2\; t\2b:3\
-_+2\3b:0\; x\2b:0\; y\2b:3\; t\2b:3\
-_+2\3b:7\; x\2b:1\; y\2b:3\; t\2b:3\
-_+2\3b:6\; x\2b:2\; y\2b:3\; t\2b:3\
-_+2\3b:5\; x\2b:3\; y\2b:3\; t\2b:3\
- agree: no
+ the circuit solver (4 of 16 runs pass the checks):
+_+2\3b:3\; x\2b:3\; y\2b:0\; t\2b:3\
+_+2\3b:3\; x\2b:2\; y\2b:1\; t\2b:3\
+_+2\3b:3\; x\2b:1\; y\2b:2\; t\2b:3\
+_+2\3b:3\; x\2b:0\; y\2b:3\; t\2b:3\
+ agree: yes
 
-A comparison of Q whole numbers: like ==, the circuit computes it
-but doesn't require it, so it gives all 16 pairs of x and y. Each
-pair appears twice: the circuit also puts an internal carry
-(_<0c2) in superposition, and its two values give two runs:
+A comparison of Q whole numbers: dann5 writes x < y as x = d + y with
+a carry that must not be 0; the checks keep the 6 pairs:
 (x\2q:U\ < y\2q:U\)
  the dann5 solver:
 x\2b:0\ y\2b:1\ 
@@ -136,40 +123,14 @@ x\2b:0\ y\2b:2\
 x\2b:1\ y\2b:2\ 
 x\2b:1\ y\2b:3\ 
 x\2b:2\ y\2b:3\ 
- the circuit solver (32 runs):
-x\2b:0\ y\2b:0\ 
-x\2b:0\ y\2b:0\ 
-x\2b:1\ y\2b:0\ 
-x\2b:1\ y\2b:0\ 
-x\2b:2\ y\2b:0\ 
-x\2b:2\ y\2b:0\ 
-x\2b:3\ y\2b:0\ 
-x\2b:3\ y\2b:0\ 
-x\2b:1\ y\2b:1\ 
-x\2b:1\ y\2b:1\ 
-x\2b:2\ y\2b:1\ 
-x\2b:2\ y\2b:1\ 
-x\2b:3\ y\2b:1\ 
-x\2b:3\ y\2b:1\ 
+ the circuit solver (6 of 32 runs pass the checks):
 x\2b:0\ y\2b:1\ 
-x\2b:0\ y\2b:1\ 
-x\2b:2\ y\2b:2\ 
-x\2b:2\ y\2b:2\ 
-x\2b:3\ y\2b:2\ 
-x\2b:3\ y\2b:2\ 
-x\2b:0\ y\2b:2\ 
 x\2b:0\ y\2b:2\ 
 x\2b:1\ y\2b:2\ 
-x\2b:1\ y\2b:2\ 
-x\2b:3\ y\2b:3\ 
-x\2b:3\ y\2b:3\ 
-x\2b:0\ y\2b:3\ 
 x\2b:0\ y\2b:3\ 
 x\2b:1\ y\2b:3\ 
-x\2b:1\ y\2b:3\ 
 x\2b:2\ y\2b:3\ 
-x\2b:2\ y\2b:3\ 
- agree: no
+ agree: yes
 
 Prime candidates p = 6 * f + 1, written three ways:
 As an assignment, which a circuit computes:
@@ -177,37 +138,21 @@ p\3q:U\ = ((_6\3q:6\ * f\1q:U\) + _1\1q:1\)
  the dann5 solver:
 p\3b:1\; _*1\4b:0\; _6\3b:6\; f\1b:0\; _1\1b:1\
 p\3b:7\; _*1\4b:6\; _6\3b:6\; f\1b:1\; _1\1b:1\
- the circuit solver (2 runs):
+ the circuit solver (2 of 2 runs pass the checks):
 p\3b:1\; _*1\4b:0\; _6\3b:6\; f\1b:0\; _1\1b:1\
 p\3b:7\; _*1\4b:6\; _6\3b:6\; f\1b:1\; _1\1b:1\
  agree: yes
 
-As an expression: the circuit computes both sides of == but
-doesn't check that they are equal:
+As an expression: both sides are computed and checked equal:
 ((p\3q:U\ + _1\1q:1\) == (_6\3q:6\ * f\1q:U\))
  the dann5 solver:
 _+7\4b:6\; p\3b:5\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
- the circuit solver (16 runs):
-_+7\4b:1\; p\3b:0\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
-_+7\4b:7\; p\3b:0\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
-_+7\4b:2\; p\3b:1\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
-_+7\4b:4\; p\3b:1\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
-_+7\4b:3\; p\3b:2\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
-_+7\4b:5\; p\3b:2\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
-_+7\4b:4\; p\3b:3\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
-_+7\4b:2\; p\3b:3\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
-_+7\4b:5\; p\3b:4\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
-_+7\4b:3\; p\3b:4\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
-_+7\4b:6\; p\3b:5\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
-_+7\4b:0\; p\3b:5\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
-_+7\4b:7\; p\3b:6\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
-_+7\4b:1\; p\3b:6\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
-_+7\4b:8\; p\3b:7\; _1\1b:1\; _*2\4b:0\; _6\3b:6\; f\1b:0\
-_+7\4b:14\; p\3b:7\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
- agree: no
+ the circuit solver (1 of 16 runs pass the checks):
+_+7\4b:6\; p\3b:5\; _1\1b:1\; _*2\4b:6\; _6\3b:6\; f\1b:1\
+ agree: yes
 
-As a block of assignments and an expression: == again isn't
-checked; it computes into pP1's Q bits (exclusive or):
+As a block of assignments and an expression: pP1 is assigned,
+so == checks it against _6Tf:
 {
 	_6Tf\3q:U\ = (_6\3q:6\ * f\1q:U\);
 	(pP1\4q:U\ == _6Tf\3q:U\);
@@ -215,24 +160,35 @@ checked; it computes into pP1's Q bits (exclusive or):
 }
  the dann5 solver:
  _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:6\; _6Tf\3b:6\ pP1\4b:6\; p\3b:5\; _1\1b:1\
- the circuit solver (16 runs):
- _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:1\; _6Tf\3b:0\ pP1\4b:1\; p\3b:0\; _1\1b:1\
- _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:7\; _6Tf\3b:6\ pP1\4b:7\; p\3b:0\; _1\1b:1\
- _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:2\; _6Tf\3b:0\ pP1\4b:2\; p\3b:1\; _1\1b:1\
- _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:4\; _6Tf\3b:6\ pP1\4b:4\; p\3b:1\; _1\1b:1\
- _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:3\; _6Tf\3b:0\ pP1\4b:3\; p\3b:2\; _1\1b:1\
- _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:5\; _6Tf\3b:6\ pP1\4b:5\; p\3b:2\; _1\1b:1\
- _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:4\; _6Tf\3b:0\ pP1\4b:4\; p\3b:3\; _1\1b:1\
- _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:2\; _6Tf\3b:6\ pP1\4b:2\; p\3b:3\; _1\1b:1\
- _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:5\; _6Tf\3b:0\ pP1\4b:5\; p\3b:4\; _1\1b:1\
- _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:3\; _6Tf\3b:6\ pP1\4b:3\; p\3b:4\; _1\1b:1\
- _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:6\; _6Tf\3b:0\ pP1\4b:6\; p\3b:5\; _1\1b:1\
- _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:0\; _6Tf\3b:6\ pP1\4b:0\; p\3b:5\; _1\1b:1\
- _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:7\; _6Tf\3b:0\ pP1\4b:7\; p\3b:6\; _1\1b:1\
- _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:1\; _6Tf\3b:6\ pP1\4b:1\; p\3b:6\; _1\1b:1\
- _6Tf\3b:0\; _6\3b:6\; f\1b:0\ pP1\4b:8\; _6Tf\3b:0\ pP1\4b:8\; p\3b:7\; _1\1b:1\
- _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:14\; _6Tf\3b:6\ pP1\4b:14\; p\3b:7\; _1\1b:1\
- agree: no
+ the circuit solver (1 of 16 runs pass the checks):
+ _6Tf\3b:6\; _6\3b:6\; f\1b:1\ pP1\4b:6\; _6Tf\3b:6\ pP1\4b:6\; p\3b:5\; _1\1b:1\
+ agree: yes
+
+Primality by unsatisfiability: p = a * b with a > 1 and b > 1 has a
+solution for a composite p and none for a prime:
+{
+	(p\3q:6\ == (a\3q:U\ * b\3q:U\));
+	(a\3q:U\ > _1\1q:1\);
+	(b\3q:U\ > _1\1q:1\);
+}
+ the dann5 solver:
+ p\3b:6\; _*4\6b:6\; a\3b:3\; b\3b:2\ a\3b:3\ _1\1b:1\  b\3b:2\ _1\1b:1\ 
+ p\3b:6\; _*4\6b:6\; a\3b:2\; b\3b:3\ a\3b:2\ _1\1b:1\  b\3b:3\ _1\1b:1\ 
+ the circuit solver (2 of 16384 runs pass the checks):
+ p\3b:6\; _*4\6b:6\; a\3b:3\; b\3b:2\ a\3b:3\ _1\1b:1\  b\3b:2\ _1\1b:1\ 
+ p\3b:6\; _*4\6b:6\; a\3b:2\; b\3b:3\ a\3b:2\ _1\1b:1\  b\3b:3\ _1\1b:1\ 
+ agree: yes
+
+{
+	(p\3q:7\ == (a\3q:U\ * b\3q:U\));
+	(a\3q:U\ > _1\1q:1\);
+	(b\3q:U\ > _1\1q:1\);
+}
+ the dann5 solver:
+ no exact solution
+ the circuit solver (0 of 16384 runs pass the checks):
+ no exact solution
+ agree: yes
 
  --- Circuit solver: limits ----
 h; h on the same qubit always measures 0, because the two paths to

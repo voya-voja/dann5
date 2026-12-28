@@ -50,7 +50,7 @@ namespace
 /**** dann5 circuit solver ****/
 
 CircuitSolver::CircuitSolver(bool lowest)
-    :mLowest(lowest), mMode(cDistinct), mRuns(0)
+    :mLowest(lowest), mMode(cDistinct), mRuns(0), mPassed(0)
 {
 }
 
@@ -81,6 +81,7 @@ void CircuitSolver::reset()
     mSolution.clear();
     mCounts.clear();
     mRuns = 0;
+    mPassed = 0; // REVIEW: comparisons with check bits
     mCircuit.reset();
 }
 
@@ -89,6 +90,7 @@ void CircuitSolver::solve()
     mSolution.clear();
     mCounts.clear();
     mRuns = 0;
+    mPassed = 0; // REVIEW: comparisons with check bits
 
     // index the qubits: operands first, then any other qubit an instruction
     // uses
@@ -170,6 +172,12 @@ void CircuitSolver::solve()
         throw logic_error("ERROR @CircuitSolver: the circuit has no measure"
             " instructions (see D5circuit::initialize() and measure()).");
 
+    // REVIEW_START: comparisons with check bits
+    vector<size_t> checks;
+    for (auto qubit : mCircuit.checks())
+        checks.push_back(indexOf(qubit));
+    // REVIEW_END
+
     size_t k = superposed.size();
     if (k > cMaxSuperposed)
         throw logic_error("ERROR @CircuitSolver: " + to_string(k)
@@ -202,6 +210,14 @@ void CircuitSolver::solve()
             case Gate::cMeasure: sample[gate.name] = state[q[0]]; break;
             }
         }
+        // REVIEW_START: comparisons with check bits
+        // keep the run only if all its check bits are 1
+        bool satisfied = true;
+        for (size_t check : checks)
+            if (state[check] != 1) satisfied = false;
+        if (!satisfied) continue;
+        mPassed++;
+        // REVIEW_END
         auto at = found.find(sample);
         size_t result;
         if (at == found.end())
