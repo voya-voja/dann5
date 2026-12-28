@@ -16,7 +16,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, macos-latest ]
+        # GitHub's hosted macOS runners were often not available, and the
+        # job failed after 15 minutes of waiting, so every run showed as
+        # failed. macOS is built and tested locally on a Mac instead. The
+        # macOS steps below are kept; add macos-latest back to re-enable.
+        # os: [ ubuntu-latest, macos-latest ]
+        os: [ ubuntu-latest ]
 
     steps:
       - uses: actions/checkout@v4
