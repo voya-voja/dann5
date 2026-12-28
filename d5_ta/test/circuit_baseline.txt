@@ -26,6 +26,20 @@ values (a is bit 0 of the run number): the truth table of &.
 The same statements, solved by the active dann5 solver and by the
 circuit solver on the circuit CircuitCompiler makes of them:
 
+An expression computes its result into a new Q bit, _&0:
+(a\S\ & b\S\)
+ the dann5 solver:
+_&0\0\; a\0\; b\0\
+_&0\0\; a\1\; b\0\
+_&0\0\; a\0\; b\1\
+_&0\1\; a\1\; b\1\
+ the circuit solver (4 runs):
+_&0\0\; a\0\; b\0\
+_&0\0\; a\1\; b\0\
+_&0\0\; a\0\; b\1\
+_&0\1\; a\1\; b\1\
+ agree: yes
+
 An assignment computes its result, which is what a circuit does:
 s\3q:U\ = (x\2q:U\ + y\2q:U\)
  the dann5 solver:
@@ -110,9 +124,10 @@ _+2\3b:6\; x\2b:2\; y\2b:3\; t\2b:3\
 _+2\3b:5\; x\2b:3\; y\2b:3\; t\2b:3\
  agree: no
 
-A comparison of Q whole numbers: the circuit measures Q bits named
-after its internal nodes, not x0, x1, y0 and y1, so the solutions
-show U:
+A comparison of Q whole numbers: like ==, the circuit computes it
+but doesn't require it, so it gives all 16 pairs of x and y. Each
+pair appears twice: the circuit also puts an internal carry
+(_<0c2) in superposition, and its two values give two runs:
 (x\2q:U\ < y\2q:U\)
  the dann5 solver:
 x\2b:0\ y\2b:1\ 
@@ -121,15 +136,39 @@ x\2b:0\ y\2b:2\
 x\2b:1\ y\2b:2\ 
 x\2b:1\ y\2b:3\ 
 x\2b:2\ y\2b:3\ 
- the circuit solver (8 runs):
-x\2b:U\ y\2b:U\ 
-x\2b:U\ y\2b:U\ 
-x\2b:U\ y\2b:U\ 
-x\2b:U\ y\2b:U\ 
-x\2b:U\ y\2b:U\ 
-x\2b:U\ y\2b:U\ 
-x\2b:U\ y\2b:U\ 
-x\2b:U\ y\2b:U\ 
+ the circuit solver (32 runs):
+x\2b:0\ y\2b:0\ 
+x\2b:0\ y\2b:0\ 
+x\2b:1\ y\2b:0\ 
+x\2b:1\ y\2b:0\ 
+x\2b:2\ y\2b:0\ 
+x\2b:2\ y\2b:0\ 
+x\2b:3\ y\2b:0\ 
+x\2b:3\ y\2b:0\ 
+x\2b:1\ y\2b:1\ 
+x\2b:1\ y\2b:1\ 
+x\2b:2\ y\2b:1\ 
+x\2b:2\ y\2b:1\ 
+x\2b:3\ y\2b:1\ 
+x\2b:3\ y\2b:1\ 
+x\2b:0\ y\2b:1\ 
+x\2b:0\ y\2b:1\ 
+x\2b:2\ y\2b:2\ 
+x\2b:2\ y\2b:2\ 
+x\2b:3\ y\2b:2\ 
+x\2b:3\ y\2b:2\ 
+x\2b:0\ y\2b:2\ 
+x\2b:0\ y\2b:2\ 
+x\2b:1\ y\2b:2\ 
+x\2b:1\ y\2b:2\ 
+x\2b:3\ y\2b:3\ 
+x\2b:3\ y\2b:3\ 
+x\2b:0\ y\2b:3\ 
+x\2b:0\ y\2b:3\ 
+x\2b:1\ y\2b:3\ 
+x\2b:1\ y\2b:3\ 
+x\2b:2\ y\2b:3\ 
+x\2b:2\ y\2b:3\ 
  agree: no
 
 Prime candidates p = 6 * f + 1, written three ways:
@@ -202,9 +241,3 @@ circuit solver refuses it; a statevector solver would solve it:
          a: -h--h- 0 
 
  ERROR @CircuitSolver: instruction #1 'h' on qubit 'a' follows another gate on it; that needs interference, which a statevector simulation can show but the classical runs of CircuitSolver can't.
-
-A statement of single Q bits: CircuitCompiler doesn't add the h and
-measure instructions yet (its count of Q bits to compile wraps
-around for a single Q bit), so the circuit has no results:
-(a\S\ & b\S\)
- ERROR @CircuitSolver: the circuit has no measure instructions (see D5circuit::initialize() and measure()).

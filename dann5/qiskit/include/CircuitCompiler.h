@@ -37,8 +37,16 @@ namespace dann5{
             virtual void compile(const Qop&);
             
             // Returns a circuit representation of last compiled quantum operation
-            const D5circuit& circuit() const { return mCircuit; };
-            D5circuit& circuit() { return mCircuit; };
+            // REVIEW_START: finalize the circuit when it is asked for
+            // The compiler no longer guesses, by counting cells, when a
+            // statement is finished: the circuit gets its initialization (h on
+            // inputs in superposition, x on known 1s) and its measurements when
+            // it is asked for. Ask for it after compiling the whole statement.
+            //const D5circuit& circuit() const { return mCircuit; };
+            //D5circuit& circuit() { return mCircuit; };
+            const D5circuit& circuit() const { finalize(); return mCircuit; };
+            D5circuit& circuit() { finalize(); return mCircuit; };
+            // REVIEW_END
 
             // Resets the compiler into its initial state
             void reset() {
@@ -77,8 +85,16 @@ namespace dann5{
             void compile(const QnaryOp*);
             
         private:
+            // REVIEW_START: finalize the circuit when it is asked for
+            // Adds the circuit's initialization and measurements, once
+            void finalize() const {
+                mCircuit.initialize();
+                mCircuit.measure();
+            };
 
-            D5circuit mCircuit;           // Compiled Circuit
+            //D5circuit mCircuit;           // Compiled Circuit
+            mutable D5circuit mCircuit;   // Compiled Circuit, finalized by circuit()
+            // REVIEW_END
             size_t    mStackedOpsCount = 0;       // Counter of operations on the stack
             Stage     mStage = cCompile;  // Compiler's stage
         };

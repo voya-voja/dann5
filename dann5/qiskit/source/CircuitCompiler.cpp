@@ -40,14 +40,21 @@ void CircuitCompiler::parse(const QcellOp* pCellOp)
     mCircuit.declare(*pCellOp);
     parseInstructions(pCellOp);
     mStackedOpsCount--;
-    if(mStackedOpsCount == 0) qbitsCount()--;
-    mStage = cInitialize;
-    if (mStackedOpsCount == 0 && qbitsCount() == 0 && mStage != cCompile)
-    {
-        mCircuit.initialize();
-        mCircuit.measure();
-        mStage = cCompile;
-    }
+    // REVIEW_START: finalize the circuit when it is asked for
+    // Counting the cells to find the end of a statement failed: for a single
+    // Q cell operation the count was never set and wrapped around, so the
+    // circuit got no h or measure instructions; for a comparison of Q whole
+    // numbers it reached 0 before the last cells, which came after the
+    // measurements. circuit() now adds the initialization and measurements.
+    //if(mStackedOpsCount == 0) qbitsCount()--;
+    //mStage = cInitialize;
+    //if (mStackedOpsCount == 0 && qbitsCount() == 0 && mStage != cCompile)
+    //{
+    //    mCircuit.initialize();
+    //    mCircuit.measure();
+    //    mStage = cCompile;
+    //}
+    // REVIEW_END
 }
 
 void CircuitCompiler::parseInstructions(const QcellOp* pCellOp)
@@ -122,8 +129,9 @@ void CircuitCompiler::compile(const QnaryOp* pOp)
 {
     const Qcells& logic = pOp->cells();
     size_t size = pOp->noqbs();
-    if(qbitsCount() == 0)
-        qbitsCount(size - 1);
+    // REVIEW: finalize the circuit when it is asked for (no cell count)
+    //if(qbitsCount() == 0)
+    //    qbitsCount(size - 1);
     for (size_t atCell = 0; atCell < size; atCell++)
     {
 //        mStackedOpsCount = size - atCell - 1;

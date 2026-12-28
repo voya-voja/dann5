@@ -167,6 +167,14 @@ void CompareUTest::operator()(ostream& out)
         << endl << "circuit solver on the circuit CircuitCompiler makes of them:"
         << endl << endl;
 
+    // REVIEW_START: finalize the circuit when it is asked for
+    // A statement of single Q bits gets its h and measure instructions now
+    Qbit a("a"), b("b");
+    out << "An expression computes its result into a new Q bit, _&0:" << endl;
+    compare(out, a & b);
+    out << endl;
+    // REVIEW_END
+
     Qwhole x(2, "x"), y(2, "y"), s(3, "s");
     out << "An assignment computes its result, which is what a circuit does:"
         << endl;
@@ -191,9 +199,16 @@ void CompareUTest::operator()(ostream& out)
     out << endl;
 
     Qwhole x4(2, "x"), y4(2, "y");
-    out << "A comparison of Q whole numbers: the circuit measures Q bits named"
-        << endl << "after its internal nodes, not x0, x1, y0 and y1, so the solutions"
-        << endl << "show U:" << endl;
+    // REVIEW_START: finalize the circuit when it is asked for
+    //out << "A comparison of Q whole numbers: the circuit measures Q bits named"
+    //    << endl << "after its internal nodes, not x0, x1, y0 and y1, so the solutions"
+    //    << endl << "show U:" << endl;
+    out << "A comparison of Q whole numbers: like ==, the circuit computes it"
+        << endl << "but doesn't require it, so it gives all 16 pairs of x and y. Each"
+        << endl << "pair appears twice: the circuit also puts an internal carry"
+        << endl << "(_<0c2) in superposition, and its two values give two runs:"
+        << endl;
+    // REVIEW_END
     compare(out, x4 < y4);
     out << endl;
 
@@ -250,22 +265,27 @@ void LimitsUTest::operator()(ostream& out)
     {
         out << " " << e.what() << endl;
     }
-    out << endl;
-
-    Qbit a("a"), b("b");
-    out << "A statement of single Q bits: CircuitCompiler doesn't add the h and"
-        << endl << "measure instructions yet (its count of Q bits to compile wraps"
-        << endl << "around for a single Q bit), so the circuit has no results:"
-        << endl << (a & b) << endl;
-    try
-    {
-        solver.solution(a & b);
-        out << " no error" << endl;
-    }
-    catch (logic_error& e)
-    {
-        out << " " << e.what() << endl;
-    }
+    // REVIEW_START: finalize the circuit when it is asked for
+    // A statement of single Q bits used to get no h or measure instructions
+    // (the compiler's count of cells wrapped around); it now compiles into a
+    // working circuit, see "Circuit solver vs. dann5 solver"
+    //out << endl;
+    //
+    //Qbit a("a"), b("b");
+    //out << "A statement of single Q bits: CircuitCompiler doesn't add the h and"
+    //    << endl << "measure instructions yet (its count of Q bits to compile wraps"
+    //    << endl << "around for a single Q bit), so the circuit has no results:"
+    //    << endl << (a & b) << endl;
+    //try
+    //{
+    //    solver.solution(a & b);
+    //    out << " no error" << endl;
+    //}
+    //catch (logic_error& e)
+    //{
+    //    out << " " << e.what() << endl;
+    //}
+    // REVIEW_END
 }
 
 UTestCircuit::UTestCircuit()

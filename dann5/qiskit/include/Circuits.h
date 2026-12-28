@@ -845,6 +845,9 @@ namespace dann5 {
                 mIns.clear();
                 mOuts.clear();
                 mInitOperands.clear();
+                // REVIEW: a reset circuit can be initialized and measured again
+                mInitialized = false;
+                mMeasured = false;
             };
 
         protected:

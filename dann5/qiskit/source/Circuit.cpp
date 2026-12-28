@@ -845,7 +845,10 @@ D5circuit::D5circuit()
 
 D5circuit::D5circuit(const D5circuit& right)
     :Circuit(right), mIns(right.mIns), mOuts(right.mOuts),
-                    mInitOperands(right.mInitOperands)
+                    mInitOperands(right.mInitOperands),
+    // REVIEW: a copy of an initialized (measured) circuit is initialized
+    // (measured): initialize() and measure() don't add their instructions again
+                    mInitialized(right.mInitialized), mMeasured(right.mMeasured)
 {
 
 }
