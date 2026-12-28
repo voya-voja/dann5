@@ -21,12 +21,14 @@ Qsolver::Sp Qsolver::gpActive = nullptr;
 // REVIEW: the solver registry is inline in Qsolver.h (switching between solvers)
 
 /*** Quantum Cell Operations Factory ***/
-#ifdef _WINDOWS
-Factory<string, QcellOp> Factory<string, QcellOp>::gFactory;
-#else
-template class dann5::Factory<string, QcellOp>;
-template class dann5::Factory<string, QcellOp>::Creator<string, QcellOp>;
-#endif
+// REVIEW_START: singleton created on first use (Factory::Instance())
+// #ifdef _WINDOWS
+// Factory<string, QcellOp> Factory<string, QcellOp>::gFactory;
+// #else
+// template class dann5::Factory<string, QcellOp>;
+// template class dann5::Factory<string, QcellOp>::Creator<string, QcellOp>;
+// #endif
+// REVIEW_END
 
 /**** Factory Creator's of quantum invert operator  ****/
 DefaultCreator<string, QcellOp, Qinvert> gInvertOperatorCreator_m(Qinvert::cMark());
@@ -89,12 +91,14 @@ DefaultCreator<string, QcellOp, Qadder> gAdderOpCreator_m(Qadder::cMark());
 DefaultCreator<string, QcellOp, Qadder> gAdderOpCreator(Qadder::cName());
 
 /*** Quantum-nary Operations Factory ***/
-#ifdef _WINDOWS
-Factory<string, QnaryOp> Factory<string, QnaryOp>::gFactory;
-#else
-template class dann5::Factory<string, QnaryOp>;
-template class dann5::Factory<string, QnaryOp>::Creator<string, QnaryOp>;
-#endif
+// REVIEW_START: singleton created on first use (Factory::Instance())
+// #ifdef _WINDOWS
+// Factory<string, QnaryOp> Factory<string, QnaryOp>::gFactory;
+// #else
+// template class dann5::Factory<string, QnaryOp>;
+// template class dann5::Factory<string, QnaryOp>::Creator<string, QnaryOp>;
+// #endif
+// REVIEW_END
 
 /**** Factory Creator's of quantum invert nary-operator  ****/
 DefaultCreator<string, QnaryOp, QnaryInvert> gNaryInvertOperatorCreator_m(QnaryInvert::cMark());

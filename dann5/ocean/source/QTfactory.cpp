@@ -11,13 +11,15 @@ using namespace dann5::ocean;
 
 
 /**** A global instance of Qubo Table Factory singleton ****/
-#ifdef _WINDOWS // error LNK2001: unresolved external symbol "private: static class dann5::Factory<string,QuboTable> dann5::Factory<string,QuboTable>::gFactory"
-// Factory<string, QuboTable> Factory<string, QuboTable>::gFactory;
-QTfactory QTfactory::gFactory;
-#else
-template class dann5::Factory<string, QuboTable>;
-template class QTfactory::Creator<string, QuboTable>;
-#endif
+// REVIEW_START: singleton created on first use (Factory::Instance())
+// #ifdef _WINDOWS // error LNK2001: unresolved external symbol "private: static class dann5::Factory<string,QuboTable> dann5::Factory<string,QuboTable>::gFactory"
+// // Factory<string, QuboTable> Factory<string, QuboTable>::gFactory;
+// QTfactory QTfactory::gFactory;
+// #else
+// template class dann5::Factory<string, QuboTable>;
+// template class QTfactory::Creator<string, QuboTable>;
+// #endif
+// REVIEW_END
 
 /**** Factory Creator's of Equal operator Qubo Table ****/
 DefaultCreator<string, QuboTable, InvertQT> gInvertQTcreator_m(Qinvert::cMark());

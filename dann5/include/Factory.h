@@ -32,10 +32,20 @@ namespace dann5 {
 		// A static member, returns a singleton instance to the
 		// explicitely instantiated Factory for a specific
 		// combination of KEY and BASE
+		// REVIEW_START: singleton created on first use
+		// The factory is created the first time Instance() is called, so it
+		// exists before any Creator registers in it, in whatever order the
+		// files are initialized. It needs no explicit instantiation, so
+		// every file instantiates it the same way, with the same symbol
+		// visibility (ld warned "direct access ... to global weak symbol
+		// ~Factory()" on macOS).
 		static Factory<KEY, BASE>& Instance() 
 		{ 
-			return gFactory; 
+			// return gFactory; 
+			static Factory<KEY, BASE> instance;
+			return instance;
 		};
+		// REVIEW_END
 
 		// A singleton factory method which creates an object of
 		// a sub-class of the BASE-class for a given key
@@ -99,12 +109,14 @@ namespace dann5 {
 				throw std::logic_error("Error@Factory: try to use a same 'key' to registed a new 'creator'!");
 			mCreators.emplace(aKey, pCreator);
 		};
-		// Factory singeton instance is a global variable
-#ifdef _WINDOWS // error C2512: 'dann5::Factory<string,QuboTable>': no appropriate default constructor available
-		static			Factory<KEY, BASE>		gFactory;
-#else
-		static inline	Factory<KEY, BASE>		gFactory;
-#endif
+		// REVIEW_START: singleton created on first use (see Instance())
+		// // Factory singeton instance is a global variable
+// #ifdef _WINDOWS // error C2512: 'dann5::Factory<string,QuboTable>': no appropriate default constructor available
+		// static			Factory<KEY, BASE>		gFactory;
+// #else
+		// static inline	Factory<KEY, BASE>		gFactory;
+// #endif
+		// REVIEW_END
 		// A map of Factor::Creator pointers associated with their keys
 		std::map<KEY, Creator<KEY, BASE> * >	mCreators;
 	};

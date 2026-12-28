@@ -11,13 +11,15 @@ using namespace dann5::qiskit;
 
 
 /**** A global instance of Qubo Table Factory singleton ****/
-#ifdef _WINDOWS // error LNK2001: unresolved external symbol "private: static class dann5::Factory<string,Circuit> dann5::Factory<string,Circuit>::gFactory"
-// Factory<string, Circuit> Factory<string, Circuit>::gFactory;
-CircuitFactory CircuitFactory::gFactory;
-#else
-template class dann5::Factory<string, Circuit>;
-template class CircuitFactory::Creator<string, Circuit>;
-#endif
+// REVIEW_START: singleton created on first use (Factory::Instance())
+// #ifdef _WINDOWS // error LNK2001: unresolved external symbol "private: static class dann5::Factory<string,Circuit> dann5::Factory<string,Circuit>::gFactory"
+// // Factory<string, Circuit> Factory<string, Circuit>::gFactory;
+// CircuitFactory CircuitFactory::gFactory;
+// #else
+// template class dann5::Factory<string, Circuit>;
+// template class CircuitFactory::Creator<string, Circuit>;
+// #endif
+// REVIEW_END
 
 /**** Factory Creator's of measure and reset circuit ****/
 DefaultCreator<string, Circuit, MeasureCircuit> gMeasureCircuitcreator("measure");
