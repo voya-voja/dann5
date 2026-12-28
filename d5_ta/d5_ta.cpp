@@ -75,7 +75,8 @@ void testPNcandidates()
 #else
     pnFstream.open("//System//Volumes//Data//Developer//Work//d5o2//d5o_ta//d5o_py//pnCandidates.txt");
 #endif
-    bool fo = pnFstream.is_open();
+    // REVIEW: unused variable
+    // bool fo = pnFstream.is_open();
     while (pnFstream.getline(line, 800))
     {
         cout << line << endl;

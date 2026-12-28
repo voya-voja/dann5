@@ -896,7 +896,10 @@ QuantumBit D5circuit::input(const Qcell::Sp& pOperand)
             // quOperand.QuBit.at = operands bit position
             quOperand.first.second = 0;
             // quOperand.Qvalue = value
-            quOperand.second = pOperand->value();
+            // REVIEW_START: unused variable
+            // quOperand.second = pOperand->value();
+            quOperand.second = value;
+            // REVIEW_END
             break;
         }
     }
@@ -925,7 +928,10 @@ QuantumBit D5circuit::output(const Qcell::Sp& pOperand)
             // quOperand.QuBit.at = operands bit position
             quOperand.first.second = 0;
             // quOperand.Qvalue = value
-            quOperand.second = pOperand->value();
+            // REVIEW_START: unused variable
+            // quOperand.second = pOperand->value();
+            quOperand.second = value;
+            // REVIEW_END
             break;
         }
     }

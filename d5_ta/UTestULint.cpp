@@ -65,9 +65,11 @@ void UTestULint::runAll(ostream& out)
     ULint u(52415993);
     ULint ten = ULint(10);
     ULint five = ULint(5);
-    bool gt = ten > ten;
-    bool g = ten > five;
-    bool t = five > ten;
+    // REVIEW_START: unused variables
+    // bool gt = ten > ten;
+    // bool g = ten > five;
+    // bool t = five > ten;
+    // REVIEW_END
     ULint three(3);
     u = ten * three;
     u *= five;

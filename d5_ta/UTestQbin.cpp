@@ -510,7 +510,8 @@ template<> void dann5test::FriendsEnemiesUTest<Qbin>::operator()(ostream& out)
 
 template<> void dann5test::VertexUTest<Qbin>::operator()(ostream& out)
 {
-    const size_t noVertices = 5;
+    // REVIEW: unused variable
+    // const size_t noVertices = 5;
     Qbit _1("_1", 1), _0("_0", 0);
     Qbin vertices(5, "a");
 
