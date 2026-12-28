@@ -31,6 +31,8 @@ BOOL APIENTRY DllMain( HMODULE hModule,
 #include <Qbin.h>
 #include <Qint.h>
 #include <Qwhole.h>
+#include <Qufixed.h> // REVIEW: fixed-point quantum types
+#include <Qfixed.h>  // REVIEW: fixed-point quantum types
 
 #include <Qfunc.h>
 
@@ -53,6 +55,88 @@ using namespace dann5;
 #define VERSION_INFO "3.0.0"
 
 namespace py = pybind11;
+
+// REVIEW_START: fixed-point quantum types
+// Binds the arithmetic and comparison operators of a fixed-point type or
+// expression T with an operand of type R on the right
+template<class T, class R, class Cls>
+void BindFixedOperand(Cls& cls)
+{
+	cls.def("__add__", [](const T& l, const R& r) { return l + r; }, py::is_operator())
+		.def("__sub__", [](const T& l, const R& r) { return l - r; }, py::is_operator())
+		.def("__mul__", [](const T& l, const R& r) { return l * r; }, py::is_operator())
+		.def("__truediv__", [](const T& l, const R& r) { return l / r; }, py::is_operator())
+		.def("__eq__", [](const T& l, const R& r) { return l == r; }, py::is_operator())
+		.def("__ne__", [](const T& l, const R& r) { return l != r; }, py::is_operator())
+		.def("__lt__", [](const T& l, const R& r) { return l < r; }, py::is_operator())
+		.def("__le__", [](const T& l, const R& r) { return l <= r; }, py::is_operator())
+		.def("__gt__", [](const T& l, const R& r) { return l > r; }, py::is_operator())
+		.def("__ge__", [](const T& l, const R& r) { return l >= r; }, py::is_operator());
+}
+
+// Binds the reflected arithmetic operators of a fixed-point type or
+// expression T with a Q whole or Q integer L on the left, e.g. w + x for a
+// Qwhole w calls x.__radd__(w), which is w + x. (A reflected comparison
+// needs no binding: Python calls x > w for w < x.)
+template<class T, class L, class Cls>
+void BindFixedReflected(Cls& cls)
+{
+	cls.def("__radd__", [](const T& r, const L& l) { return l + r; }, py::is_operator())
+		.def("__rsub__", [](const T& r, const L& l) { return l - r; }, py::is_operator())
+		.def("__rmul__", [](const T& r, const L& l) { return l * r; }, py::is_operator())
+		.def("__rtruediv__", [](const T& r, const L& l) { return l / r; }, py::is_operator());
+}
+
+// Binds all operators of a fixed-point type or expression T
+template<class T, class Cls>
+void BindFixedOperators(Cls& cls)
+{
+	BindFixedOperand<T, Qufixed>(cls);
+	BindFixedOperand<T, Qexpr<Qufixed>>(cls);
+	BindFixedOperand<T, Qfixed>(cls);
+	BindFixedOperand<T, Qexpr<Qfixed>>(cls);
+	BindFixedOperand<T, Qwhole>(cls);
+	BindFixedOperand<T, Qexpr<Qwhole>>(cls);
+	BindFixedOperand<T, Qint>(cls);
+	BindFixedOperand<T, Qexpr<Qint>>(cls);
+	BindFixedReflected<T, Qwhole>(cls);
+	BindFixedReflected<T, Qexpr<Qwhole>>(cls);
+	BindFixedReflected<T, Qint>(cls);
+	BindFixedReflected<T, Qexpr<Qint>>(cls);
+}
+
+// Binds r.truncating()._(value) / assign(value) of a fixed-point type T for
+// a value of type R (Python can't overload =)
+template<class T, class R, class Cls>
+void BindNarrowing(Cls& cls)
+{
+	cls.def("_", [](const Narrowing<T>& self, const R& r) { return self = r; },
+			"assigns the value truncated (rounded) to the target's fraction Q bits")
+		.def("assign", [](const Narrowing<T>& self, const R& r) { return self = r; },
+			"assigns the value truncated (rounded) to the target's fraction Q bits");
+}
+
+// Binds truncate(value, fraction) and round(value, fraction) for a
+// fixed-point type or expression T
+template<class T>
+void BindTruncation(py::module_& m)
+{
+	m.def("truncate", [](const T& value, size_t fraction) { return dann5::truncate(value, fraction); },
+		"the value truncated (rounded down) to 'fraction' fraction Q bits, e.g. truncate(x * y, 2) == p");
+	m.def("round", [](const T& value, size_t fraction) { return dann5::round(value, fraction); },
+		"the value rounded (half up) to 'fraction' fraction Q bits, e.g. round(x * y, 2) == p");
+}
+
+// Binds the compound assignments of a fixed-point type T with an operand R
+template<class T, class R, class Cls>
+void BindFixedCompound(Cls& cls)
+{
+	cls.def("__iadd__", [](const T& self, const R& r) { return self += r; }, py::is_operator())
+		.def("__isub__", [](const T& self, const R& r) { return self -= r; }, py::is_operator())
+		.def("__imul__", [](const T& self, const R& r) { return self *= r; }, py::is_operator())
+		.def("__itruediv__", [](const T& self, const R& r) { return self /= r; }, py::is_operator());
+}
+// REVIEW_END
 
 #ifdef _DEBUG
 PYBIND11_MODULE(d5_d, m) {
@@ -348,10 +432,14 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' >= [right root]")
 
 		.def(py::self < py::self, "instantiate Q comparison expression, e.g. for Qwhole expression with id 'x' and 'y' the expression is 'x' < 'y'")
-		.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' < [right root]")
+		// REVIEW: was bound as >= (copy-paste)
+		//.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' < [right root]")
+		.def(py::self < Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' < [right root]")
 
 		.def(py::self <= py::self, "instantiate Q comparison expression, e.g. for Qwhole expression with id 'x' and 'y' the expression is 'x' <= 'y'")
-		.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' <= [right root]")
+		// REVIEW: was bound as >= (copy-paste)
+		//.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' <= [right root]")
+		.def(py::self <= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' <= [right root]")
 
 		/*** Arithmetic ***/
 		.def(py::self + py::self, "instantiate Q expression with and logic, e.g. for Qwhole expression with id 'x' and 'y' the expression is 'x' + 'y'")
@@ -388,10 +476,14 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' >= [right root]")
 
 		.def(py::self < py::self, "instantiate Q comparison expression, e.g. for Qint expression with id 'x' and 'y' the expression is 'x' < 'y'")
-		.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' < [right root]")
+		// REVIEW: was bound as >= (copy-paste)
+		//.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' < [right root]")
+		.def(py::self < Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' < [right root]")
 
 		.def(py::self <= py::self, "instantiate Q comparison expression, e.g. for Qint expression with id 'x' and 'y' the expression is 'x' <= 'y'")
-		.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' <= [right root]")
+		// REVIEW: was bound as >= (copy-paste)
+		//.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' <= [right root]")
+		.def(py::self <= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' <= [right root]")
 
 		/*** Arithmetic ***/
 		.def(py::self + py::self, "instantiate Q expression with and logic, e.g. for Qint expression with id 'x' and 'y' the expression is 'x' + 'y'")
@@ -529,10 +621,14 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' >= [right root]")
 
 		.def(py::self < py::self, "instantiate Q comparison expression, e.g. for Qwhole expression with id 'x' and 'y' the expression is 'x' < 'y'")
-		.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' < [right root]")
+		// REVIEW: was bound as >= (copy-paste)
+		//.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' < [right root]")
+		.def(py::self < Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' < [right root]")
 
 		.def(py::self <= py::self, "instantiate Q comparison expression, e.g. for Qwhole expression with id 'x' and 'y' the expression is 'x' <= 'y'")
-		.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' <= [right root]");
+		// REVIEW: was bound as >= (copy-paste)
+		//.def(py::self >= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' <= [right root]");
+		.def(py::self <= Qwhole(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qwhole the expression is 'x' <= [right root]");
 
 
 	/*=== QintAssign ===*/
@@ -560,10 +656,14 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' >= [right root]")
 
 		.def(py::self < py::self, "instantiate Q comparison expression, e.g. for Qint expression with id 'x' and 'y' the expression is 'x' < 'y'")
-		.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' < [right root]")
+		// REVIEW: was bound as >= (copy-paste)
+		//.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' < [right root]")
+		.def(py::self < Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' < [right root]")
 
 		.def(py::self <= py::self, "instantiate Q comparison expression, e.g. for Qint expression with id 'x' and 'y' the expression is 'x' <= 'y'")
-		.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' <= [right root]");
+		// REVIEW: was bound as >= (copy-paste)
+		//.def(py::self >= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' <= [right root]");
+		.def(py::self <= Qint(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] Qint the expression is 'x' <= [right root]");
 
 	/*--- Qblock.h definitions---*/
 	py::class_<Qblock, Qblock::Sp, Qstatement>(m, "Qblock",
@@ -605,6 +705,19 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self << Qexpr<Qwhole>())
 		.def("_", [](Qblock& self, const Qexpr<Qwhole>& right)
 			{ self << right; return self; })
+		// REVIEW_START: Q integers in blocks, routines and functions
+		.def(py::self << Qexpr<Qint>())
+		.def("_", [](Qblock& self, const Qexpr<Qint>& right)
+			{ self << right; return self; })
+		// REVIEW_END
+		// REVIEW_START: fixed-point quantum types
+		.def(py::self << Qexpr<Qufixed>())
+		.def("_", [](Qblock& self, const Qexpr<Qufixed>& right)
+			{ self << right; return self; })
+		.def(py::self << Qexpr<Qfixed>())
+		.def("_", [](Qblock& self, const Qexpr<Qfixed>& right)
+			{ self << right; return self; })
+		// REVIEW_END
 
 		.def(py::self << Qassign<Qbit>())
 		.def(py::self << Qassign<Qbool>())
@@ -612,6 +725,19 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self << Qassign<Qwhole>())
 		.def("_", [](Qblock& self, const Qassign<Qwhole>& right)
 			{ self << right; return self; })
+		// REVIEW_START: Q integers in blocks, routines and functions
+		.def(py::self << Qassign<Qint>())
+		.def("_", [](Qblock& self, const Qassign<Qint>& right)
+			{ self << right; return self; })
+		// REVIEW_END
+		// REVIEW_START: fixed-point quantum types
+		.def(py::self << Qassign<Qufixed>())
+		.def("_", [](Qblock& self, const Qassign<Qufixed>& right)
+			{ self << right; return self; })
+		.def(py::self << Qassign<Qfixed>())
+		.def("_", [](Qblock& self, const Qassign<Qfixed>& right)
+			{ self << right; return self; })
+		// REVIEW_END
 		
 		.def(py::self << Qblock())
 		.def(py::self << Qroutine())
@@ -1060,30 +1186,213 @@ PYBIND11_MODULE(d5, m) {
 
 		/*** Comparison ***/
 		.def(py::self == py::self, "instantiate Q comparison expression, e.g. for Qint with id 'x' and 'y' the expression is 'x' == 'y'")
-		//		.def(py::self == Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' == [right root]")
+		// REVIEW: enabled; was commented out (< and <= were bound as >=)
+		.def(py::self == Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' == [right root]")
 
 		.def(py::self != py::self, "instantiate Q comparison expression, e.g. for Qint with id 'x' and 'y' the expression is 'x' != 'y'")
-		//		.def(py::self != Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' != [right root]")
+		// REVIEW: enabled; was commented out (< and <= were bound as >=)
+		.def(py::self != Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' != [right root]")
 
 		.def(py::self > py::self, "instantiate Q comparison expression, e.g. for Qint with id 'x' and 'y' the expression is 'x' > 'y'")
-		//		.def(py::self > Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' > [right root]")
+		// REVIEW: enabled; was commented out (< and <= were bound as >=)
+		.def(py::self > Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' > [right root]")
 
 		.def(py::self >= py::self, "instantiate Q comparison expression, e.g. for Qint with id 'x' and 'y' the expression is 'x' >= 'y'")
-		//		.def(py::self >= Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' >= [right root]")
+		// REVIEW: enabled; was commented out (< and <= were bound as >=)
+		.def(py::self >= Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' >= [right root]")
 
 		.def(py::self < py::self, "instantiate Q comparison expression, e.g. for Qint with id 'x' and 'y' the expression is 'x' < 'y'")
-		//		.def(py::self >= Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' < [right root]")
+		// REVIEW: enabled; was commented out (< and <= were bound as >=)
+		.def(py::self < Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' < [right root]")
 
 		.def(py::self <= py::self, "instantiate Q comparison expression, e.g. for Qint with id 'x' and 'y' the expression is 'x' <= 'y'")
-		//		.def(py::self >= Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' <= [right root]")
+		// REVIEW: enabled; was commented out (< and <= were bound as >=)
+		.def(py::self <= Qexpr<Qint>(), "instantiate Q comparison expression, e.g. for arguments 'x' and [right] the expression is 'x' <= [right root]")
 
 		/*** Arithmetic ***/
 		.def(py::self + py::self, "instantiate Q expression with and logic, e.g. for Qint with id 'x' and 'y' the expression is 'x' + 'y'")
 		.def(py::self + Qexpr<Qint>(), "instantiate Q expression with add logic, e.g. for Qint id 'x' and [right] object the expression is 'x' + [right]")
 
 		.def(py::self * py::self, "instantiate Q expression with multiply logic, e.g. for Qint with id 'x' and 'y' the expression is 'x' * 'y'")
-		.def(py::self * Qexpr<Qint>(), "instantiate Q expression with multiply logic, e.g. for Qint id 'x' and [right] object the expression is 'x' * [right]");
+		.def(py::self * Qexpr<Qint>(), "instantiate Q expression with multiply logic, e.g. for Qint id 'x' and [right] object the expression is 'x' * [right]")
 
+		// REVIEW_START: subtraction and division of Q integers in Python
+		// Qint had no - and / in Python (C++ has them)
+		.def(py::self - py::self, "instantiate Q expression with subtract logic, e.g. for Qint with id 'x' and 'y' the expression is 'x' - 'y'")
+		.def(py::self - Qexpr<Qint>(), "instantiate Q expression with subtract logic, e.g. for Qint id 'x' and [right] object the expression is 'x' - [right]")
+		.def(py::self / py::self, "instantiate Q expression with division logic, e.g. for Qint with id 'x' and 'y' the expression is 'x' / 'y'")
+		.def(py::self / Qexpr<Qint>(), "instantiate Q expression with division logic, e.g. for Qint id 'x' and [right] object the expression is 'x' / [right]")
+		.def(py::self -= Qexpr<Qint>(), "'subtract assignment' of an Q expression creates a following Q integer assignment [this] = [this] - [right]")
+		.def(py::self /= Qexpr<Qint>(), "'divide assignment' of an Q expression creates a following Q integer assignment [this] = [this] / [right]");
+		// REVIEW_END
+
+
+	// REVIEW_START: fixed-point quantum types
+	/*--- Qufixed.h, Qfixed.h and Qfixedpoint.h definitions ---*/
+	// Qufixed and Qfixed are registered with Qbin as their Python base, not
+	// Qwhole and Qint: a function taking a Qwhole (e.g. QwholeExpr.__add__)
+	// would otherwise accept a Qufixed and use the integer of its Q bits.
+	// Mixed operations with a Qwhole or Qint on the left reach the reflected
+	// operators (__radd__, ...) of the fixed-point types.
+	py::class_<Qufixed, Qbin> pyQufixed(m, "Qufixed",
+		R"pbdoc( Quantum unsigned fixed-point number: a Q whole with an implicit binary
+				 point, its value is (the Q whole of its Q bits) / 2^fraction. E.g.
+				 Qufixed(2, 3, "x") is unknown, 0.000 to 3.875; Qufixed("a", 2.5) is known,
+				 10.1 in binary; Qufixed("b", 2.3) raises an error (2.3 is not exact in
+				 binary), Qufixed("b", 2.3, 4) holds the nearest value, 2.3125.)pbdoc");
+	pyQufixed
+		.def(py::init<>())
+		.def(py::init<const Qufixed&>(), "a copy constructor")
+		.def(py::init<const string&>(), "an empty Q unsigned fixed-point number with an id")
+		.def(py::init<size_t, size_t, const string&>(), "an unknown Q unsigned fixed-point number with 'integer' integer and 'fraction' fraction Q bits")
+		.def(py::init<const string&, double>(), "a known Q unsigned fixed-point number with the fewest Q bits; an error if the value is not exact in binary")
+		.def(py::init<const string&, double, size_t>(), "a known Q unsigned fixed-point number with 'fraction' fraction Q bits, holding the nearest value")
+		.def(py::init<const Qwhole&>(), "a Q whole as a Q unsigned fixed-point number with 0 fraction Q bits")
+
+		.def("fraction", &Qufixed::fraction, "returns the number of fraction Q bits")
+		.def("value", [](const Qufixed& self) { return double(self); }, "returns the value, NaN if any Q bit is in superposition")
+		.def("toString", &Qufixed::toString, "returns string presentation of this Q unsigned fixed-point number")
+		.def("toString", [](Qufixed& self, bool decomposed) { return self.toString(decomposed); })
+		.def("toString", [](Qufixed& self) { return self.toString(); })
+		.def("__str__", [](Qufixed& self) { return self.toString(); })
+		.def("__repr__", [](Qufixed& self) { return self.toString(); })
+		.def("solution", &Qufixed::solution, "returns a string of the solution at evaluation 'atEvltn'")
+		.def("solutionReal", &Qufixed::solutionReal, "returns the value of the solution at evaluation 'atEvltn'")
+		.def("reals", &Qufixed::reals, "returns the values of all solutions")
+
+		/*** Assignments ***/
+		.def("_", [](const Qufixed& self, const Qufixed& right) { return self = right; }, "assigns a value of right Q unsigned fixed-point number to this one")
+		.def("assign", [](const Qufixed& self, const Qufixed& right) { return self = right; }, "assigns a value of right Q unsigned fixed-point number to this one")
+		.def("_", [](const Qufixed& self, const Qexpr<Qufixed>& right) { return self = right; }, "assigns an expression; an error if it has more fraction Q bits than this")
+		.def("assign", [](const Qufixed& self, const Qexpr<Qufixed>& right) { return self = right; }, "assigns an expression; an error if it has more fraction Q bits than this")
+		.def("_", [](const Qufixed& self, const Qwhole& right) { return self = right; }, "assigns a Q whole")
+		.def("assign", [](const Qufixed& self, const Qwhole& right) { return self = right; }, "assigns a Q whole")
+		.def("_", [](const Qufixed& self, const Qexpr<Qwhole>& right) { return self = right; }, "assigns a Q whole expression")
+		.def("assign", [](const Qufixed& self, const Qexpr<Qwhole>& right) { return self = right; }, "assigns a Q whole expression");
+
+	py::class_<Qfixed, Qbin> pyQfixed(m, "Qfixed",
+		R"pbdoc( Quantum signed fixed-point number: a Q integer (two's complement) with an
+				 implicit binary point, its value is (the Q integer of its Q bits) /
+				 2^fraction. E.g. Qfixed(2, 2, "x") is unknown, -4.00 to 3.75 (2 integer Q
+				 bits, a sign Q bit, 2 fraction Q bits); Qfixed("n", -1.25) is known.)pbdoc");
+	pyQfixed
+		.def(py::init<>())
+		.def(py::init<const Qfixed&>(), "a copy constructor")
+		.def(py::init<const string&>(), "an empty Q fixed-point number with an id")
+		.def(py::init<size_t, size_t, const string&>(), "an unknown Q fixed-point number with 'integer' integer Q bits, a sign Q bit and 'fraction' fraction Q bits")
+		.def(py::init<const string&, double>(), "a known Q fixed-point number with the fewest Q bits; an error if the value is not exact in binary")
+		.def(py::init<const string&, double, size_t>(), "a known Q fixed-point number with 'fraction' fraction Q bits, holding the nearest value")
+		.def(py::init<const Qint&>(), "a Q integer as a Q fixed-point number with 0 fraction Q bits")
+
+		.def("fraction", &Qfixed::fraction, "returns the number of fraction Q bits")
+		.def("value", [](const Qfixed& self) { return double(self); }, "returns the value, NaN if any Q bit is in superposition")
+		.def("toString", &Qfixed::toString, "returns string presentation of this Q fixed-point number")
+		.def("toString", [](Qfixed& self, bool decomposed) { return self.toString(decomposed); })
+		.def("toString", [](Qfixed& self) { return self.toString(); })
+		.def("__str__", [](Qfixed& self) { return self.toString(); })
+		.def("__repr__", [](Qfixed& self) { return self.toString(); })
+		.def("solution", &Qfixed::solution, "returns a string of the solution at evaluation 'atEvltn'")
+		.def("solutionReal", &Qfixed::solutionReal, "returns the value of the solution at evaluation 'atEvltn'")
+		.def("reals", &Qfixed::reals, "returns the values of all solutions")
+
+		/*** Assignments ***/
+		.def("_", [](const Qfixed& self, const Qfixed& right) { return self = right; }, "assigns a value of right Q fixed-point number to this one")
+		.def("assign", [](const Qfixed& self, const Qfixed& right) { return self = right; }, "assigns a value of right Q fixed-point number to this one")
+		.def("_", [](const Qfixed& self, const Qexpr<Qfixed>& right) { return self = right; }, "assigns an expression; an error if it has more fraction Q bits than this")
+		.def("assign", [](const Qfixed& self, const Qexpr<Qfixed>& right) { return self = right; }, "assigns an expression; an error if it has more fraction Q bits than this")
+		.def("_", [](const Qfixed& self, const Qint& right) { return self = right; }, "assigns a Q integer")
+		.def("assign", [](const Qfixed& self, const Qint& right) { return self = right; }, "assigns a Q integer")
+		.def("_", [](const Qfixed& self, const Qexpr<Qint>& right) { return self = right; }, "assigns a Q integer expression")
+		.def("assign", [](const Qfixed& self, const Qexpr<Qint>& right) { return self = right; }, "assigns a Q integer expression")
+		.def("_", [](const Qfixed& self, const Qufixed& right) { return self = right; }, "assigns a Q unsigned fixed-point number")
+		.def("assign", [](const Qfixed& self, const Qufixed& right) { return self = right; }, "assigns a Q unsigned fixed-point number")
+		.def("_", [](const Qfixed& self, const Qwhole& right) { return self = right; }, "assigns a Q whole")
+		.def("assign", [](const Qfixed& self, const Qwhole& right) { return self = right; }, "assigns a Q whole");
+
+	py::class_<Qexpr<Qufixed>, Qexpr<Qufixed>::Sp, Qexpression> pyQufixedExpr(m, "QufixedExpr",
+		R"pbdoc( Instantiation of a quantum unsigned fixed-point expression)pbdoc");
+	pyQufixedExpr
+		.def(py::init<>())
+		.def(py::init<const Qop::Sp&>())
+		.def(py::init<const Qexpr<Qufixed>&>());
+
+	py::class_<Qexpr<Qfixed>, Qexpr<Qfixed>::Sp, Qexpression> pyQfixedExpr(m, "QfixedExpr",
+		R"pbdoc( Instantiation of a quantum fixed-point expression)pbdoc");
+	pyQfixedExpr
+		.def(py::init<>())
+		.def(py::init<const Qop::Sp&>())
+		.def(py::init<const Qexpr<Qfixed>&>());
+
+	py::class_<Qassign<Qufixed>, Qassign<Qufixed>::Sp, Qassignment>(m, "QufixedAssign",
+		R"pbdoc( Instantiation of a quantum unsigned fixed-point assignment)pbdoc")
+		.def(py::init<>())
+		.def(py::init<const Qufixed&>())
+		.def(py::init<const Qufixed&, const Qexpr<Qufixed>&>())
+		.def(py::init<const Qassign<Qufixed>&>())
+		.def("assignee", [](Qassign<Qufixed>& self) { return *dynamic_pointer_cast<Qufixed>(self.assignee()); }, "returns a reference to the Qufixed assignee");
+
+	py::class_<Qassign<Qfixed>, Qassign<Qfixed>::Sp, Qassignment>(m, "QfixedAssign",
+		R"pbdoc( Instantiation of a quantum fixed-point assignment)pbdoc")
+		.def(py::init<>())
+		.def(py::init<const Qfixed&>())
+		.def(py::init<const Qfixed&, const Qexpr<Qfixed>&>())
+		.def(py::init<const Qassign<Qfixed>&>())
+		.def("assignee", [](Qassign<Qfixed>& self) { return *dynamic_pointer_cast<Qfixed>(self.assignee()); }, "returns a reference to the Qfixed assignee");
+
+	// The operators of each fixed-point type and expression with every number
+	// type on the right; the C++ operators align the binary points
+	BindFixedOperators<Qufixed>(pyQufixed);
+	BindFixedOperators<Qexpr<Qufixed>>(pyQufixedExpr);
+	BindFixedOperators<Qfixed>(pyQfixed);
+	BindFixedOperators<Qexpr<Qfixed>>(pyQfixedExpr);
+
+	// Truncation and rounding, chosen in the statement (Voya, 28 Dec 07:53)
+	BindTruncation<Qufixed>(m);
+	BindTruncation<Qexpr<Qufixed>>(m);
+	BindTruncation<Qfixed>(m);
+	BindTruncation<Qexpr<Qfixed>>(m);
+
+	py::class_<Narrowing<Qufixed>> pyQufixedNarrowing(m, "QufixedNarrowing",
+		R"pbdoc( r.truncating() or r.rounding() of a Qufixed r: r.truncating()._(x * y)
+				 assigns x * y truncated to r's fraction Q bits)pbdoc");
+	BindNarrowing<Qufixed, Qufixed>(pyQufixedNarrowing);
+	BindNarrowing<Qufixed, Qexpr<Qufixed>>(pyQufixedNarrowing);
+	BindNarrowing<Qufixed, Qwhole>(pyQufixedNarrowing);
+	BindNarrowing<Qufixed, Qexpr<Qwhole>>(pyQufixedNarrowing);
+
+	py::class_<Narrowing<Qfixed>> pyQfixedNarrowing(m, "QfixedNarrowing",
+		R"pbdoc( r.truncating() or r.rounding() of a Qfixed r: r.rounding()._(s * t)
+				 assigns s * t rounded to r's fraction Q bits)pbdoc");
+	BindNarrowing<Qfixed, Qfixed>(pyQfixedNarrowing);
+	BindNarrowing<Qfixed, Qexpr<Qfixed>>(pyQfixedNarrowing);
+	BindNarrowing<Qfixed, Qufixed>(pyQfixedNarrowing);
+	BindNarrowing<Qfixed, Qexpr<Qufixed>>(pyQfixedNarrowing);
+	BindNarrowing<Qfixed, Qint>(pyQfixedNarrowing);
+	BindNarrowing<Qfixed, Qexpr<Qint>>(pyQfixedNarrowing);
+	BindNarrowing<Qfixed, Qwhole>(pyQfixedNarrowing);
+	BindNarrowing<Qfixed, Qexpr<Qwhole>>(pyQfixedNarrowing);
+
+	pyQufixed
+		.def("truncating", &Qufixed::truncating, "r.truncating()._(value) assigns the value truncated to r's fraction Q bits")
+		.def("rounding", &Qufixed::rounding, "r.rounding()._(value) assigns the value rounded (half up) to r's fraction Q bits");
+	pyQfixed
+		.def("truncating", &Qfixed::truncating, "r.truncating()._(value) assigns the value truncated to r's fraction Q bits")
+		.def("rounding", &Qfixed::rounding, "r.rounding()._(value) assigns the value rounded (half up) to r's fraction Q bits");
+
+	// Compound assignments, e.g. x += y is x = x + y
+	BindFixedCompound<Qufixed, Qufixed>(pyQufixed);
+	BindFixedCompound<Qufixed, Qexpr<Qufixed>>(pyQufixed);
+	BindFixedCompound<Qufixed, Qwhole>(pyQufixed);
+	BindFixedCompound<Qufixed, Qexpr<Qwhole>>(pyQufixed);
+	BindFixedCompound<Qfixed, Qfixed>(pyQfixed);
+	BindFixedCompound<Qfixed, Qexpr<Qfixed>>(pyQfixed);
+	BindFixedCompound<Qfixed, Qufixed>(pyQfixed);
+	BindFixedCompound<Qfixed, Qexpr<Qufixed>>(pyQfixed);
+	BindFixedCompound<Qfixed, Qint>(pyQfixed);
+	BindFixedCompound<Qfixed, Qexpr<Qint>>(pyQfixed);
+	BindFixedCompound<Qfixed, Qwhole>(pyQfixed);
+	BindFixedCompound<Qfixed, Qexpr<Qwhole>>(pyQfixed);
+	// REVIEW_END
 
 	/*--- Qroutine.h definitions---*/
 	py::class_<Qroutine, Qroutine::Sp, Qstatement>(m, "Qroutine",
@@ -1133,6 +1442,19 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self << Qexpr<Qwhole>())
 		.def("_", [](Qroutine& self, const Qexpr<Qwhole>& right) 
 			{ self << right; return self; })
+		// REVIEW_START: Q integers in blocks, routines and functions
+		.def(py::self << Qexpr<Qint>())
+		.def("_", [](Qroutine& self, const Qexpr<Qint>& right)
+			{ self << right; return self; })
+		// REVIEW_END
+		// REVIEW_START: fixed-point quantum types
+		.def(py::self << Qexpr<Qufixed>())
+		.def("_", [](Qroutine& self, const Qexpr<Qufixed>& right)
+			{ self << right; return self; })
+		.def(py::self << Qexpr<Qfixed>())
+		.def("_", [](Qroutine& self, const Qexpr<Qfixed>& right)
+			{ self << right; return self; })
+		// REVIEW_END
 
 		.def(py::self << Qassign<Qbit>())
 		.def(py::self << Qassign<Qbool>())
@@ -1140,6 +1462,19 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self << Qassign<Qwhole>())
 		.def("_", [](Qroutine& self, const Qassign<Qwhole>& right) 
 			{ self << right; return self; })
+		// REVIEW_START: Q integers in blocks, routines and functions
+		.def(py::self << Qassign<Qint>())
+		.def("_", [](Qroutine& self, const Qassign<Qint>& right)
+			{ self << right; return self; })
+		// REVIEW_END
+		// REVIEW_START: fixed-point quantum types
+		.def(py::self << Qassign<Qufixed>())
+		.def("_", [](Qroutine& self, const Qassign<Qufixed>& right)
+			{ self << right; return self; })
+		.def(py::self << Qassign<Qfixed>())
+		.def("_", [](Qroutine& self, const Qassign<Qfixed>& right)
+			{ self << right; return self; })
+		// REVIEW_END
 
 		.def(py::self << Qblock())
 		.def(py::self << Qroutine())
@@ -1171,6 +1506,11 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self << Qbool())
 		.def(py::self << Qbin())
 		.def(py::self << Qwhole())
+		.def(py::self << Qint()) // REVIEW: Q integers in a binder
+		// REVIEW_START: fixed-point quantum types
+		.def(py::self << Qufixed())
+		.def(py::self << Qfixed())
+		// REVIEW_END
 
 		//		.def("__getitem__", [](Qbinder& self, size_t at) { return self[at].get(); })
 		//		.def("__getitem__", [](Qbinder& self, string id) { return self[id].get(); });
@@ -1258,6 +1598,19 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self << Qexpr<Qwhole>())
 		.def("_", [](Qroutine& self, const Qexpr<Qwhole>& right)
 			{ self << right; return self; })
+		// REVIEW_START: Q integers in blocks, routines and functions
+		.def(py::self << Qexpr<Qint>())
+		.def("_", [](Qroutine& self, const Qexpr<Qint>& right)
+			{ self << right; return self; })
+		// REVIEW_END
+		// REVIEW_START: fixed-point quantum types
+		.def(py::self << Qexpr<Qufixed>())
+		.def("_", [](Qroutine& self, const Qexpr<Qufixed>& right)
+			{ self << right; return self; })
+		.def(py::self << Qexpr<Qfixed>())
+		.def("_", [](Qroutine& self, const Qexpr<Qfixed>& right)
+			{ self << right; return self; })
+		// REVIEW_END
 
 		.def(py::self << Qassign<Qbit>())
 		.def(py::self << Qassign<Qbool>())
@@ -1265,6 +1618,19 @@ PYBIND11_MODULE(d5, m) {
 		.def(py::self << Qassign<Qwhole>())
 		.def("_", [](Qroutine& self, const Qassign<Qwhole>& right)
 			{ self << right; return self; })
+		// REVIEW_START: Q integers in blocks, routines and functions
+		.def(py::self << Qassign<Qint>())
+		.def("_", [](Qroutine& self, const Qassign<Qint>& right)
+			{ self << right; return self; })
+		// REVIEW_END
+		// REVIEW_START: fixed-point quantum types
+		.def(py::self << Qassign<Qufixed>())
+		.def("_", [](Qroutine& self, const Qassign<Qufixed>& right)
+			{ self << right; return self; })
+		.def(py::self << Qassign<Qfixed>())
+		.def("_", [](Qroutine& self, const Qassign<Qfixed>& right)
+			{ self << right; return self; })
+		// REVIEW_END
 
 		.def(py::self << Qblock())
 		.def(py::self << Qroutine());

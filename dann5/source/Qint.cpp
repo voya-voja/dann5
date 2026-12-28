@@ -122,6 +122,8 @@ string Qint::solution(size_t atEvltn) const
 {
 	long long v = solutionValue(atEvltn);
 	string valueStr = to_string(v);
+	// REVIEW: a value the solver didn't return prints as U (bug 9)
+	if (!solved(atEvltn)) valueStr = Qnary::cUnknownSign;
 	string id = Qdef::toString();
 	//return id + "\\" + to_string(noqbs()) + "b:" + valueStr + "\\";
 	return id + "\\" + to_string(printedWidth(PrintAsDefined())) + "b:" + valueStr + "\\"; // REVIEW: sign extension

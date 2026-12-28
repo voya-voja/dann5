@@ -120,6 +120,15 @@
     <ClCompile Include="..\dann5\source\Qint.cpp">
       <Filter>Source Files\dann5</Filter>
     </ClCompile>
+    <ClCompile Include="..\dann5\source\Qfixed.cpp">
+      <Filter>Source Files\dann5</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dann5\source\Qfixedpoint.cpp">
+      <Filter>Source Files\dann5</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dann5\source\Qufixed.cpp">
+      <Filter>Source Files\dann5</Filter>
+    </ClCompile>
     <ClCompile Include="..\dann5\source\QlogicCompiler.cpp">
       <Filter>Source Files\dann5</Filter>
     </ClCompile>
@@ -169,6 +178,12 @@
       <Filter>Source Files\dann5</Filter>
     </ClCompile>
     <ClCompile Include="UTestQint.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="UTestQufixed.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="UTestQfixed.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="UTest.cpp">
@@ -275,6 +290,15 @@
     <ClInclude Include="..\dann5\include\Qint.h">
       <Filter>Header Files\dann5</Filter>
     </ClInclude>
+    <ClInclude Include="..\dann5\include\Qfixed.h">
+      <Filter>Header Files\dann5</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dann5\include\Qfixedpoint.h">
+      <Filter>Header Files\dann5</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dann5\include\Qufixed.h">
+      <Filter>Header Files\dann5</Filter>
+    </ClInclude>
     <ClInclude Include="..\dann5\include\QlogicCompiler.h">
       <Filter>Header Files\dann5</Filter>
     </ClInclude>
@@ -327,6 +351,12 @@
       <Filter>Header Files\dann5\ocean</Filter>
     </ClInclude>
     <ClInclude Include="UTestQint.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="UTestQufixed.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="UTestQfixed.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="UTest.h">

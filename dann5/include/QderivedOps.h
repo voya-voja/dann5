@@ -91,6 +91,8 @@ namespace dann5 {
         };
 
     protected:
+        // REVIEW: the width a result without a declared width needs (bug 11)
+        size_t resultWidth(const Qdef::Sp& pFirst, const Qdef::Sp& pSecond) const;
         // Refreshes QnaryOp cells with the substitute operation logic when
         //  inputs are added
         virtual void refreshOnInputs();

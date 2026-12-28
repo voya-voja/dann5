@@ -29,6 +29,8 @@
 #include "UTestQbin.hpp"
 #include "UTestQwhole.hpp"
 #include "UTestQint.hpp"
+#include "UTestQufixed.hpp" // REVIEW: fixed-point quantum types
+#include "UTestQfixed.hpp"  // REVIEW: fixed-point quantum types
 
 using namespace std;
 using namespace dann5;
@@ -68,6 +70,9 @@ int main(int argc, const char* argv[])
         { "qbin",   make_shared<UTestQbin>() },
         { "qwhole", make_shared<UTestQwhole>() },
         { "qint",   make_shared<UTestQint>() },
+        // REVIEW: fixed-point quantum types
+        { "qufixed", make_shared<UTestQufixed>() },
+        { "qfixed",  make_shared<UTestQfixed>() },
     };
 
     // no arguments: run all suites, otherwise only the named ones

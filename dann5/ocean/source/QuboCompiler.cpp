@@ -125,6 +125,19 @@ void QuboCompiler::qubo(const QcellOp* pCellOp)
         mConstantEnergy += pQubo->constantEnergy(ports);
 }
 
+// REVIEW_START: values of substituted nodes (bug 10)
+void QuboCompiler::addKnown(Qevaluations& evaluations) const
+{
+    for (Qevaluation& evaluation : evaluations)
+    {
+        Qsample& sample = evaluation.sample();
+        for (const auto& known : mKnown)
+            if (sample.find(known.first) == sample.end())
+                sample[known.first] = known.second;
+    }
+}
+// REVIEW_END
+
 QuboTable::IoPort QuboCompiler::compile(const QcellOp::Sp& pCellOp)
 {
     QcellOp::Sp pOp = pCellOp;

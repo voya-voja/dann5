@@ -75,6 +75,16 @@ namespace dann5{
                 return mGroundEnergy - mConstantEnergy;
             };
 
+            // REVIEW_START: values of substituted nodes (bug 10)
+            // Adds the nodes with a known value to every evaluation that
+            // doesn't have them. A finalized compiler substitutes known nodes,
+            // so they aren't in the qubo and the solver returns no value for
+            // them; in { r = (x + y) * 2; r == m } r0 is known to be 0 in the
+            // first statement and substituted in the second, whose Q cell r0
+            // then had no solution and printed as 1.
+            void addKnown(Qevaluations& evaluations) const;
+            // REVIEW_END
+
             // Returns finalized status mode
             bool finalized() const { return mFinalized; };
             

@@ -1,0 +1,214 @@
+
+ --- Initializations ----
+A Q fixed-point number is a Q integer (two's complement) with an
+implicit binary point: its value is (the Q integer of its Q
+bits) / 2^fraction. As for Qint, the integer Q bits printed
+include the sign Q bit.
+
+Qfixed x(2, 2, "x") is unknown, with 2 integer Q bits, a sign Q bit
+and 2 fraction Q bits, so it holds -4.00 to 3.75 in steps of 0.25:
+ toString() => x\3.2q:U\
+ toString(true) => x\5q:x2\S\;x1\S\;x0\S\;x-1\S\;x-2\S\;\
+ fraction() => 2, noqbs() => 5
+
+A known value gets the fewest Q bits that hold it exactly, sign
+included:
+ Qfixed a("a", 2.5) => a\3.1q:2.5\ = a\4q:a2\0\;a1\1\;a0\0\;a-1\1\;\ (010.1)
+ Qfixed n("n", -1.25) => n\2.2q:-1.25\ = n\4q:n1\1\;n0\0\;n-1\1\;n-2\1\;\ (10.11: -2 + 0.5 + 0.25)
+ Qfixed h("h", -0.5) => h\1.1q:-0.5\ = h\2q:h0\1\;h-1\1\;\
+ Qfixed z("z", 0.0) => z\1.0q:0\ = z\1q:z0\0\;\
+
+A value binary can't hold exactly is an error, unless the fraction
+Q bits are given:
+ Qfixed b("b", -2.3) => Error@Qfixed: b = -2.3 is not exact in binary; give the fraction Q bits, e.g. Qfixed("b", -2.3, 4)
+ Qfixed b("b", -2.3, 4) => b\3.4q:-2.3125\ = b\7q:b2\1\;b1\0\;b0\1\;b-1\1\;b-2\0\;b-3\1\;b-4\1\;\
+
+A Qint is a fixed-point number with 0 fraction Q bits:
+ Qfixed(k\3q:-3\) => k\3.0q:-3\ = k\3q:k2\1\;k1\0\;k0\1\;\
+
+ --- Arithmetic Expressions ----
+Signed addition aligns the binary points as Qufixed does (y-2 = 0)
+and sign extends the operands:
+((x\2.2q:U\ + y\2.1q:U\) == r\2.2q:-1.25\)
+# of nodes: 17	# of branches: 40
+ resulting in :
+_+0\3.2b:-1.25\; x\2.2b:-1.25\; y\2.1b:0\; r\2.2b:-1.25\
+_+0\3.2b:-1.25\; x\2.2b:-1.75\; y\2.1b:0.5\; r\2.2b:-1.25\
+_+0\3.2b:-1.25\; x\2.2b:0.75\; y\2.1b:-2\; r\2.2b:-1.25\
+_+0\3.2b:-1.25\; x\2.2b:0.25\; y\2.1b:-1.5\; r\2.2b:-1.25\
+_+0\3.2b:-1.25\; x\2.2b:-0.25\; y\2.1b:-1\; r\2.2b:-1.25\
+_+0\3.2b:-1.25\; x\2.2b:-0.75\; y\2.1b:-0.5\; r\2.2b:-1.25\
+
+Any signed operand makes the result signed: the unsigned u gets a
+0 sign Q bit on top (u1 = 0) and the sum is a Qfixed:
+((x\2.2q:U\ + u\1.1q:U\) == r\2.2q:-1.25\)
+# of nodes: 16	# of branches: 34
+ resulting in :
+_+5\3.2b:-1.25\; x\2.2b:-1.75\; u\1.1b:0.5\; r\2.2b:-1.25\
+_+5\3.2b:-1.25\; x\2.2b:-1.25\; u\1.1b:0\; r\2.2b:-1.25\
+
+A Qint is a Qfixed with 0 fraction Q bits:
+((x\2.2q:U\ - k\2.0q:U\) == m\1.2q:0.75\)
+# of nodes: 23	# of branches: 51
+ resulting in :
+_-0\4.2b:0.75\; x\2.2b:0.75\; k\2.0b:0\; m\1.2b:0.75\
+_-0\4.2b:0.75\; x\2.2b:1.75\; k\2.0b:1\; m\1.2b:0.75\
+_-0\4.2b:0.75\; x\2.2b:-1.25\; k\2.0b:-2\; m\1.2b:0.75\
+_-0\4.2b:0.75\; x\2.2b:-0.25\; k\2.0b:-1\; m\1.2b:0.75\
+
+Multiplication is exact, signed: x * y with 2 + 1 fraction Q bits:
+((x\2.2q:U\ * y\2.1q:U\) == p\1.2q:-0.75\)
+# of nodes: 44	# of branches: 118
+ resulting in :
+_*0\4.3b:-0.75\; x\2.2b:0.5\; y\2.1b:-1.5\; p\1.2b:-0.75\
+_*0\4.3b:-0.75\; x\2.2b:0.75\; y\2.1b:-1\; p\1.2b:-0.75\
+_*0\4.3b:-0.75\; x\2.2b:1.5\; y\2.1b:-0.5\; p\1.2b:-0.75\
+_*0\4.3b:-0.75\; x\2.2b:-1.5\; y\2.1b:0.5\; p\1.2b:-0.75\
+_*0\4.3b:-0.75\; x\2.2b:-0.75\; y\2.1b:1\; p\1.2b:-0.75\
+_*0\4.3b:-0.75\; x\2.2b:-0.5\; y\2.1b:1.5\; p\1.2b:-0.75\
+
+Division n / dv = qt means n == qt * dv:
+qt\3.1q:U\ = (n\2.1q:-1.5\ / dv\1.1q:0.5\)
+# of nodes: 32	# of branches: 61
+ resulting in :
+qt\3.1b:-3\; n\2.1b:-1.5\; dv\1.1b:0.5\
+
+ --- Arithmetic Expressions: compromise ----
+3 * x == -1 has no exact solution: -1/3 has an endless binary
+fraction (-0.010101...). The solver returns its best
+compromise and valid() is false:
+((three\3.0q:3\ * x\2.2q:U\) == third\1.0q:-1\)
+# of nodes: 40	# of branches: 89
+ resulting in :
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:0\; third\1.0b:-1\
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:0\; third\1.0b:-1\
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:-1\; third\1.0b:-1\
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:-0.5\; third\1.0b:-1\
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:-0.5\; third\1.0b:-1\
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:-0.25\; third\1.0b:-1\
+_*0\5.2b:-0.75\; three\3.0b:3\; x\2.2b:-0.25\; third\1.0b:-1\
+_*0\5.2b:-3\; three\3.0b:3\; x\2.2b:-1\; third\1.0b:-1\
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:-1\; third\1.0b:-1\
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:-1\; third\1.0b:-1\
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:1\; third\1.0b:-1\
+_*0\5.2b:-1\; three\3.0b:3\; x\2.2b:1\; third\1.0b:-1\
+ valid: false
+The exact formulation states the tolerance; see Comparison
+Expressions: -1.25 <= 3 * x <= -0.75.
+
+ --- Comparison Expressions ----
+Signed comparison: negative values are smaller than positive ones
+(x and y are compared with the sign Q bit inverted):
+{
+	(x\2.1q:U\ < y\2.2q:U\);
+	(y\2.2q:U\ < zero\1.0q:0\);
+}
+# of nodes: 26	# of branches: 57
+ resulting in :
+ x\2.1b:-2\ y\2.2b:-1.75\  y\2.2b:-1.75\ zero\1.0b:0\ 
+ x\2.1b:-2\ y\2.2b:-1.5\  y\2.2b:-1.5\ zero\1.0b:0\ 
+ x\2.1b:-2\ y\2.2b:-1.25\  y\2.2b:-1.25\ zero\1.0b:0\ 
+ x\2.1b:-1.5\ y\2.2b:-1.25\  y\2.2b:-1.25\ zero\1.0b:0\ 
+ x\2.1b:-2\ y\2.2b:-1\  y\2.2b:-1\ zero\1.0b:0\ 
+ x\2.1b:-1.5\ y\2.2b:-1\  y\2.2b:-1\ zero\1.0b:0\ 
+ x\2.1b:-1.5\ y\2.2b:-0.75\  y\2.2b:-0.75\ zero\1.0b:0\ 
+ x\2.1b:-1.5\ y\2.2b:-0.5\  y\2.2b:-0.5\ zero\1.0b:0\ 
+ x\2.1b:-2\ y\2.2b:-0.75\  y\2.2b:-0.75\ zero\1.0b:0\ 
+ x\2.1b:-1\ y\2.2b:-0.75\  y\2.2b:-0.75\ zero\1.0b:0\ 
+ x\2.1b:-2\ y\2.2b:-0.5\  y\2.2b:-0.5\ zero\1.0b:0\ 
+ x\2.1b:-1\ y\2.2b:-0.5\  y\2.2b:-0.5\ zero\1.0b:0\ 
+ x\2.1b:-2\ y\2.2b:-0.25\  y\2.2b:-0.25\ zero\1.0b:0\ 
+ x\2.1b:-1\ y\2.2b:-0.25\  y\2.2b:-0.25\ zero\1.0b:0\ 
+ x\2.1b:-1.5\ y\2.2b:-0.25\  y\2.2b:-0.25\ zero\1.0b:0\ 
+ x\2.1b:-0.5\ y\2.2b:-0.25\  y\2.2b:-0.25\ zero\1.0b:0\ 
+
+-1/3 with a stated tolerance: the values of s with 3 * s within
+-1.25 .. -0.75 (exact, unlike 3 * x == -1 in Arithmetic
+Expressions: compromise):
+{
+	((three\3.0q:3\ * s\2.2q:U\) >= lo\2.2q:-1.25\);
+	((three\3.0q:3\ * s\2.2q:U\) <= hi\1.2q:-0.75\);
+}
+# of nodes: 113	# of branches: 265
+ resulting in :
+ _*0\5.2b:-0.75\; three\3.0b:3\; s\2.2b:-0.25\ lo\2.2b:-1.25\  _*1\5.2b:-0.75\; three\3.0b:3\; s\2.2b:-0.25\ hi\1.2b:-0.75\ 
+
+ --- Assignments ----
+An assignment keeps the assignee's declared widths:
+{
+	r\3.2q:U\ = (x\2.2q:U\ + y\2.1q:U\);
+	(r\3.2q:U\ == m\2.0q:-2\);
+}
+# of nodes: 17	# of branches: 40
+ resulting in :
+ r\3.2b:-2\; x\2.2b:-2\; y\2.1b:0\ r\3.2b:-2\; m\2.0b:-2\
+ r\3.2b:-2\; x\2.2b:0\; y\2.1b:-2\ r\3.2b:-2\; m\2.0b:-2\
+ r\3.2b:-2\; x\2.2b:-1\; y\2.1b:-1\ r\3.2b:-2\; m\2.0b:-2\
+ r\3.2b:-2\; x\2.2b:-0.5\; y\2.1b:-1.5\ r\3.2b:-2\; m\2.0b:-2\
+ r\3.2b:-2\; x\2.2b:-1.5\; y\2.1b:-0.5\ r\3.2b:-2\; m\2.0b:-2\
+
+r1 has 1 fraction Q bit, fewer than x + y, so assigning is an
+error:
+ r1 = x + y => Error@Qfixed: assigning a value with 2 fraction Q bits to r1 with 1 would drop fraction Q bits; to keep 1 of them, use r1.truncating() = ... or r1.rounding() = ...
+
+ --- Precision: truncation, rounding, division ----
+Truncation rounds down, towards -infinity for negative values:
+truncate(s * t, 1) == -1 finds the products from -1 up to (not
+including) -0.5, e.g. -0.875 = -1.75 * 0.5:
+(truncate((s\2.2q:U\ * t\2.1q:U\), 1) == m\1.0q:-1\)
+# of nodes: 70	# of branches: 177
+ resulting in :
+_trunc3\5.1b:-1\; _*0\6.3b:-1\; s\2.2b:-2\; t\2.1b:0.5\; _rest3\0.3b:0\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.875\; s\2.2b:-1.75\; t\2.1b:0.5\; _rest3\0.3b:0.125\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.75\; s\2.2b:-1.5\; t\2.1b:0.5\; _rest3\0.3b:0.25\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.625\; s\2.2b:-1.25\; t\2.1b:0.5\; _rest3\0.3b:0.375\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-1\; s\2.2b:0.5\; t\2.1b:-2\; _rest3\0.3b:0\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.75\; s\2.2b:0.5\; t\2.1b:-1.5\; _rest3\0.3b:0.25\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.75\; s\2.2b:0.75\; t\2.1b:-1\; _rest3\0.3b:0.25\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-1\; s\2.2b:-1\; t\2.1b:1\; _rest3\0.3b:0\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.75\; s\2.2b:-0.75\; t\2.1b:1\; _rest3\0.3b:0.25\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.75\; s\2.2b:-0.5\; t\2.1b:1.5\; _rest3\0.3b:0.25\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-1\; s\2.2b:1\; t\2.1b:-1\; _rest3\0.3b:0\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.625\; s\2.2b:1.25\; t\2.1b:-0.5\; _rest3\0.3b:0.375\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.875\; s\2.2b:1.75\; t\2.1b:-0.5\; _rest3\0.3b:0.125\; m\1.0b:-1\
+_trunc3\5.1b:-1\; _*0\6.3b:-0.75\; s\2.2b:1.5\; t\2.1b:-0.5\; _rest3\0.3b:0.25\; m\1.0b:-1\
+
+round(s * t, 1) == -1 finds the products from -1.25 up to (not
+including) -0.75 (half up: -1.25 rounds to -1):
+(round((s\2.2q:U\ * t\2.1q:U\), 1) == m\1.0q:-1\)
+# of nodes: 89	# of branches: 228
+ resulting in :
+_trunc4\6.1b:-1\; _+31\7.3b:-0.75\; _*1\4.3b:-1\; s\2.2b:-2\; t\2.1b:0.5\; _half2\1.2b:0.25\; _rest4\0.3b:0.25\; m\1.0b:-1\
+_trunc4\6.1b:-1\; _+31\7.3b:-0.625\; _*1\4.3b:-0.875\; s\2.2b:-1.75\; t\2.1b:0.5\; _half2\1.2b:0.25\; _rest4\0.3b:0.375\; m\1.0b:-1\
+_trunc4\6.1b:-1\; _+31\7.3b:-1\; _*1\4.3b:-1.25\; s\2.2b:-1.25\; t\2.1b:1\; _half2\1.2b:0.25\; _rest4\0.3b:0\; m\1.0b:-1\
+_trunc4\6.1b:-1\; _+31\7.3b:-0.75\; _*1\4.3b:-1\; s\2.2b:0.5\; t\2.1b:-2\; _half2\1.2b:0.25\; _rest4\0.3b:0.25\; m\1.0b:-1\
+_trunc4\6.1b:-1\; _+31\7.3b:-0.875\; _*1\4.3b:-1.125\; s\2.2b:0.75\; t\2.1b:-1.5\; _half2\1.2b:0.25\; _rest4\0.3b:0.125\; m\1.0b:-1\
+_trunc4\6.1b:-1\; _+31\7.3b:-0.75\; _*1\4.3b:-1\; s\2.2b:-1\; t\2.1b:1\; _half2\1.2b:0.25\; _rest4\0.3b:0.25\; m\1.0b:-1\
+_trunc4\6.1b:-1\; _+31\7.3b:-0.875\; _*1\4.3b:-1.125\; s\2.2b:-0.75\; t\2.1b:1.5\; _half2\1.2b:0.25\; _rest4\0.3b:0.125\; m\1.0b:-1\
+_trunc4\6.1b:-1\; _+31\7.3b:-1\; _*1\4.3b:-1.25\; s\2.2b:1.25\; t\2.1b:-1\; _half2\1.2b:0.25\; _rest4\0.3b:0\; m\1.0b:-1\
+_trunc4\6.1b:-1\; _+31\7.3b:-0.75\; _*1\4.3b:-1\; s\2.2b:1\; t\2.1b:-1\; _half2\1.2b:0.25\; _rest4\0.3b:0.25\; m\1.0b:-1\
+_trunc4\6.1b:-1\; _+31\7.3b:-0.625\; _*1\4.3b:-0.875\; s\2.2b:1.75\; t\2.1b:-0.5\; _half2\1.2b:0.25\; _rest4\0.3b:0.375\; m\1.0b:-1\
+
+r.truncating() = s * t assigns the product truncated to r's 1
+fraction Q bit:
+{
+	r\3.1q:U\ = truncate((s\2.2q:U\ * t\2.1q:U\), 1);
+	(r\3.1q:U\ == h\1.1q:-0.5\);
+}
+# of nodes: 68	# of branches: 175
+ resulting in :
+ r\3.1b:-0.5\; _*2\6.3b:-0.5\; s\2.2b:0.25\; t\2.1b:-2\; _rest5\0.3b:0\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.375\; s\2.2b:0.25\; t\2.1b:-1.5\; _rest5\0.3b:0.125\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.25\; s\2.2b:0.25\; t\2.1b:-1\; _rest5\0.3b:0.25\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.5\; s\2.2b:0.5\; t\2.1b:-1\; _rest5\0.3b:0\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.125\; s\2.2b:0.25\; t\2.1b:-0.5\; _rest5\0.3b:0.375\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.25\; s\2.2b:0.5\; t\2.1b:-0.5\; _rest5\0.3b:0.25\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.375\; s\2.2b:0.75\; t\2.1b:-0.5\; _rest5\0.3b:0.125\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.5\; s\2.2b:-1\; t\2.1b:0.5\; _rest5\0.3b:0\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.375\; s\2.2b:-0.75\; t\2.1b:0.5\; _rest5\0.3b:0.125\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.25\; s\2.2b:-0.5\; t\2.1b:0.5\; _rest5\0.3b:0.25\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.125\; s\2.2b:-0.25\; t\2.1b:0.5\; _rest5\0.3b:0.375\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.5\; s\2.2b:-0.5\; t\2.1b:1\; _rest5\0.3b:0\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.25\; s\2.2b:-0.25\; t\2.1b:1\; _rest5\0.3b:0.25\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.375\; s\2.2b:-0.25\; t\2.1b:1.5\; _rest5\0.3b:0.125\ r\3.1b:-0.5\; h\1.1b:-0.5\
+ r\3.1b:-0.5\; _*2\6.3b:-0.5\; s\2.2b:1\; t\2.1b:-0.5\; _rest5\0.3b:0\ r\3.1b:-0.5\; h\1.1b:-0.5\

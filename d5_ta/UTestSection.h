@@ -91,6 +91,8 @@ namespace dann5test
     D5_UTEST_SECTIONS(FriendsEnemies,  "Friends & enemies problem")
     D5_UTEST_SECTIONS(Vertex,          "Vertex problem")
     D5_UTEST_SECTIONS(Factorial,       "Factorial")
+    // REVIEW: fixed-point precision: truncation, rounding, division
+    D5_UTEST_SECTIONS(Precision,       "Precision: truncation, rounding, division")
 
 #undef D5_UTEST_SECTIONS
 #undef D5_UTEST_SECTION

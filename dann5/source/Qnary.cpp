@@ -185,10 +185,25 @@ void Qnary::add(const Qevaluations& evaluations)
 		pCell->add(evaluations);
 }
 
+// REVIEW_START: values the solver didn't return (bug 9)
+bool Qnary::solved(size_t atEvltn) const
+{
+	for (auto pCell : mCells)
+	{
+		Qvalue value = pCell->solutionValue(atEvltn);
+		if (value != 0 && value != 1) return false;
+	}
+	return true;
+}
+// REVIEW_END
+
 string Qnary::solution(size_t atEvltn) const
 {
 	const Qcells& _cells = cells();
 	size_t size = noqbs();
+	// REVIEW: a value the solver didn't return prints as U (bug 9)
+	if (!solved(atEvltn))
+		return Qdef::toString() + "\\" + to_string(size) + "b:" + cUnknownSign + "\\";
 	Bits value;
 	for (size_t at = 0; at < size; at++)
 		value[at] = _cells[at]->solutionValue(atEvltn);

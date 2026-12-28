@@ -121,6 +121,7 @@ Qevaluations D5ElimSolver::solution(const Qstatement& statement)
     // terms, the compiler keeps the energy of an exact solution
     mValidEnergy = compiler.validEnergy();
     mValid = !mSolution.empty() && mMinEnergy <= mValidEnergy + 1e-6;
+    compiler.addKnown(mSolution); // REVIEW: values of substituted nodes (bug 10)
     return mSolution;
 }
 

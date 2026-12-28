@@ -26,6 +26,8 @@
 #include "UTestQbin.hpp"
 #include "UTestQwhole.hpp"
 #include "UTestQint.hpp"
+#include "UTestQufixed.hpp" // REVIEW: fixed-point quantum types
+#include "UTestQfixed.hpp"  // REVIEW: fixed-point quantum types
 
 #include <ULint.h>
 
@@ -254,6 +256,12 @@ void unitTests()
     cout << utQwhole.run() << endl;
     UTestQint utQint;
     cout << utQint.run() << endl;
+    // REVIEW_START: fixed-point quantum types
+    UTestQufixed utQufixed;
+    cout << utQufixed.run() << endl;
+    UTestQfixed utQfixed;
+    cout << utQfixed.run() << endl;
+    // REVIEW_END
 }
 
 void neTest()

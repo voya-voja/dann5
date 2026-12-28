@@ -198,6 +198,7 @@ Qevaluations D5QuboSolver::solution(const Qstatement& statement)
     // tolerance for floating point sums of table elements
     const double cTolerance = 1e-6;
     mValid = !mSolution.empty() && lowest <= mValidEnergy + cTolerance;
+    compiler.addKnown(mSolution); // REVIEW: values of substituted nodes (bug 10)
     return(mSolution);
 }
 

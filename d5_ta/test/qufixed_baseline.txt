@@ -1,0 +1,291 @@
+
+ --- Initializations ----
+A Q unsigned fixed-point number is a Q whole with an implicit binary
+point: its value is (the Q whole of its Q bits) / 2^fraction.
+Fraction Q bits count halves, quarters, eighths, ..., and the Q
+bits are named through the binary point: x-1 is 1/2, x0 is 1.
+
+Qufixed x(2, 3, "x") is unknown, with 2 integer and 3 fraction Q bits,
+so it holds 0.000 to 3.875 in steps of 0.125:
+ toString() => x\2.3q:U\
+ toString(true) => x\5q:x1\S\;x0\S\;x-1\S\;x-2\S\;x-3\S\;\
+ fraction() => 3, noqbs() => 5
+
+A known value gets the fewest Q bits that hold it exactly, as a
+known Qwhole does:
+ Qufixed a("a", 2.5) => a\2.1q:2.5\ = a\3q:a1\1\;a0\0\;a-1\1\;\ (10.1 in binary)
+ Qufixed q("q", 0.25) => q\1.2q:0.25\ = q\3q:q0\0\;q-1\0\;q-2\1\;\
+ Qufixed six("six", 6) => six\3.0q:6\ = six\3q:six2\1\;six1\1\;six0\0\;\
+
+Binary can't hold 2.3 exactly: 2.3 is 10.0100110011... in binary,
+a fraction that never ends. A known value that would need
+rounding is an error, so the rounding is never silent:
+ Qufixed b("b", 2.3) => Error@Qufixed: b = 2.3 is not exact in binary; give the fraction Q bits, e.g. Qufixed("b", 2.3, 4)
+With the fraction Q bits given, it holds the nearest value:
+ Qufixed b("b", 2.3, 2) => b\2.2q:2.25\, error 0.05
+ Qufixed b("b", 2.3, 4) => b\2.4q:2.3125\, error -0.0125
+ Qufixed b("b", 2.3, 8) => b\2.8q:2.30078125\, error -0.00078125
+
+A Qwhole is a fixed-point number with 0 fraction Q bits:
+ Qufixed(w\3q:5\) => w\3.0q:5\ = w\3q:w2\1\;w1\0\;w0\1\;\
+
+ --- Arithmetic Expressions ----
+Addition aligns the binary points: y has 1 fraction Q bit and x
+has 2, so y gets a 0 Q bit below its binary point (y-2 = 0).
+That costs nothing: it is a known 0, not a new node. The sum
+has the finer fraction, 2 Q bits:
+((x\2.2q:U\ + y\2.1q:U\) == r\3.1q:4.5\)
+# of nodes: 15	# of branches: 33
+ resulting in :
+_+0\3.2b:4.5\; x\2.2b:3.5\; y\2.1b:1\; r\3.1b:4.5\
+_+0\3.2b:4.5\; x\2.2b:3\; y\2.1b:1.5\; r\3.1b:4.5\
+_+0\3.2b:4.5\; x\2.2b:1.5\; y\2.1b:3\; r\3.1b:4.5\
+_+0\3.2b:4.5\; x\2.2b:1\; y\2.1b:3.5\; r\3.1b:4.5\
+_+0\3.2b:4.5\; x\2.2b:2.5\; y\2.1b:2\; r\3.1b:4.5\
+_+0\3.2b:4.5\; x\2.2b:2\; y\2.1b:2.5\; r\3.1b:4.5\
+
+A Qwhole mixes with fixed-point numbers as a fixed-point number
+with 0 fraction Q bits; the result is a Qufixed:
+((x\2.2q:U\ + w\2.0q:U\) == r\3.1q:4.5\)
+# of nodes: 14	# of branches: 29
+ resulting in :
+_+4\3.2b:4.5\; x\2.2b:1.5\; w\2.0b:3\; r\3.1b:4.5\
+_+4\3.2b:4.5\; x\2.2b:3.5\; w\2.0b:1\; r\3.1b:4.5\
+_+4\3.2b:4.5\; x\2.2b:2.5\; w\2.0b:2\; r\3.1b:4.5\
+
+Subtraction x - y = d means x == d + y, as for Qwhole:
+((x\2.2q:U\ - y\2.1q:U\) == d\1.2q:0.75\)
+# of nodes: 19	# of branches: 37
+ resulting in :
+_-0\2.2b:0.75\; x\2.2b:0.75\; y\2.1b:0\; d\1.2b:0.75\
+_-0\2.2b:0.75\; x\2.2b:1.75\; y\2.1b:1\; d\1.2b:0.75\
+_-0\2.2b:0.75\; x\2.2b:1.25\; y\2.1b:0.5\; d\1.2b:0.75\
+_-0\2.2b:0.75\; x\2.2b:2.25\; y\2.1b:1.5\; d\1.2b:0.75\
+_-0\2.2b:0.75\; x\2.2b:2.75\; y\2.1b:2\; d\1.2b:0.75\
+_-0\2.2b:0.75\; x\2.2b:3.75\; y\2.1b:3\; d\1.2b:0.75\
+_-0\2.2b:0.75\; x\2.2b:3.25\; y\2.1b:2.5\; d\1.2b:0.75\
+
+Multiplication is exact: the product of numbers with 2 and 1
+fraction Q bits has 3 fraction Q bits (0.25 * 0.5 = 0.125):
+((x\2.2q:U\ * y\2.1q:U\) == p\3.1q:4.5\)
+# of nodes: 35	# of branches: 104
+ resulting in :
+_*0\4.3b:4.5\; x\2.2b:1.5\; y\2.1b:3\; p\3.1b:4.5\
+_*0\4.3b:4.5\; x\2.2b:3\; y\2.1b:1.5\; p\3.1b:4.5\
+_*0\4.3b:4.5\; x\2.2b:2.25\; y\2.1b:2\; p\3.1b:4.5\
+
+Division n / dv = qt means n == qt * dv, exact in the declared
+precision; the quotient gets the finer fraction of n and dv:
+qt\2.1q:U\ = (n\1.1q:1.5\ / dv\1.1q:0.5\)
+# of nodes: 12	# of branches: 15
+ resulting in :
+qt\2.1b:3\; n\1.1b:1.5\; dv\1.1b:0.5\
+
+Lesson: three formulations of u + v + y == 2.5 with the same
+solutions and different QUBOs. y has 1 fraction Q bit, u + v
+has 0, so u + v has to be shifted one place to line up with y.
+
+Version 1, as the programmer writes it. An expression's result is
+computed by gates, so a 0 Q bit can't simply be added below it;
+dann5 multiplies it by _2 (printed in the statement). A planned
+free shift for expressions would make this as cheap as version 2
+and change this block's printout and node count:
+((((u\2q:U\ + v\1q:U\) * _2\2q:2\) + y\2.1q:U\) == s\2.1q:2.5\)
+# of nodes: 29	# of branches: 65
+ resulting in :
+u\2b:0\ v\1b:0\ y\2.1b:2.5\ 
+u\2b:1\ v\1b:0\ y\2.1b:1.5\ 
+u\2b:0\ v\1b:1\ y\2.1b:1.5\ 
+u\2b:2\ v\1b:0\ y\2.1b:0.5\ 
+u\2b:1\ v\1b:1\ y\2.1b:0.5\ 
+
+Version 2, through a variable: t = u + v is a variable, and a
+variable is shifted for free with a known 0 Q bit (t-1 = 0):
+{
+	t\3.0q:U\ = (u\2q:U\ + v\1q:U\);
+	((t\3.0q:U\ + y\2.1q:U\) == s\2.1q:2.5\);
+}
+# of nodes: 18	# of branches: 41
+ resulting in :
+u\2b:1\ v\1b:0\ t\3.0b:1\ y\2.1b:1.5\ 
+u\2b:0\ v\1b:1\ t\3.0b:1\ y\2.1b:1.5\ 
+u\2b:2\ v\1b:0\ t\3.0b:2\ y\2.1b:0.5\ 
+u\2b:1\ v\1b:1\ t\3.0b:2\ y\2.1b:0.5\ 
+u\2b:0\ v\1b:0\ t\3.0b:0\ y\2.1b:2.5\ 
+
+Version 3, the shift written as a multiplication: one is 1.0 with
+1 fraction Q bit, so (u + v) * one has 1 fraction Q bit and the
+same value as u + v. This builds the multiplier explicitly,
+whatever dann5 does for version 1:
+((((u\2q:U\ + v\1q:U\) * one\1.1q:1\) + y\2.1q:U\) == s\2.1q:2.5\)
+# of nodes: 29	# of branches: 65
+ resulting in :
+u\2b:0\ v\1b:0\ y\2.1b:2.5\ 
+u\2b:1\ v\1b:0\ y\2.1b:1.5\ 
+u\2b:0\ v\1b:1\ y\2.1b:1.5\ 
+u\2b:2\ v\1b:0\ y\2.1b:0.5\ 
+u\2b:1\ v\1b:1\ y\2.1b:0.5\ 
+
+
+ --- Arithmetic Expressions: compromise ----
+x * x == 2 has no exact solution: the square root of 2 has an
+endless binary fraction, so no x with 3 fraction Q bits squares
+to exactly 2. The solver returns its best compromise and valid()
+is false:
+((x\1.3q:U\ * x\1.3q:U\) == two\2.0q:2\)
+# of nodes: 44	# of branches: 138
+ resulting in :
+_*0\2.6b:0\; x\1.3b:0\; x\1.3b:0\; two\2.0b:2\
+_*0\2.6b:2\; x\1.3b:1\; x\1.3b:1\; two\2.0b:2\
+_*0\2.6b:2\; x\1.3b:1.5\; x\1.3b:1.5\; two\2.0b:2\
+_*0\2.6b:2\; x\1.3b:1.5\; x\1.3b:1.5\; two\2.0b:2\
+_*0\2.6b:2\; x\1.3b:1.5\; x\1.3b:1.5\; two\2.0b:2\
+_*0\2.6b:2\; x\1.3b:1.5\; x\1.3b:1.5\; two\2.0b:2\
+_*0\2.6b:2.25\; x\1.3b:1.5\; x\1.3b:1.5\; two\2.0b:2\
+ valid: false
+The exact formulation states the tolerance explicitly; see
+Comparison Expressions: 1.75 <= x * x <= 2.25.
+
+ --- Comparison Expressions ----
+Comparisons align the binary points like addition: x < y
+compares x with 2 fraction Q bits and y with 1 (y-2 = 0):
+{
+	(x\2.2q:U\ < y\2.1q:U\);
+	(y\2.1q:U\ < limit\1.0q:1\);
+}
+# of nodes: 21	# of branches: 48
+ resulting in :
+ x\2.2b:0\ y\2.1b:0.5\  y\2.1b:0.5\ limit\1.0b:1\ 
+ x\2.2b:0.25\ y\2.1b:0.5\  y\2.1b:0.5\ limit\1.0b:1\ 
+
+The square root of 2 with a stated tolerance: the solutions are
+the values of s whose square is within 1.75 .. 2.25 (exact,
+unlike x * x == 2 in Arithmetic Expressions: compromise):
+{
+	((s\1.3q:U\ * s\1.3q:U\) >= lo\1.2q:1.75\);
+	((s\1.3q:U\ * s\1.3q:U\) <= hi\2.2q:2.25\);
+}
+# of nodes: 124	# of branches: 368
+ resulting in :
+ _*0\2.6b:2.25\; s\1.3b:1.5\; s\1.3b:1.5\ lo\1.2b:1.75\  _*1\2.6b:2.25\; s\1.3b:1.5\; s\1.3b:1.5\ hi\2.2b:2.25\ 
+ _*0\2.6b:1.890625\; s\1.3b:1.375\; s\1.3b:1.375\ lo\1.2b:1.75\  _*1\2.6b:1.890625\; s\1.3b:1.375\; s\1.3b:1.375\ hi\2.2b:2.25\ 
+
+ --- Assignments ----
+An assignment keeps the assignee's declared widths. r has 2
+fraction Q bits, as x + y has:
+{
+	r\3.2q:U\ = (x\2.2q:U\ + y\2.1q:U\);
+	(r\3.2q:U\ == m\2.0q:3\);
+}
+# of nodes: 15	# of branches: 33
+ resulting in :
+ r\3.2b:3\; x\2.2b:1.5\; y\2.1b:1.5\ r\3.2b:3\; m\2.0b:3\
+ r\3.2b:3\; x\2.2b:3\; y\2.1b:0\ r\3.2b:3\; m\2.0b:3\
+ r\3.2b:3\; x\2.2b:2\; y\2.1b:1\ r\3.2b:3\; m\2.0b:3\
+ r\3.2b:3\; x\2.2b:2.5\; y\2.1b:0.5\ r\3.2b:3\; m\2.0b:3\
+ r\3.2b:3\; x\2.2b:1\; y\2.1b:2\ r\3.2b:3\; m\2.0b:3\
+ r\3.2b:3\; x\2.2b:0\; y\2.1b:3\ r\3.2b:3\; m\2.0b:3\
+ r\3.2b:3\; x\2.2b:0.5\; y\2.1b:2.5\ r\3.2b:3\; m\2.0b:3\
+
+r3 has 3 fraction Q bits, more than x + y15. The sum is aligned to
+r3 by multiplying it by _2, which costs nodes:
+r3\3.3q:U\ = ((x\2.2q:U\ + y15\1.1q:1.5\) * _2\2q:2\)
+# of nodes: 26	# of branches: 50
+ resulting in :
+r3\3.3b:1.5\; _+4\3.2b:1.5\; x\2.2b:0\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:1.75\; _+4\3.2b:1.75\; x\2.2b:0.25\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:4.5\; _+4\3.2b:4.5\; x\2.2b:3\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:4.75\; _+4\3.2b:4.75\; x\2.2b:3.25\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:4\; _+4\3.2b:4\; x\2.2b:2.5\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:4.25\; _+4\3.2b:4.25\; x\2.2b:2.75\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:5\; _+4\3.2b:5\; x\2.2b:3.5\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:5.25\; _+4\3.2b:5.25\; x\2.2b:3.75\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:3.5\; _+4\3.2b:3.5\; x\2.2b:2\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:3.75\; _+4\3.2b:3.75\; x\2.2b:2.25\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:2.5\; _+4\3.2b:2.5\; x\2.2b:1\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:2.75\; _+4\3.2b:2.75\; x\2.2b:1.25\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:2\; _+4\3.2b:2\; x\2.2b:0.5\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:2.25\; _+4\3.2b:2.25\; x\2.2b:0.75\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:3\; _+4\3.2b:3\; x\2.2b:1.5\; y15\1.1b:1.5\; _2\2b:2\
+r3\3.3b:3.25\; _+4\3.2b:3.25\; x\2.2b:1.75\; y15\1.1b:1.5\; _2\2b:2\
+
+r1 has 1 fraction Q bit, fewer than x + y. Assigning would drop a
+fraction Q bit, so it is an error:
+ r1 = x + y => Error@Qufixed: assigning a value with 2 fraction Q bits to r1 with 1 would drop fraction Q bits; to keep 1 of them, use r1.truncating() = ... or r1.rounding() = ...
+
+ --- Precision: truncation, rounding, division ----
+Multiplication is exact by default: the product of numbers with 2
+and 1 fraction Q bits has 3. x * y == 3 finds the products that
+are exactly 3:
+((x\2.2q:U\ * y\2.1q:U\) == p\2.0q:3\)
+# of nodes: 35	# of branches: 104
+ resulting in :
+_*0\4.3b:3\; x\2.2b:1.5\; y\2.1b:2\; p\2.0b:3\
+_*0\4.3b:3\; x\2.2b:1\; y\2.1b:3\; p\2.0b:3\
+_*0\4.3b:3\; x\2.2b:3\; y\2.1b:1\; p\2.0b:3\
+_*0\4.3b:3\; x\2.2b:2\; y\2.1b:1.5\; p\2.0b:3\
+
+truncate(x * y, 2) keeps 2 fraction Q bits and drops the rest
+(rounds down), so it also finds 1.25 * 2.5 = 3.125. It is a
+subtraction x * y - _rest with a new unknown 0 <= _rest < 0.25;
+the truncated value's Q bits below 0.25 are known 0:
+(truncate((x\2.2q:U\ * y\2.1q:U\), 2) == p\2.0q:3\)
+# of nodes: 56	# of branches: 150
+ resulting in :
+_trunc0\4.2b:3\; _*1\5.3b:3\; x\2.2b:2\; y\2.1b:1.5\; _rest0\0.3b:0\; p\2.0b:3\
+_trunc0\4.2b:3\; _*1\5.3b:3\; x\2.2b:3\; y\2.1b:1\; _rest0\0.3b:0\; p\2.0b:3\
+_trunc0\4.2b:3\; _*1\5.3b:3\; x\2.2b:1.5\; y\2.1b:2\; _rest0\0.3b:0\; p\2.0b:3\
+_trunc0\4.2b:3\; _*1\5.3b:3.125\; x\2.2b:1.25\; y\2.1b:2.5\; _rest0\0.3b:0.125\; p\2.0b:3\
+_trunc0\4.2b:3\; _*1\5.3b:3\; x\2.2b:1\; y\2.1b:3\; _rest0\0.3b:0\; p\2.0b:3\
+
+round(x * y, 2) rounds half up: it adds 0.125 (_half3) and then
+truncates, so products from 2.875 up to (not including) 3.125
+round to 3:
+(round((x\2.2q:U\ * y\2.1q:U\), 2) == p\2.0q:3\)
+# of nodes: 73	# of branches: 196
+ resulting in :
+_trunc1\5.2b:3\; _+16\6.3b:3.125\; _*2\4.3b:3\; x\2.2b:2\; y\2.1b:1.5\; _half3\1.3b:0.125\; _rest1\0.3b:0.125\; p\2.0b:3\
+_trunc1\5.2b:3\; _+16\6.3b:3.125\; _*2\4.3b:3\; x\2.2b:3\; y\2.1b:1\; _half3\1.3b:0.125\; _rest1\0.3b:0.125\; p\2.0b:3\
+_trunc1\5.2b:3\; _+16\6.3b:3.125\; _*2\4.3b:3\; x\2.2b:1.5\; y\2.1b:2\; _half3\1.3b:0.125\; _rest1\0.3b:0.125\; p\2.0b:3\
+_trunc1\5.2b:3\; _+16\6.3b:3.125\; _*2\4.3b:3\; x\2.2b:1\; y\2.1b:3\; _half3\1.3b:0.125\; _rest1\0.3b:0.125\; p\2.0b:3\
+
+Assigning x * y to r, which has 2 fraction Q bits, would drop a
+fraction Q bit, so it is an error; the message names the fix:
+ r = x * y => Error@Qufixed: assigning a value with 3 fraction Q bits to r with 2 would drop fraction Q bits; to keep 2 of them, use r.truncating() = ... or r.rounding() = ...
+r.rounding() = x * y assigns the product rounded to r's 2 fraction
+Q bits (r.truncating() = x * y truncates):
+{
+	r\3.2q:U\ = round((x\2.2q:U\ * y\2.1q:U\), 2);
+	(r\3.2q:U\ == three\2.0q:3\);
+}
+# of nodes: 71	# of branches: 190
+ resulting in :
+ r\3.2b:3\; _+31\6.3b:3.125\; _*4\4.3b:3\; x\2.2b:2\; y\2.1b:1.5\; _half3\1.3b:0.125\; _rest2\0.3b:0.125\ r\3.2b:3\; three\2.0b:3\
+ r\3.2b:3\; _+31\6.3b:3.125\; _*4\4.3b:3\; x\2.2b:3\; y\2.1b:1\; _half3\1.3b:0.125\; _rest2\0.3b:0.125\ r\3.2b:3\; three\2.0b:3\
+ r\3.2b:3\; _+31\6.3b:3.125\; _*4\4.3b:3\; x\2.2b:1.5\; y\2.1b:2\; _half3\1.3b:0.125\; _rest2\0.3b:0.125\ r\3.2b:3\; three\2.0b:3\
+ r\3.2b:3\; _+31\6.3b:3.125\; _*4\4.3b:3\; x\2.2b:1\; y\2.1b:3\; _half3\1.3b:0.125\; _rest2\0.3b:0.125\ r\3.2b:3\; three\2.0b:3\
+
+An assigned quotient uses the assignee's fraction Q bits: q has 1,
+so q = n / 1.5 finds every n that 1.5 times a q with 1 fraction
+Q bit gives (n == q * 1.5):
+q\2.1q:U\ = (n\2.2q:U\ / d\1.1q:1.5\)
+# of nodes: 21	# of branches: 35
+ resulting in :
+q\2.1b:0\; n\2.2b:0\; d\1.1b:1.5\
+q\2.1b:0.5\; n\2.2b:0.75\; d\1.1b:1.5\
+q\2.1b:2\; n\2.2b:3\; d\1.1b:1.5\
+q\2.1b:2.5\; n\2.2b:3.75\; d\1.1b:1.5\
+q\2.1b:1.5\; n\2.2b:2.25\; d\1.1b:1.5\
+q\2.1b:1\; n\2.2b:1.5\; d\1.1b:1.5\
+
+ --- Precision: truncation, rounding, division: compromise ----
+An assigned quotient uses the assignee's fraction Q bits. q0 is a
+whole number, so q0 = 0.75 / 0.5 = 1.5 has no exact solution;
+the solver returns its best compromise and valid() is false.
+Declare q0 with a fraction Q bit, Qufixed(2, 1, "q0"), to get 1.5:
+q0\2.0q:U\ = (n\1.2q:0.75\ / d\1.1q:0.5\)
+# of nodes: 16	# of branches: 29
+ resulting in :
+#! NO EXACT SOLUTION: no combination satisfies the statement; the solver's best compromise is printed. Qsolver::valid() should be false.
+q0\2.0b:1\; n\1.2b:0.75\; d\1.1b:0.5\
+ valid: false

@@ -9,7 +9,9 @@ set(D5_UTEST_SOURCES
     UTestQbool.cpp
     UTestQbin.cpp
     UTestQwhole.cpp
-    UTestQint.cpp)
+    UTestQint.cpp
+    UTestQufixed.cpp   # REVIEW: fixed-point quantum types
+    UTestQfixed.cpp)   # REVIEW: fixed-point quantum types
 
 # d5_ta: interactive test application (main in d5_ta.cpp)
 add_executable(d5_ta d5_ta.cpp PNGen.cpp ${D5_UTEST_SOURCES})
@@ -32,7 +34,8 @@ target_link_libraries(d5_ut PRIVATE dann5_core dann5_ocean pybind11::embed)
 # add_test(NAME unit_tests COMMAND d5_ut
 #          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 # set_tests_properties(unit_tests PROPERTIES TIMEOUT 3600)
-foreach(suite qbit qbool qbin qwhole qint)
+# REVIEW: qufixed and qfixed, the fixed-point quantum types
+foreach(suite qbit qbool qbin qwhole qint qufixed qfixed)
     # REVIEW: the tests use the exact elimination solver (D5ElimSolver); the
     # exhaustive solver can't finish the qint suite. Run 'd5_ut --solver
     # exhaustive <suite>' to compare.

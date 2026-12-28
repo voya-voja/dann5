@@ -19,6 +19,7 @@
 using namespace std;
 
 namespace dann5 {
+    class Qfixed; // REVIEW: fixed-point types
     // Quantum int is a Q type, subtype of Qbin supporting instantiation of
     // and operations for positive int number variables. As Qbianry, Q int
     // can be unknown when at least one of its Qbits is in supoerposition.
@@ -117,6 +118,12 @@ namespace dann5 {
         // assignment of a Q expression creates a Q int assignment where this
         // Q int is an assignee
         Qassign<Qint> operator=(const Qexpr<Qint>& right) const;
+
+        // REVIEW_START: fixed-point types
+        // A Qfixed can't be assigned to a Qint: its fraction Q bits would
+        // be lost (Qfixed.h). Convert it explicitly.
+        Qassign<Qint> operator=(const Qfixed& right) const = delete;
+        // REVIEW_END
 
         /*** Compound Assignments ***/
         // 'add assignment' of a Q int creates a following Q int assignment

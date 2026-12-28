@@ -37,8 +37,18 @@ operand. So `((x != z) == y)` means `x != z` and `x == y`.
 of `lhs` (see binding below).
 
 **Nested operations.** dann5 fuses `a + b + c` into one adder chain, so
-intermediate `_+` helpers are not sub-sums and are not checked. The root
-result, and the results of `-` and `/`, are checked.
+intermediate `_+` helpers are not sub-sums in the QUBO. Since 28 Dec their
+printed values are computed from the operands' solutions after solving
+(section 10, bug 9), so every intermediate result is printed right and can be
+checked.
+
+**Derived operations** (`-`, `/`; 28 Dec, section 10, bug 11). `a - b = d`
+means `a == d + b` and `a / b = q` means `a == q * b`, over all Q bits of both
+sides. A result without a declared width gets the width its values need: a
+quotient a's width (Qint: one more, so -4 / -1 = 4 fits), a Qwhole difference
+a's width, a Qint difference the wider operand's width + 1. An assigned
+result keeps the assignee's width. `0 / 0` allows every quotient; add
+`divisor != 0` where needed.
 
 ## 3. What the code does differently (found by the checker)
 
@@ -71,6 +81,9 @@ Qbin `==` between operands of different widths (`(bn2 ^ bn3) == bn4`, 4-bit
 vs 2-bit): with zero-extension no solution exists; the code compares only the
 common low bits. Both blocks in "Equal Expressions vs. Assignments" are kept
 as printed with an `#! OPEN QUESTION` note until we decide.
+
+**Decided 27 Dec 2026:** zero-extension, like Qwhole (sections 8 and 10); a comparison
+with no exact solution is a compromise example (`valid: false`).
 
 ## 5. Qint: choices to compare (paper seed)
 
@@ -130,15 +143,19 @@ Fixed (verified on Linux, Clang 18):
 Result: ut_qbit, ut_qbool, ut_qbin, ut_qwhole pass against baselines rebuilt from the
 new logs (qwhole 155 s).
 
-Open:
-- **ut_qint runtime**: exact signed arithmetic needs more qubits (addition blocks 23 → 27
-  nodes, division with `x != 0` 30 → 42). The local exhaustive solver (2^n) cannot finish
-  the qint suite in CI time. Options: a smarter local solver (branch-and-bound or
-  simulated annealing), smaller Qint test cases, or running these blocks on D-Wave.
-- **Nested Qint subtraction** still wrong; its equation compilation is disabled for Qint.
-- **Derived-operation width**: the equation of a subtraction can cover fewer bits than
-  its sum when the minuend is narrow (e.g. 1-qubit z in `z - (y - x)`).
-- Qbin `==` with different widths (open question, above).
+Open on 26 Dec, and how each was closed:
+- ~~**ut_qint runtime**~~: exact signed arithmetic needs more qubits; the local
+  exhaustive solver (2^n) could not finish the qint suite. **Closed 27 Dec** by the exact
+  elimination solver (section 9); all suites together run in under a second.
+- ~~**Nested Qint subtraction**~~ was wrong; its equation compilation was disabled for
+  Qint. **Fixed 27 Dec** (section 10, bug 2).
+- ~~**Derived-operation width**~~: the equation of a subtraction could cover fewer bits
+  than its sum when the minuend is narrow (e.g. 1-qubit z in `z - (y - x)`). **Fixed
+  28 Dec** (section 10, bug 11): the result and the operation's Q cells have the width
+  the result's values need, and the equation covers all Q bits of both sides.
+- ~~Qbin `==` with different widths~~ (open question, above). **Decided 27 Dec**: Qbin
+  operands are zero-extended, like Qwhole; a comparison of different widths with no
+  exact solution is a compromise (`valid: false`).
 
 ## 9. Exact elimination solver (27 Dec 2026)
 
@@ -166,3 +183,49 @@ Qint with the new solver: 60 of 65 checked blocks correct. Open: nested Qint sub
 `x == (y + z)` is right when solved directly but printed wrong in the unit test.
 Also fixed today: Qint prints its declared width (repeated sign Q bits not counted); a
 Qint input of `==` is sign extended; the Qint comparison helper had one Q bit too many.
+
+## 10. Fixes and decisions on 27–28 Dec 2026
+
+Decisions (Voya):
+- **Qbin widths**: zero-extended, like Qwhole; Qint is sign extended.
+- **0 / 0**: `a / b` stays `a == q * b`, so 0 / 0 allows every quotient; the user adds
+  `divisor != 0` where needed.
+- **Statements mean "there exist"**: a "for all" condition (e.g. primality) can't be one
+  statement; use the `valid()` of the opposite (e.g. `p == a * b, a > 1, b > 1`).
+- **Exact and compromise test sections**: every group of operations has `<Kind>UTest`
+  (exact: a difference is an error) and `<Kind>CompromiseUTest` (statements with no exact
+  solution: the baseline compares only their `valid: false`; a difference is a warning).
+
+Code bugs fixed (each verified by the checker and, from bug 9 on, by a script that
+recomputes every intermediate result in the solution rows):
+1. A subtraction or division whose first operand is an operation (`p = 6 * s - 1`) used
+   the operation where its result was needed.
+2. Nested Qint subtraction `z - (y - x)`: the inner equation was not compiled and the
+   outer sum used the wrong width.
+3. (A test typo, not a code bug.)
+4. and 5. Carries of additions that share a repeated sign Q bit got one name and merged
+   (`r = r * x`, `-4 = p * q * r`).
+6. A new statement didn't clear results left in shared Q cells by an earlier solve.
+7. Carries of two additions into the same user variable got one name and merged
+   (`{ p % 3 != 0; p % 5 != 0 }`); also fixed Qint `y / x` (-1 / -1).
+8. A node known in one statement of a block was free in the others
+   (`{ p = 6s + 1; p == a * b; a > 1; b > 1 }` gave 6s as well as 25).
+9. Nested sums: the inner sum of a fused addition had no solution and printed as 1s.
+   `Qadd::add()` now computes it from the operands' solutions; a value whose Q bits have
+   no solution prints as U. The old baselines had 170 (qwhole) and 304 (qint) wrong
+   intermediate values.
+10. A node the finalized compiler substituted had no solution in later statements
+    (`{ r = (x + y) * 2; r == m }` printed r = 7). `QuboCompiler::addKnown()` adds known
+    node values to every evaluation; `D5ElimSolver` and `D5QuboSolver` call it
+    (`DwaveSolver` not yet).
+11. Derived-operation widths (rule in section 2): a 1-qubit divisor crashed; quotients
+    and differences were too narrow, so solutions were missing (`5 - x` gave 2 of 4);
+    every Qint division compared with `==` crashed. Every changed statement only gained
+    rows.
+
+New types: **Qufixed** and **Qfixed**, quantum fixed-point numbers (`Qufixed.h`,
+`Qfixed.h`, `Qfixedpoint.h`; rules in `Qufixed.h`).
+
+Result: all seven suites (qbit, qbool, qbin, qwhole, qint, qufixed, qfixed) pass on Linux
+(Clang) and Windows (MSVC v145) with the elimination solver. Checker verdicts: qbit 42
+correct; qbool 25 correct, 1 compromise; qbin 36 / 2; qwhole 83 / 2; qint 82.

@@ -19,6 +19,96 @@ Qadd::Qadd(const Qadd& right)
 Qadd::~Qadd()
 {}
 
+// REVIEW_START: results of fused additions (bug 9)
+namespace
+{
+    // The integer of a definition's Q bits at evaluation 'atEvltn' (the
+    // result's Q bits for an operation), sign extended if 'isSigned'; false
+    // if a Q bit has no solution for that evaluation
+    bool solutionOf(const Qdef::Sp& pDef, size_t atEvltn, bool isSigned,
+                    long long& value)
+    {
+        Qdef::Sp pValueDef = pDef;
+        Qop::Sp pOp = dynamic_pointer_cast<Qop>(pDef);
+        if (pOp != nullptr && pOp->Qop::output() != nullptr)
+            pValueDef = pOp->Qop::output();
+        Qnary::Sp pNary = dynamic_pointer_cast<Qnary>(pValueDef);
+        if (pNary == nullptr) return false;
+        Qcells bits = as_const(*pNary);
+        size_t size = bits.size();
+        if (size == 0 || size > 63) return false;
+        unsigned long long word = 0;
+        for (size_t at = 0; at < size; at++)
+        {
+            Qvalue bit = bits[at]->solutionValue(atEvltn);
+            if (bit != 0 && bit != 1) return false;
+            word |= (unsigned long long)bit << at;
+        }
+        if (isSigned && ((word >> (size - 1)) & 1) == 1)
+            word |= ~0ull << size;
+        value = (long long)word;
+        return true;
+    }
+}
+
+void Qadd::add(const Qevaluations& evaluations)
+{
+    Qop::add(evaluations);
+    Qnary::Sp pOut = dynamic_pointer_cast<Qnary>(Qop::output());
+    if (pOut == nullptr) return;
+    Qcells outBits = as_const(*pOut);
+    // the number of evaluations the operands' Q bits have solutions for
+    size_t noEvaluations = 0;
+    const Qdefs& ins = Qop::inputs();
+    for (auto pIn : ins)
+    {
+        Qdef::Sp pValueDef = pIn;
+        Qop::Sp pInOp = dynamic_pointer_cast<Qop>(pIn);
+        if (pInOp != nullptr && pInOp->Qop::output() != nullptr)
+            pValueDef = pInOp->Qop::output();
+        Qnary::Sp pNary = dynamic_pointer_cast<Qnary>(pValueDef);
+        if (pNary == nullptr) continue;
+        for (auto pBit : Qcells(as_const(*pNary)))
+            noEvaluations = max(noEvaluations, pBit->solutions().size());
+    }
+    bool isSigned = dynamic_pointer_cast<Qint>(Qop::output()) != nullptr;
+    for (size_t atEvltn = 0; atEvltn < noEvaluations; atEvltn++)
+    {
+        bool missing = false;
+        for (auto pBit : outBits)
+            missing = missing || (pBit->value() == cSuperposition
+                                  && pBit->solutions().size() <= atEvltn);
+        if (!missing) continue;
+        // the sum of the operands; 'S' where an operand has no solution
+        long long sum = 0;
+        bool known = true;
+        for (auto pIn : ins)
+        {
+            long long value = 0;
+            known = known && solutionOf(pIn, atEvltn, isSigned, value);
+            sum += value;
+        }
+        // All of the result's Q bits are set: when the addition is fused into
+        // an outer one, the Q bits that do have solutions can include the
+        // outer addition's carries, so they aren't this sum either
+        for (size_t at = 0; at < outBits.size(); at++)
+        {
+            Qcell::Sp pBit = outBits[at];
+            if (pBit->value() != cSuperposition) continue;
+            Qvalue bit = cSuperposition;
+            if (known)
+                bit = at < 64 ? Qvalue(((unsigned long long)sum >> at) & 1)
+                              : Qvalue(sum < 0 ? 1 : 0);
+            Qvalues& solutions = pBit->solutions();
+            if (solutions.size() > atEvltn)
+                solutions[atEvltn] = bit;
+            else
+                solutions.push_back(bit);
+        }
+    }
+}
+// REVIEW_END
+
 void Qadd::refreshOnInputs()
 {
 	size_t size = Qop::noqbs() + mNoLastCarryBit;

@@ -22,6 +22,7 @@ using namespace std;
 using namespace dann5;
 
 namespace dann5 {
+    class Qufixed; // REVIEW: fixed-point types
     // Quantum whole is a Q type, subtype of Qbin supporting instantiation of
     // and operations for positive whole number variables. As Qbianry, Q whole
     // can be unknown when at least one of its Qbits is in supoerposition.
@@ -104,6 +105,12 @@ namespace dann5 {
         // assignment of a Q expression creates a Q whole assignment where this
         // Q whole is an assignee
         Qassign<Qwhole> operator=(const Qexpr<Qwhole>& right) const;
+
+        // REVIEW_START: fixed-point types
+        // A Qufixed can't be assigned to a Qwhole: its fraction Q bits would
+        // be lost (Qfixed.h). Convert it explicitly.
+        Qassign<Qwhole> operator=(const Qufixed& right) const = delete;
+        // REVIEW_END
 
         /*** Compound Assignments ***/
         // 'add assignment' of a Q whole creates a following Q whole assignment
@@ -245,4 +252,4 @@ namespace dann5 {
     };
 };
 
-#endif /* Qwhole_h */
+#endif /* Qwhole_h */

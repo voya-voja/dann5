@@ -190,9 +190,16 @@ MeasureCircuit::MeasureCircuit(const ClassicalBit& clbit)
 Instructions MeasureCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 1)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the
+        // text instead of appending the number (-Wstring-plus-int).
+        //throw logic_error(
+        //    "Error @MeasureCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
             "Error @MeasureCircuit::instructions: arguments size is "
-            + arguments.size());
+            + to_string(arguments.size()));
+        // REVIEW_END
     return { Measure(arguments[0], mClbit) };
 }
 
@@ -217,9 +224,16 @@ HadamardCircuit::HadamardCircuit()
 Instructions HadamardCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 1)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //        "Error @HadamardCircuit::instructions: arguments size is "
+        //        + arguments.size());
         throw logic_error(
                 "Error @HadamardCircuit::instructions: arguments size is "
-                + arguments.size());
+                + to_string(arguments.size()));
+        // REVIEW_END
     return { Hadamard(arguments[0]) };
 }
 
@@ -244,9 +258,16 @@ ResetCircuit::ResetCircuit()
 Instructions ResetCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 1)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @ResetCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
             "Error @ResetCircuit::instructions: arguments size is "
-            + arguments.size());
+            + to_string(arguments.size()));
+        // REVIEW_END
     return { Reset(arguments[0]) };
 }
 
@@ -271,9 +292,16 @@ InvertCircuit::InvertCircuit()
 Instructions InvertCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 1)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @InvertCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
             "Error @InvertCircuit::instructions: arguments size is "
-            + arguments.size());
+            + to_string(arguments.size()));
+        // REVIEW_END
     return { Not(arguments[0]) };
 }
 
@@ -317,9 +345,16 @@ EqCircuit::EqCircuit()
 Instructions EqCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 2)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @EqCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     return { ControlledNot(arguments[0], arguments[1]) };
 }
 
@@ -341,9 +376,16 @@ NeqCircuit::NeqCircuit()
 Instructions NeqCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 2)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @NeqCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     Instructions instructions = { ControlledNot(arguments[0], arguments[1]),
                                  InvertCircuit::Not(arguments[1]) };
     return instructions;
@@ -367,9 +409,16 @@ LtCircuit::LtCircuit()
 Instructions LtCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 2)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @LtCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     Instructions instructions = { OperatorCircuit::Swap(arguments[0], 
                                                                 arguments[1]),
                                   ResetCircuit::Reset(arguments[1]),
@@ -396,9 +445,16 @@ LeCircuit::LeCircuit()
 Instructions LeCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 2)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @LeCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     Instructions instructions = { OperatorCircuit::Swap(arguments[0],
                                                                 arguments[1]),
                                   ControlledNot(arguments[0], arguments[1]) };
@@ -423,9 +479,16 @@ GtCircuit::GtCircuit()
 Instructions GtCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 2)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @GtCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     Instructions instructions = { InvertCircuit::Not(arguments[1]),
                                   OperatorCircuit::Swap(arguments[0],
                                                                 arguments[1]),
@@ -452,9 +515,16 @@ GeCircuit::GeCircuit()
 Instructions GeCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 2)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @GeCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     Instructions instructions = { InvertCircuit::Not(arguments[1]),
                                   OperatorCircuit::Swap(arguments[0],
                                                                 arguments[1]),
@@ -478,9 +548,16 @@ AndCircuit::AndCircuit()
 Instructions AndCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 3)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @AndCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     Instructions instructions = { Toffoli(arguments[0], arguments[1],
                                                                 arguments[2]) };
     return instructions;
@@ -505,9 +582,16 @@ NandCircuit::NandCircuit()
 Instructions NandCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 3)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @NandCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     Instructions instructions = { InvertCircuit::Not(arguments[2]),
                                   Toffoli(arguments[0], arguments[1],
                                                                 arguments[2]) };
@@ -531,9 +615,16 @@ OrCircuit::OrCircuit()
 Instructions OrCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 3)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @OrCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     QuReg aux(2, "_or_a_");
     Instructions instructions = { Toffoli(arguments[0], arguments[1], 
                                                                 arguments[2]),
@@ -585,9 +676,16 @@ XorCircuit::XorCircuit()
 Instructions XorCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() < 3)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @XorCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     Instructions instructions = { 
                 OperatorCircuit::ControlledNot(arguments[0], arguments[2]),
                 OperatorCircuit::ControlledNot(arguments[1], arguments[2]) };
@@ -637,9 +735,16 @@ HalfAdderCircuit::HalfAdderCircuit()
 Instructions HalfAdderCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 4)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @HalfAdderCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     XorCircuit xorCrct;
     Instructions instructions = xorCrct.instructions({ arguments[0], arguments[1], arguments[2] });
     instructions += { BinaryOpCircuit::Toffoli(arguments[0], arguments[1], arguments[3]) };
@@ -688,9 +793,16 @@ AdderCircuit::AdderCircuit()
 Instructions AdderCircuit::create(const Qubits& arguments) const
 {
     if (arguments.size() != 5)
+        // REVIEW_START: error message with the arguments' size
+        // Adding a number to a string literal moved the pointer into the text
+        // instead of appending the number (-Wstring-plus-int)
+        //throw logic_error(
+        //    "Error @HadamardCircuit::instructions: arguments size is "
+        //    + arguments.size());
         throw logic_error(
-            "Error @HadamardCircuit::instructions: arguments size is "
-            + arguments.size());
+            "Error @AdderCircuit::instructions: arguments size is "
+            + to_string(arguments.size()));
+        // REVIEW_END
     
     Qubits auxs;
     for (auto auxPair : operands())
@@ -876,4 +988,4 @@ size_t D5circuit::nodesNo() const
 Instructions D5circuit::create(const Qubits& arguments) const
 {
     return Circuit::instructions();
-}
+}

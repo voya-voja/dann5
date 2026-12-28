@@ -37,6 +37,23 @@ namespace
 	}
 }
 
+// REVIEW_START: width of a derived operation's result (bug 11)
+size_t QderivedOp::resultWidth(const Qdef::Sp& pFirst, const Qdef::Sp& pSecond) const
+{
+    size_t first = firstOperandValue(pFirst)->noqbs();
+    bool isSigned = dynamic_pointer_cast<Qint>(Qop::output()) != nullptr;
+    if (dynamic_cast<const Qdivide*>(this) != nullptr
+        || dynamic_cast<const QdivideQints*>(this) != nullptr)
+        // |a / b| <= |a| for b != 0; a signed -2^(n-1) / -1 needs one more
+        return isSigned ? first + 1 : first;
+    if (!isSigned)
+        return first;   // 0 <= a - b <= a
+    // a - b of Q integers: -2^(n-1) - (2^(m-1) - 1) .. 2^(n-1) - 1 + 2^(m-1)
+    // needs one Q bit more than the wider operand
+    return max(first, pSecond->noqbs()) + 1;
+}
+// REVIEW_END
+
 QnaryOp::Sp QderivedOp::firstOperandOp() const
 {
 	const Qdefs& ins = Qop::inputs();
@@ -148,7 +165,14 @@ size_t QderivedOp::noqbs() const noexcept
     if (dynamic_pointer_cast<Qint>(Qop::output()) != nullptr && Qnary::noqbs() != 0)
         return Qnary::noqbs();
     // REVIEW_END
-    return ins[1]->noqbs(); 
+    // REVIEW_START: width of a derived operation's result (bug 11)
+    // the result's width, not the second operand's
+    //return ins[1]->noqbs();
+    Qdef::Sp pOut = Qop::output();
+    if (pOut != nullptr && pOut->noqbs() != 0)
+        return pOut->noqbs();
+    return ins[1]->noqbs();
+    // REVIEW_END
 };
 
 
@@ -184,7 +208,14 @@ void QderivedOp::refreshOnInputs()
     // ... is same as ins[0] = out + ins[1]
     if (pOut->noqbs() == 0)
     {
-        size_t outNoqbs = ins[1]->noqbs();
+        // REVIEW_START: width of a derived operation's result (bug 11)
+        // The result had the width of the second operand: a quotient with the
+        // divisor's width can't hold a / 1 (a 1-qubit divisor even crashed
+        // the compiler), and a difference with the subtrahend's width can't
+        // hold a - 0. The result now has the width its values need.
+        //size_t outNoqbs = ins[1]->noqbs();
+        size_t outNoqbs = resultWidth(ins[0], ins[1]);
+        // REVIEW_END
         Qnary::Sp pNaryOut = static_pointer_cast<Qnary>(pOut);
         pNaryOut->resize(outNoqbs);
     }
@@ -199,7 +230,14 @@ void QderivedOp::refreshOnInputs()
     mpSubstituteOp->operands(pSubOpOut, {pOut, ins[1]});
     //mEq.operands(ins[0], {mpSubstituteOp});
     mEq.operands(pFirst, {mpSubstituteOp}); // REVIEW: minuend that is an operation
-    resize(mEq.noqbs());
+    // REVIEW_START: width of a derived operation's result (bug 11)
+    // The operation's Q cells are its result's Q bits (the equation is
+    // compiled as a whole by the Q cell at bit 0). With the equation's width,
+    // a division had Q cells beyond its quotient without an output, and
+    // comparing a Q integer division crashed the compiler.
+    //resize(mEq.noqbs());
+    resize(pOut->noqbs());
+    // REVIEW_END
     linkEquation(); // REVIEW: nested derived operations are compiled
 }
 

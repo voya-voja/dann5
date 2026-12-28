@@ -42,6 +42,15 @@ namespace dann5 {
         // Return a Qdef's shared pointer pointing to a copy of this object 
         virtual Qdef::Sp clone() const { return Qdef::Sp(new Qadd(*this)); };
 
+        // REVIEW_START: results of fused additions (bug 9)
+        // Adds the evaluations to the operands and the result, then computes
+        // the result's Q bits the solver didn't return from the operands'
+        // solutions. A nested addition, (x + y) + z, is compiled as one
+        // addition of three numbers, so the inner sum x + y has no nodes and
+        // no solutions; it is the sum of its operands' solutions.
+        virtual void add(const Qevaluations& evaluations);
+        // REVIEW_END
+
 
     protected:
         // An Q addition has identity and should have at least two argument

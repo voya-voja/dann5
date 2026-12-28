@@ -65,6 +65,8 @@ string Qwhole::solution(size_t atEvltn) const
 		value[at] = _cells[at]->solutionValue(atEvltn);
 
 	string valueStr = to_string(value.to_ullong());
+	// REVIEW: a value the solver didn't return prints as U (bug 9)
+	if (!solved(atEvltn)) valueStr = Qnary::cUnknownSign;
 	string id = Qdef::toString();
 	//return id + "\\" + to_string(size) + "b:" + valueStr + "\\";
 	return id + "\\" + to_string(printedWidth(PrintAsDefined())) + "b:" + valueStr + "\\"; // REVIEW: printed width

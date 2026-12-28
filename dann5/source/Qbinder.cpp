@@ -79,7 +79,12 @@ Qbinder& Qbinder::operator<<(const Qdef& right)
 Qbinder Qbinder::operator<<(const Qdef& statement) const
 {
 	Qbinder result(*this);
-	result.mElements.push_back(statement.clone());
+	// REVIEW_START: an operand added to a binder with evaluations gets them
+	// The copy's new operand didn't get the binder's evaluations, so
+	// Qbinder(evaluations) << a printed U for a (Python uses this version)
+	//result.mElements.push_back(statement.clone());
+	result.addElement(statement);
+	// REVIEW_END
 	return(result);
 }
 

@@ -128,6 +128,13 @@ namespace dann5 {
         // for evaluation at 'atEvltn'
         virtual string solution(size_t atEvltn) const;
 
+        // REVIEW_START: values the solver didn't return (bug 9)
+        // Returns true if every Q bit has a solution (0 or 1) for evaluation
+        // 'atEvltn'. A Q bit without one is still in superposition ('S',
+        // value 83), which used to print as 1; solution() prints U instead.
+        bool solved(size_t atEvltn) const;
+        // REVIEW_END
+
         // Reset the quantum array of cells into its initial state without
         // solutions by clearing all evaluations
         virtual void reset();
