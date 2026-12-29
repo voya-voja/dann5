@@ -12,6 +12,7 @@
 #include <iostream>
 #include <vector>
 #include "UTestSection.h"
+#include "UTestBaseline.h" // REVIEW: report a section as soon as it has run
 
 using namespace std;
 
@@ -72,6 +73,20 @@ namespace dann5test
         // ranges and the first expected and actual lines. Timing lines
         // ("Running time:", "Preparation time:") are not compared.
         string compareBaseline(const string& filePath);
+
+        // REVIEW_START: report a section as soon as it has run
+        // Returns the path of this suite's baseline file
+        string baselineFilePath()
+                        { return "test//" + filePrefix() + "_baseline.txt"; };
+
+        // Returns the baseline's sections
+        vector<Section> baselineSections();
+
+        // Reports a section that has just run: OK, or how it differs from the
+        // baseline
+        void reportSection(const vector<Section>& baseline,
+                           const Section& actual);
+        // REVIEW_END
     };
 };
 
