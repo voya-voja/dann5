@@ -170,6 +170,8 @@
     <ClInclude Include="..\dann5\include\Qcompiler.h" />
     <ClInclude Include="..\dann5\include\Qdef.h" />
     <ClInclude Include="..\dann5\include\Qevaluation.h" />
+    <ClInclude Include="..\dann5\include\Qjoin.h" />
+    <ClInclude Include="..\dann5\include\PageSolver.h" />
     <ClInclude Include="..\dann5\include\Qnary.h" />
     <ClInclude Include="..\dann5\include\QnaryOp.h" />
     <ClInclude Include="..\dann5\include\Qop.h" />
@@ -179,6 +181,8 @@
     <ClInclude Include="..\dann5\include\Qvalue.h" />
     <ClInclude Include="..\dann5\ocean\include\D5QuboSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\D5ElimSolver.h" />
+    <ClInclude Include="..\dann5\ocean\include\QuboSolver.h" />
+    <ClInclude Include="..\dann5\ocean\include\QuboPageSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\DwaveSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\Qubo.h" />
     <ClInclude Include="..\dann5\ocean\include\QuboAnalyzer.h" />
@@ -189,6 +193,7 @@
   <ItemGroup>
     <ClCompile Include="..\dann5\ocean\source\D5QuboSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\D5ElimSolver.cpp" />
+    <ClCompile Include="..\dann5\ocean\source\QuboPageSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\DwaveSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\QTfactory.cpp" />
     <ClCompile Include="..\dann5\ocean\source\Qubo.cpp" />
@@ -197,6 +202,8 @@
     <ClCompile Include="..\dann5\source\Qcell.cpp" />
     <ClCompile Include="..\dann5\source\QcellOps.cpp" />
     <ClCompile Include="..\dann5\source\Qevaluation.cpp" />
+    <ClCompile Include="..\dann5\source\Qjoin.cpp" />
+    <ClCompile Include="..\dann5\source\PageSolver.cpp" />
     <ClCompile Include="..\dann5\source\Qnary.cpp" />
     <ClCompile Include="..\dann5\source\QnaryOp.cpp" />
     <ClCompile Include="..\dann5\source\Qop.cpp" />

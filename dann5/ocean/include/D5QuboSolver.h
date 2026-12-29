@@ -14,12 +14,14 @@
 #include <Qsolver.h>
 #include <Qubo.h>
 #include <QuboAnalyzer.h>
+#include <QuboSolver.h> // REVIEW: paging, step 3
 
 namespace dann5 {
 	namespace ocean {
         // Qubo solver ia a quantum annealing simulator and a specialization of
         //  a Quantum analyzer. It evaluates solutions for a given QUBO.
-		class D5QuboSolver : public Qsolver, public QuboAnalyzer
+		class D5QuboSolver : public Qsolver, public QuboAnalyzer,
+                             public QuboSolver // REVIEW: paging, step 3
 		{
 		public:
             // a shared pointer to a specific dann5 qubo solver
@@ -35,6 +37,38 @@ namespace dann5 {
             // qubo function minimum, i.e. quantum evaluations with lowest
             // assessed energy
 			D5QuboSolver(const Qubo& qubo, bool lowest = true);
+
+            // REVIEW_START: paging, step 3
+            // An exhaustive search runs 2^nodes times, so what limits this
+            // solver is the time a problem takes, and its capacity is the
+            // nodes that fit into its time budget.
+            //
+            // Measured: 25 nodes take about 0.6 s, 29 about 13 s and 31
+            // about 50 s, and every node doubles the time. So
+            //      nodes = cBudgetNodes + log2(seconds / cBudgetSeconds)
+            // The constants are a measurement, not a law: a machine twice as
+            // fast solves one node more in the same time. The "Capacity"
+            // section of the paging unit test prints this machine's curve, so
+            // that they can be measured again.
+            constexpr static const size_t cBudgetNodes = 29;
+            constexpr static const double cBudgetSeconds = 13;
+
+            // The nodes an exhaustive search gets through in the given time
+            static size_t NodesFor(double seconds);
+
+            // The time budget of a problem, in seconds; 15 s by default
+            double timeBudget() const { return mTimeBudget; };
+            void timeBudget(double seconds)
+                        { mTimeBudget = seconds; mCapacity = cNoLimit; };
+
+            // The biggest problem this solver takes: the nodes of its time
+            // budget, unless a capacity was set
+            virtual size_t capacity() const;
+            void capacity(size_t nodesNo) { mCapacity = nodesNo; };
+
+            // Reports the lowest energy of the last solution
+            virtual string report() const;
+            // REVIEW_END
             
             // destructor
 			~D5QuboSolver();
@@ -113,6 +147,10 @@ namespace dann5 {
 			friend class Qsolve;
 
 			bool	        mLowest;    // Return only evaluations with minimal energy
+            // REVIEW_START: paging, step 3
+            double          mTimeBudget = 15;      // seconds per problem
+            size_t          mCapacity = cNoLimit;  // set, or from the budget
+            // REVIEW_END
 			double      	mMinEnergy; // Minimal evaluated energy
             Qevaluations	mSolution;  // Solution evaluations
             // "no valid solution" signal

@@ -162,6 +162,8 @@
     <ClInclude Include="..\dann5\include\Qdef.h" />
     <ClInclude Include="..\dann5\include\QderivedOps.h" />
     <ClInclude Include="..\dann5\include\Qevaluation.h" />
+    <ClInclude Include="..\dann5\include\Qjoin.h" />
+    <ClInclude Include="..\dann5\include\PageSolver.h" />
     <ClInclude Include="..\dann5\include\Qexpr.h" />
     <ClInclude Include="..\dann5\include\Qfunc.h" />
     <ClInclude Include="..\dann5\include\Qint.h" />
@@ -201,6 +203,8 @@
     <ClCompile Include="..\dann5\source\Qdef.cpp" />
     <ClCompile Include="..\dann5\source\QderivedOps.cpp" />
     <ClCompile Include="..\dann5\source\Qevaluation.cpp" />
+    <ClCompile Include="..\dann5\source\Qjoin.cpp" />
+    <ClCompile Include="..\dann5\source\PageSolver.cpp" />
     <ClCompile Include="..\dann5\source\Qexpr.cpp" />
     <ClCompile Include="..\dann5\source\Qfunc.cpp" />
     <ClCompile Include="..\dann5\source\Qglbls_fctrs.cpp" />

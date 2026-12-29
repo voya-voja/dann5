@@ -13,6 +13,7 @@
 
 #include <Qsolver.h>
 #include <Qubo.h>
+#include <QuboSolver.h> // REVIEW: paging, step 3
 #include <QuboAnalyzer.h>
 
 
@@ -22,7 +23,8 @@ namespace dann5 {
 		// (Qsolver) and all implementations of D-Wave quantum annealing
 		// simulator and samplers. It evaluates solutions for a given 
 		// QUBO or given Qstatement.
-		class DwaveSolver : public Qsolver, public QuboAnalyzer
+		class DwaveSolver : public Qsolver, public QuboAnalyzer,
+                            public QuboSolver // REVIEW: paging, step 3
 		{
 		public:
             // a shared pointer to a specific D-Wave solver

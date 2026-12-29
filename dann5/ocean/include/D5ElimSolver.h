@@ -8,6 +8,7 @@
 
 #include <Qsolver.h>
 #include <Qubo.h>
+#include <QuboSolver.h> // REVIEW: paging, step 3
 
 #include <string>
 #include <vector>
@@ -31,7 +32,8 @@ namespace dann5 {
         // (adders, comparators, multipliers) have a small width, so they are
         // solved much faster than by an exhaustive search.
         // If the width exceeds cMaxWidth the solver throws logic_error.
-        class D5ElimSolver : public Qsolver
+        class D5ElimSolver : public Qsolver,
+                             public QuboSolver // REVIEW: paging, step 3
         {
         public:
             typedef shared_ptr<D5ElimSolver> Sp;
@@ -39,7 +41,7 @@ namespace dann5 {
             // Largest supported elimination width (a table of 2^width values)
             static const size_t cMaxWidth = 24;
 
-            D5ElimSolver();
+            D5ElimSolver(size_t capacity = cCapacityNodes); // REVIEW: paging
             D5ElimSolver(const Qubo& qubo);
             ~D5ElimSolver();
 
@@ -66,6 +68,32 @@ namespace dann5 {
             // The largest elimination width of the last solved QUBO
             size_t width() const { return mWidth; };
 
+            // REVIEW_START: paging, step 3
+            // What limits this solver is its elimination width, not the
+            // nodes and not the time: measured, a 96 node QUBO takes 0.5 s
+            // and a 133 node one 3.5 s, while a 169 node QUBO is refused
+            // because its width is 25. A QUBO's width is known only once its
+            // elimination order is built, so the capacity is a node count
+            // that the gate QUBOs of dann5 stay inside, and a page that is
+            // refused is split again by a paged solver.
+            constexpr static const size_t cCapacityNodes = 128;
+
+            // The nodes an elimination solver gets through in the given time
+            static size_t NodesFor(double seconds);
+
+            // The biggest problem this solver takes
+            virtual size_t capacity() const { return mCapacity; };
+            void capacity(size_t nodesNo) { mCapacity = nodesNo; };
+
+            // Sets the capacity to the nodes of a time budget, for a test
+            // that needs pages this machine solves in that time
+            void timeBudget(double seconds)
+                                        { mCapacity = NodesFor(seconds); };
+
+            // Reports the elimination width of the last solution
+            virtual string report() const;
+            // REVIEW_END
+
             // Clears the last solution
             virtual void reset();
 
@@ -79,6 +107,8 @@ namespace dann5 {
             bool            mValid;         // false, if no exact solution
             double          mValidEnergy;   // energy of an exact solution
             size_t          mWidth;         // largest elimination width
+            // REVIEW: paging, step 3
+            size_t          mCapacity = cCapacityNodes;
         };
 
         // Registers the local solvers with Qsolver::Register():

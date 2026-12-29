@@ -42,6 +42,12 @@
     <ClInclude Include="..\dann5\ocean\include\D5ElimSolver.h">
       <Filter>Header Files\dann5\ocean</Filter>
     </ClInclude>
+    <ClInclude Include="..\dann5\ocean\include\QuboSolver.h">
+      <Filter>Header Files\dann5\ocean</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dann5\ocean\include\QuboPageSolver.h">
+      <Filter>Header Files\dann5\ocean</Filter>
+    </ClInclude>
     <ClInclude Include="..\dann5\ocean\include\QuboAnalyzer.h">
       <Filter>Header Files\dann5\ocean</Filter>
     </ClInclude>
@@ -64,6 +70,12 @@
       <Filter>Header Files\dann5</Filter>
     </ClInclude>
     <ClInclude Include="..\dann5\include\Qevaluation.h">
+      <Filter>Header Files\dann5</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dann5\include\Qjoin.h">
+      <Filter>Header Files\dann5</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dann5\include\PageSolver.h">
       <Filter>Header Files\dann5</Filter>
     </ClInclude>
     <ClInclude Include="..\dann5\include\Qnary.h">
@@ -107,6 +119,9 @@
     <ClCompile Include="..\dann5\ocean\source\D5ElimSolver.cpp">
       <Filter>Source Files\dann5\ocean</Filter>
     </ClCompile>
+    <ClCompile Include="..\dann5\ocean\source\QuboPageSolver.cpp">
+      <Filter>Source Files\dann5\ocean</Filter>
+    </ClCompile>
     <ClCompile Include="..\dann5\ocean\source\QTfactory.cpp">
       <Filter>Source Files\dann5\ocean</Filter>
     </ClCompile>
@@ -123,6 +138,12 @@
       <Filter>Source Files\dann5</Filter>
     </ClCompile>
     <ClCompile Include="..\dann5\source\Qevaluation.cpp">
+      <Filter>Source Files\dann5</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dann5\source\Qjoin.cpp">
+      <Filter>Source Files\dann5</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dann5\source\PageSolver.cpp">
       <Filter>Source Files\dann5</Filter>
     </ClCompile>
     <ClCompile Include="..\dann5\source\Qnary.cpp">

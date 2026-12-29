@@ -18,6 +18,8 @@
 		A2518A762BB9C0B800FDEAED /* Qnary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A2518A6D2BB9C0B800FDEAED /* Qnary.cpp */; };
 		A2518A772BB9C0B800FDEAED /* Qstatement.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A2518A6E2BB9C0B800FDEAED /* Qstatement.cpp */; };
 		A2518A792BB9C0B800FDEAED /* Qevaluation.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A2518A702BB9C0B800FDEAED /* Qevaluation.cpp */; };
+		2AB841EF95C6C60C1AC742A4 /* Qjoin.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 19F275F1B2A5383D8C1A5200 /* Qjoin.cpp */; };
+		BD2AD3FD6DFB9FF4193BF3B3 /* PageSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8AE465AB2A339D84C240F3B1 /* PageSolver.cpp */; };
 		A2518A7A2BB9C0B800FDEAED /* Qdef.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A2518A712BB9C0B800FDEAED /* Qdef.cpp */; };
 		A2518A7B2BB9C0B800FDEAED /* QcellOps.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A2518A722BB9C0B800FDEAED /* QcellOps.cpp */; };
 		A2518A7C2BB9C0B800FDEAED /* Qcell.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A2518A732BB9C0B800FDEAED /* Qcell.cpp */; };
@@ -25,6 +27,8 @@
 		A2518A8C2BB9C0FA00FDEAED /* Qsolver.h in Headers */ = {isa = PBXBuildFile; fileRef = A2518A7E2BB9C0F900FDEAED /* Qsolver.h */; };
 		A2518A8D2BB9C0FA00FDEAED /* QnaryOp.h in Headers */ = {isa = PBXBuildFile; fileRef = A2518A7F2BB9C0F900FDEAED /* QnaryOp.h */; };
 		A2518A8E2BB9C0FA00FDEAED /* Qevaluation.h in Headers */ = {isa = PBXBuildFile; fileRef = A2518A802BB9C0F900FDEAED /* Qevaluation.h */; };
+		94B1B792276C34496CF2D7E9 /* Qjoin.h in Headers */ = {isa = PBXBuildFile; fileRef = 4AB31E49668BD88031954201 /* Qjoin.h */; };
+		B55BFBBD12B584283D6D43B2 /* PageSolver.h in Headers */ = {isa = PBXBuildFile; fileRef = 3B7BC7B0409561AE875AF3B0 /* PageSolver.h */; };
 		A2518A8F2BB9C0FA00FDEAED /* Factory.h in Headers */ = {isa = PBXBuildFile; fileRef = A2518A812BB9C0F900FDEAED /* Factory.h */; };
 		A2518A902BB9C0FA00FDEAED /* Qnary.h in Headers */ = {isa = PBXBuildFile; fileRef = A2518A822BB9C0FA00FDEAED /* Qnary.h */; };
 		A2518A912BB9C0FA00FDEAED /* Qcell.h in Headers */ = {isa = PBXBuildFile; fileRef = A2518A832BB9C0FA00FDEAED /* Qcell.h */; };
@@ -53,6 +57,8 @@
 		A2518A6D2BB9C0B800FDEAED /* Qnary.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qnary.cpp; path = ../../dann5/source/Qnary.cpp; sourceTree = "<group>"; };
 		A2518A6E2BB9C0B800FDEAED /* Qstatement.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qstatement.cpp; path = ../../dann5/source/Qstatement.cpp; sourceTree = "<group>"; };
 		A2518A702BB9C0B800FDEAED /* Qevaluation.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qevaluation.cpp; path = ../../dann5/source/Qevaluation.cpp; sourceTree = "<group>"; };
+		19F275F1B2A5383D8C1A5200 /* Qjoin.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qjoin.cpp; path = ../../dann5/source/Qjoin.cpp; sourceTree = "<group>"; };
+		8AE465AB2A339D84C240F3B1 /* PageSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = PageSolver.cpp; path = ../../dann5/source/PageSolver.cpp; sourceTree = "<group>"; };
 		A2518A712BB9C0B800FDEAED /* Qdef.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qdef.cpp; path = ../../dann5/source/Qdef.cpp; sourceTree = "<group>"; };
 		A2518A722BB9C0B800FDEAED /* QcellOps.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QcellOps.cpp; path = ../../dann5/source/QcellOps.cpp; sourceTree = "<group>"; };
 		A2518A732BB9C0B800FDEAED /* Qcell.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qcell.cpp; path = ../../dann5/source/Qcell.cpp; sourceTree = "<group>"; };
@@ -60,6 +66,8 @@
 		A2518A7E2BB9C0F900FDEAED /* Qsolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qsolver.h; path = ../../dann5/include/Qsolver.h; sourceTree = "<group>"; };
 		A2518A7F2BB9C0F900FDEAED /* QnaryOp.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = QnaryOp.h; path = ../../dann5/include/QnaryOp.h; sourceTree = "<group>"; };
 		A2518A802BB9C0F900FDEAED /* Qevaluation.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qevaluation.h; path = ../../dann5/include/Qevaluation.h; sourceTree = "<group>"; };
+		4AB31E49668BD88031954201 /* Qjoin.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qjoin.h; path = ../../dann5/include/Qjoin.h; sourceTree = "<group>"; };
+		3B7BC7B0409561AE875AF3B0 /* PageSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = PageSolver.h; path = ../../dann5/include/PageSolver.h; sourceTree = "<group>"; };
 		A2518A812BB9C0F900FDEAED /* Factory.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Factory.h; path = ../../dann5/include/Factory.h; sourceTree = "<group>"; };
 		A2518A822BB9C0FA00FDEAED /* Qnary.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qnary.h; path = ../../dann5/include/Qnary.h; sourceTree = "<group>"; };
 		A2518A832BB9C0FA00FDEAED /* Qcell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Qcell.h; path = ../../dann5/include/Qcell.h; sourceTree = "<group>"; };
@@ -132,6 +140,8 @@
 				A2518A722BB9C0B800FDEAED /* QcellOps.cpp */,
 				A2518A712BB9C0B800FDEAED /* Qdef.cpp */,
 				A2518A702BB9C0B800FDEAED /* Qevaluation.cpp */,
+				19F275F1B2A5383D8C1A5200 /* Qjoin.cpp */,
+				8AE465AB2A339D84C240F3B1 /* PageSolver.cpp */,
 				A2518A6D2BB9C0B800FDEAED /* Qnary.cpp */,
 				A2518A6B2BB9C0B800FDEAED /* QnaryOp.cpp */,
 				A2518A6C2BB9C0B800FDEAED /* Qop.cpp */,
@@ -158,6 +168,8 @@
 				A2518A882BB9C0FA00FDEAED /* Qcompiler.h */,
 				A2518A852BB9C0FA00FDEAED /* Qdef.h */,
 				A2518A802BB9C0F900FDEAED /* Qevaluation.h */,
+				4AB31E49668BD88031954201 /* Qjoin.h */,
+				3B7BC7B0409561AE875AF3B0 /* PageSolver.h */,
 				A2518A822BB9C0FA00FDEAED /* Qnary.h */,
 				A2518A7F2BB9C0F900FDEAED /* QnaryOp.h */,
 				A2518A842BB9C0FA00FDEAED /* Qop.h */,
@@ -194,6 +206,8 @@
 				A2518A9F2BB9C11D00FDEAED /* CircuitCompiler.h in Headers */,
 				A2518A8F2BB9C0FA00FDEAED /* Factory.h in Headers */,
 				A2518A8E2BB9C0FA00FDEAED /* Qevaluation.h in Headers */,
+				94B1B792276C34496CF2D7E9 /* Qjoin.h in Headers */,
+				B55BFBBD12B584283D6D43B2 /* PageSolver.h in Headers */,
 				A2518A932BB9C0FA00FDEAED /* Qdef.h in Headers */,
 				A2518A9E2BB9C11D00FDEAED /* Circuits.h in Headers */,
 				A2518A922BB9C0FA00FDEAED /* Qop.h in Headers */,
@@ -268,6 +282,8 @@
 				A2518A602BB9BFA100FDEAED /* CircuitCompiler.cpp in Sources */,
 				A2518A5E2BB9BFA100FDEAED /* CircuitFactory.cpp in Sources */,
 				A2518A792BB9C0B800FDEAED /* Qevaluation.cpp in Sources */,
+				2AB841EF95C6C60C1AC742A4 /* Qjoin.cpp in Sources */,
+				BD2AD3FD6DFB9FF4193BF3B3 /* PageSolver.cpp in Sources */,
 				A2518A7C2BB9C0B800FDEAED /* Qcell.cpp in Sources */,
 				A2518A752BB9C0B800FDEAED /* Qop.cpp in Sources */,
 				A2518A5F2BB9BFA100FDEAED /* Circuit.cpp in Sources */,

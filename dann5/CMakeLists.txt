@@ -19,6 +19,8 @@ set(DANN5_OPS_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/source/Qcell.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/source/QcellOps.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/source/Qevaluation.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/source/Qjoin.cpp # REVIEW: paging, step 2
+    ${CMAKE_CURRENT_SOURCE_DIR}/source/PageSolver.cpp # REVIEW: paging, step 3
     ${CMAKE_CURRENT_SOURCE_DIR}/source/Qnary.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/source/QnaryOp.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/source/Qop.cpp

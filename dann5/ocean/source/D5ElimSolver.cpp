@@ -95,11 +95,29 @@ void dann5::ocean::RegisterSolvers()
         []() { return Qsolver::Sp(new D5ElimSolver()); });
 }
 
-D5ElimSolver::D5ElimSolver()
+D5ElimSolver::D5ElimSolver(size_t capacity) // REVIEW: paging, step 3
     : mMinEnergy(numeric_limits<double>::max()), mValid(true),
-      mValidEnergy(numeric_limits<double>::max()), mWidth(0)
+      mValidEnergy(numeric_limits<double>::max()), mWidth(0),
+      mCapacity(capacity) // REVIEW: paging, step 3
 {
 }
+
+// REVIEW_START: paging, step 3
+// Measured: 96 nodes in 0.5 s, 133 nodes in 3.5 s, i.e. the time doubles
+// about every 14 nodes, as the elimination width grows with the problem
+size_t D5ElimSolver::NodesFor(double seconds)
+{
+    if (seconds <= 0) return 0;
+    double nodes = 133 + 14 * log2(seconds / 3.5);
+    if (nodes < 1) return 1;
+    return size_t(nodes);
+}
+
+string D5ElimSolver::report() const
+{
+    return "elimination width " + to_string(mWidth);
+}
+// REVIEW_END
 
 D5ElimSolver::D5ElimSolver(const Qubo& qubo)
     : D5ElimSolver()

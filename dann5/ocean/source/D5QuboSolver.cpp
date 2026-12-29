@@ -164,6 +164,29 @@ D5QuboSolver::D5QuboSolver(bool lowest)
 }
 
 // "no valid solution" signal
+// REVIEW_START: paging, step 3
+// Measured: 25 nodes in 0.6 s, 29 in 13 s, 31 in 50 s: every node doubles
+// the 2^nodes runs of an exhaustive search
+size_t D5QuboSolver::NodesFor(double seconds)
+{
+    if (seconds <= 0) return 0;
+    double nodes = double(cBudgetNodes) + log2(seconds / cBudgetSeconds);
+    if (nodes < 1) return 1;
+    return size_t(nodes);
+}
+
+size_t D5QuboSolver::capacity() const
+{   // the capacity that was set, otherwise the nodes of the time budget
+    if (mCapacity != cNoLimit) return mCapacity;
+    return NodesFor(mTimeBudget);
+}
+
+string D5QuboSolver::report() const
+{
+    return "lowest energy " + to_string(mMinEnergy);
+}
+// REVIEW_END
+
 D5QuboSolver::D5QuboSolver(const Qubo& qubo, bool lowest)
 	:QuboAnalyzer(qubo), mLowest(lowest), mMinEnergy(cMaxEnergy),
 	 mValid(true), mValidEnergy(cMaxEnergy)

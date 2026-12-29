@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 #include <cstdlib>
+#include <cstdint> // REVIEW: paging, step 3 (SIZE_MAX)
 #include <iostream>
 
 #include <Qstatement.h>
@@ -31,6 +32,12 @@ namespace dann5 {
     public:
         // Qsolver's shared pointer
         typedef shared_ptr<Qsolver> Sp;
+
+        // REVIEW_START: paging, step 3
+        // A solver without a limit on the size of the problems it takes.
+        // Never add to it: it is the biggest size there is.
+        constexpr static const size_t cNoLimit = SIZE_MAX;
+        // REVIEW_END
         
         // REVIEW_START: switching between solvers
         // Returns an active quantum solver used as a default solver
@@ -126,6 +133,33 @@ namespace dann5 {
         // that satisfies the statement. Solvers that can't tell, return true.
         // Usage: Qsolver::Active()->valid() after statement.compute()/solve()
         virtual bool valid() const { return true; };
+
+        // REVIEW_START: paging, step 3
+        // Returns the biggest quantum problem, in QUBO nodes or circuit
+        // qubits, that this solver should be given. A paged solver asks its
+        // page solver for it, so that a page always fits the solver it is
+        // sent to: an exhaustive solver is limited by the time that 2^nodes
+        // runs take, an elimination solver by its elimination width, and a
+        // quantum processor by the qubits that its topology can embed.
+        // cNoLimit, the default, means the solver takes any problem.
+        virtual size_t capacity() const { return cNoLimit; };
+
+        // Returns true when this solver can solve the given problem, which by
+        // default is a problem within its capacity. A solver whose limit is
+        // not a size overrides it, e.g. a quantum processor can only tell
+        // whether a QUBO fits by embedding it into its topology, which the
+        // Python D-Wave solver does with minorminer. A paged solver asks it
+        // once per page, before the page is solved, and splits a page that
+        // doesn't fit into smaller pages.
+        virtual bool fits(size_t nodesNo) const
+                                        { return nodesNo <= capacity(); };
+
+        // Returns what this solver has to report about its last solution(),
+        // e.g. the elimination width, the runs that passed, or the lowest
+        // energy. A paged solver keeps it for each of its pages, as a solver
+        // remembers only its last solution.
+        virtual string report() const { return ""; };
+        // REVIEW_END
 
     protected:
 
