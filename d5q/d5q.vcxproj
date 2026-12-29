@@ -166,6 +166,8 @@
     <ClInclude Include="..\dann5\qiskit\include\Circuits.h" />
     <ClInclude Include="..\dann5\qiskit\include\QiskitSolver.h" />
     <ClInclude Include="..\dann5\qiskit\include\CircuitSolver.h" />
+    <ClInclude Include="..\dann5\qiskit\include\CircuitPageSolver.h" />
+    <ClInclude Include="..\dann5\qiskit\include\D5circuitSolver.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
@@ -175,6 +177,7 @@
     <ClCompile Include="..\dann5\qiskit\source\CircuitFactory.cpp" />
     <ClCompile Include="..\dann5\qiskit\source\QiskitSolver.cpp" />
     <ClCompile Include="..\dann5\qiskit\source\CircuitSolver.cpp" />
+    <ClCompile Include="..\dann5\qiskit\source\CircuitPageSolver.cpp" />
     <ClCompile Include="..\dann5\source\Qcell.cpp" />
     <ClCompile Include="..\dann5\source\QcellOps.cpp" />
     <ClCompile Include="..\dann5\source\Qevaluation.cpp" />

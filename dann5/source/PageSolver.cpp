@@ -44,7 +44,7 @@ Qevaluations PageSolver::solution(const Qstatement& statement)
         if (smaller >= capacity)
             throw logic_error("ERROR @PageSolver: the smallest page of this"
                 " statement has " + to_string(largestAtom())
-                + " nodes, which is above the page capacity of "
+                + " " + unit() + ", which is above the page capacity of "
                 + to_string(capacity)
                 + (mRefusal.empty() ? string("") : ". " + mRefusal));
         capacity = smaller;
@@ -85,7 +85,9 @@ bool PageSolver::solvePage(size_t at)
 {
     Qpage page;
     page.nodesNo = pageNodesNo(at);
-    if (page.nodesNo == 0)
+    // REVIEW: circuit paging - what an empty page is, is the page's to say
+    //if (page.nodesNo == 0)
+    if (pageIsEmpty(at))
         return true;            // an empty page has nothing to solve
     if (!pageFits(at))
     {   // the solver of the pages tells that it cannot solve the page
@@ -133,10 +135,11 @@ string PageSolver::report() const
     size_t biggest = 0;
     for (auto& page : mPages)
         if (page.nodesNo > biggest) biggest = page.nodesNo;
+    // REVIEW: circuit paging - a page is measured in this solver's unit
     string report = to_string(mPages.size()) + " page(s) of no more than "
                     + to_string(pageCapacity() == cNoLimit
-                                ? biggest : pageCapacity()) + " nodes"
-                    + ", the biggest of " + to_string(biggest) + " nodes"
+                                ? biggest : pageCapacity()) + " " + unit()
+                    + ", the biggest of " + to_string(biggest) + " " + unit()
                     + ", joined in " + to_string(mJoin.peak())
                     + " evaluation(s)";
     if (mJoin.overflowed()) report += " (the join overflowed)";

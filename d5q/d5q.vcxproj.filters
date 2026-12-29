@@ -90,6 +90,12 @@
     <ClInclude Include="..\dann5\qiskit\include\CircuitSolver.h">
       <Filter>Header Files\dann5\qiskit</Filter>
     </ClInclude>
+    <ClInclude Include="..\dann5\qiskit\include\CircuitPageSolver.h">
+      <Filter>Header Files\dann5\qiskit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\dann5\qiskit\include\D5circuitSolver.h">
+      <Filter>Header Files\dann5\qiskit</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="d5q_main.cpp">
@@ -138,6 +144,9 @@
       <Filter>Source Files\dann5\qiskit</Filter>
     </ClCompile>
     <ClCompile Include="..\dann5\qiskit\source\CircuitSolver.cpp">
+      <Filter>Source Files\dann5\qiskit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\dann5\qiskit\source\CircuitPageSolver.cpp">
       <Filter>Source Files\dann5\qiskit</Filter>
     </ClCompile>
   </ItemGroup>

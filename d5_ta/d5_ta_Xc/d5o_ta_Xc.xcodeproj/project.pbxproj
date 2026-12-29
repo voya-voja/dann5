@@ -54,6 +54,7 @@
 		A25189852BB9B4FC00FDEAED /* CircuitCompiler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189812BB9B4FC00FDEAED /* CircuitCompiler.cpp */; };
 		A25189862BB9B4FC00FDEAED /* QiskitSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189822BB9B4FC00FDEAED /* QiskitSolver.cpp */; };
 		09090556F8EE2D52D6E8DAA4 /* CircuitSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 49FFB014A3D3C753ED9C7EC3 /* CircuitSolver.cpp */; };
+		BE454F1D9709D87443A93711 /* CircuitPageSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B22C361152E725ABDB3E3BCF /* CircuitPageSolver.cpp */; };
 		A251898D2BB9B51500FDEAED /* DwaveSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189872BB9B51500FDEAED /* DwaveSolver.cpp */; };
 		A251898E2BB9B51500FDEAED /* Qubo.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189882BB9B51500FDEAED /* Qubo.cpp */; };
 		A251898F2BB9B51500FDEAED /* QuboAnalyzer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A25189892BB9B51500FDEAED /* QuboAnalyzer.cpp */; };
@@ -177,6 +178,7 @@
 		A25189812BB9B4FC00FDEAED /* CircuitCompiler.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = CircuitCompiler.cpp; path = ../../dann5/qiskit/source/CircuitCompiler.cpp; sourceTree = "<group>"; };
 		A25189822BB9B4FC00FDEAED /* QiskitSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QiskitSolver.cpp; path = ../../dann5/qiskit/source/QiskitSolver.cpp; sourceTree = "<group>"; };
 		49FFB014A3D3C753ED9C7EC3 /* CircuitSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = CircuitSolver.cpp; path = ../../dann5/qiskit/source/CircuitSolver.cpp; sourceTree = "<group>"; };
+		B22C361152E725ABDB3E3BCF /* CircuitPageSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = CircuitPageSolver.cpp; path = ../../dann5/qiskit/source/CircuitPageSolver.cpp; sourceTree = "<group>"; };
 		A25189872BB9B51500FDEAED /* DwaveSolver.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = DwaveSolver.cpp; path = ../../dann5/ocean/source/DwaveSolver.cpp; sourceTree = "<group>"; };
 		A25189882BB9B51500FDEAED /* Qubo.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Qubo.cpp; path = ../../dann5/ocean/source/Qubo.cpp; sourceTree = "<group>"; };
 		A25189892BB9B51500FDEAED /* QuboAnalyzer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QuboAnalyzer.cpp; path = ../../dann5/ocean/source/QuboAnalyzer.cpp; sourceTree = "<group>"; };
@@ -187,6 +189,8 @@
 		A251898C2BB9B51500FDEAED /* QuboCompiler.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = QuboCompiler.cpp; path = ../../dann5/ocean/source/QuboCompiler.cpp; sourceTree = "<group>"; };
 		A25189942BB9B55400FDEAED /* QiskitSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = QiskitSolver.h; path = ../../dann5/qiskit/include/QiskitSolver.h; sourceTree = "<group>"; };
 		D53EBE1694F771A4E2AFDC27 /* CircuitSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CircuitSolver.h; path = ../../dann5/qiskit/include/CircuitSolver.h; sourceTree = "<group>"; };
+		88090F18ED4AD9C79B1B25DF /* D5circuitSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = D5circuitSolver.h; path = ../../dann5/qiskit/include/D5circuitSolver.h; sourceTree = "<group>"; };
+		C11F5C43EF9AAA41B7D71969 /* CircuitPageSolver.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CircuitPageSolver.h; path = ../../dann5/qiskit/include/CircuitPageSolver.h; sourceTree = "<group>"; };
 		A25189952BB9B55400FDEAED /* Circuits.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Circuits.h; path = ../../dann5/qiskit/include/Circuits.h; sourceTree = "<group>"; };
 		A25189962BB9B55400FDEAED /* CircuitCompiler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = CircuitCompiler.h; path = ../../dann5/qiskit/include/CircuitCompiler.h; sourceTree = "<group>"; };
 		A25189972BB9B56A00FDEAED /* QuboCompiler.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = QuboCompiler.h; path = ../../dann5/ocean/include/QuboCompiler.h; sourceTree = "<group>"; };
@@ -368,6 +372,8 @@
 				A25189952BB9B55400FDEAED /* Circuits.h */,
 				A25189942BB9B55400FDEAED /* QiskitSolver.h */,
 				D53EBE1694F771A4E2AFDC27 /* CircuitSolver.h */,
+				88090F18ED4AD9C79B1B25DF /* D5circuitSolver.h */,
+				C11F5C43EF9AAA41B7D71969 /* CircuitPageSolver.h */,
 			);
 			name = qiskit;
 			sourceTree = "<group>";
@@ -395,6 +401,7 @@
 				A251897F2BB9B4FC00FDEAED /* CircuitFactory.cpp */,
 				A25189822BB9B4FC00FDEAED /* QiskitSolver.cpp */,
 				49FFB014A3D3C753ED9C7EC3 /* CircuitSolver.cpp */,
+				B22C361152E725ABDB3E3BCF /* CircuitPageSolver.cpp */,
 			);
 			name = qiskit;
 			sourceTree = "<group>";
@@ -493,6 +500,7 @@
 				A251897C2BB9B4CF00FDEAED /* Qcell.cpp in Sources */,
 				A25189862BB9B4FC00FDEAED /* QiskitSolver.cpp in Sources */,
 				09090556F8EE2D52D6E8DAA4 /* CircuitSolver.cpp in Sources */,
+				BE454F1D9709D87443A93711 /* CircuitPageSolver.cpp in Sources */,
 				A251896E2BB9B4CF00FDEAED /* QcellOps.cpp in Sources */,
 				A251896F2BB9B4CF00FDEAED /* QlogicCompiler.cpp in Sources */,
 				A25189642BB9B4CF00FDEAED /* Qop.cpp in Sources */,

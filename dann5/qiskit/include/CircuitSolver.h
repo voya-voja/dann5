@@ -38,6 +38,7 @@
 
 #include <Qsolver.h>
 #include <Circuits.h>
+#include <D5circuitSolver.h>   // REVIEW: circuit paging
 
 #include <vector>
 
@@ -45,7 +46,13 @@ namespace dann5 {
     namespace qiskit {
         // A local solver of dann5 circuits, and the superclass of the
         // solvers that run dann5 circuits elsewhere (QiskitSolver)
-        class CircuitSolver : public Qsolver
+        // REVIEW_START: circuit paging
+        // D5circuitSolver is the interface of everything that solves a dann5
+        // circuit, so that a circuit page solver can be given any of them as
+        // the solver of its pages without being one of them itself.
+        //class CircuitSolver : public Qsolver
+        class CircuitSolver : public Qsolver, public D5circuitSolver
+        // REVIEW_END
         {
         public:
             // a shared pointer to a circuit solver
@@ -66,6 +73,44 @@ namespace dann5 {
             // The largest number of qubits in superposition solve() runs:
             // 2^30 classical runs
             static const size_t cMaxSuperposed = 30;
+
+            // REVIEW_START: circuit paging
+            // A circuit of k qubits in superposition is run 2^k times, so
+            // what limits this solver is the time a circuit takes, and its
+            // capacity is the qubits in superposition that fit into its time
+            // budget.
+            //
+            // Measured, r = a + b of growing width: 2^18 runs of a 205-gate
+            // circuit take about 1.9 s, 2^20 of a 228-gate one about 9.6 s
+            // and 2^22 of a 251-gate one about 41 s, i.e. every qubit in
+            // superposition doubles the time. So
+            //      qubits = cBudgetQubits + log2(seconds / cBudgetSeconds)
+            // The constants are a measurement, not a law: a machine twice as
+            // fast gets one qubit more into the same time. The "Capacity"
+            // section of the paging unit test prints this machine's curve,
+            // so that they can be measured again.
+            constexpr static const size_t cBudgetQubits = 20;
+            constexpr static const double cBudgetSeconds = 10;
+
+            // The qubits in superposition this solver gets through in the
+            // given time, at most cMaxSuperposed
+            static size_t QubitsFor(double seconds);
+
+            // The time budget of a circuit, in seconds; 15 s by default
+            double timeBudget() const { return mTimeBudget; };
+            void timeBudget(double seconds)
+                        { mTimeBudget = seconds; mCapacity = cNoLimit; };
+
+            // The biggest circuit this solver takes, in qubits in
+            // superposition (D5circuit::superposedNo()): the qubits of its
+            // time budget, unless a capacity was set
+            virtual size_t capacity() const;
+            void capacity(size_t qubitsNo) { mCapacity = qubitsNo; };
+
+            // Reports the runs of the last local solve() and how many of
+            // them satisfied the statement
+            virtual string report() const;
+            // REVIEW_END
 
             // Default constructor. The lowest flag is kept for QiskitSolver:
             // a solver that returns energies can return only the lowest.
@@ -137,6 +182,10 @@ namespace dann5 {
             size_t          mRuns;      // runs of the last local solve()
             size_t          mPassed;    // runs whose check bits were all 1
             D5circuit       mCircuit;   // the circuit being solved
+            // REVIEW_START: circuit paging
+            double          mTimeBudget = 15;     // seconds per circuit
+            size_t          mCapacity = cNoLimit; // set, or from the budget
+            // REVIEW_END
         };
     };
 };

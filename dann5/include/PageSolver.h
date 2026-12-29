@@ -134,6 +134,19 @@ namespace dann5 {
         virtual size_t pageNodesNo(size_t at) const = 0;
         virtual size_t pageBranchesNo(size_t at) const = 0;
 
+        // REVIEW_START: circuit paging
+        // Returns true when a page has nothing to solve. A page of no nodes
+        // is empty, unless a derived class measures a page by something
+        // that can be 0 while the page still constrains its variables: a
+        // circuit page of no qubits in superposition has one run, and that
+        // run either satisfies its part of the statement or doesn't.
+        virtual bool pageIsEmpty(size_t at) const
+                                        { return pageNodesNo(at) == 0; };
+
+        // Returns what a page is measured in, for report()
+        virtual string unit() const { return "nodes"; };
+        // REVIEW_END
+
         // Returns true when the solver of the pages can solve the page
         virtual bool pageFits(size_t at) const = 0;
 

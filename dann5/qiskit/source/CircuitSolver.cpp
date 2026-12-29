@@ -9,6 +9,7 @@
 #include <Qstatement.h>
 #include <CircuitCompiler.h>
 
+#include <cmath>    // REVIEW: circuit paging
 #include <map>
 #include <stdexcept>
 #include <string>
@@ -57,6 +58,28 @@ CircuitSolver::CircuitSolver(bool lowest)
 CircuitSolver::~CircuitSolver()
 {
 }
+
+// REVIEW_START: circuit paging
+size_t CircuitSolver::QubitsFor(double seconds)
+{
+    if (seconds <= 0) return 0;
+    double qubits = double(cBudgetQubits) + log2(seconds / cBudgetSeconds);
+    if (qubits < 1) return 1;
+    if (qubits > double(cMaxSuperposed)) return cMaxSuperposed;
+    return size_t(qubits);
+}
+
+size_t CircuitSolver::capacity() const
+{   // the capacity that was set, otherwise the qubits of the time budget
+    if (mCapacity != cNoLimit) return mCapacity;
+    return QubitsFor(mTimeBudget);
+}
+
+string CircuitSolver::report() const
+{
+    return to_string(mPassed) + " of " + to_string(mRuns) + " runs passed";
+}
+// REVIEW_END
 
 Qevaluations CircuitSolver::solution(const Qstatement& statement)
 {

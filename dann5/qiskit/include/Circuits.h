@@ -13,6 +13,7 @@
 
 #include <utility>
 #include <map>
+#include <set>      // REVIEW: circuit paging
 #include <vector>
 #include <iostream>
 
@@ -841,6 +842,15 @@ namespace dann5 {
             // number of logical quantum nodes required for this circuit
             size_t nodesNo() const;
 
+            // REVIEW_START: circuit paging
+            // The number of the circuit's qubits in superposition, i.e. of
+            // its free inputs: initialize() puts an h on each of them, and a
+            // solver runs the circuit once per value of all of them, so this
+            // and not nodesNo() is what a circuit costs to solve, and what a
+            // solver's capacity limits.
+            size_t superposedNo() const;
+            // REVIEW_END
+
             // Initialization instructions for qubits in the init list are added
             // at the begining of instructions list
             void initialize();
@@ -876,6 +886,20 @@ namespace dann5 {
 
             // Returns the circuit's check bits
             const Qubits& checks() const { return mChecks; };
+            // REVIEW_END
+
+            // REVIEW_START: circuit paging
+            // Returns true when the name is a helper qubit's, i.e. a qubit
+            // the compiler added for a check. A helper is numbered as the
+            // circuit it is in counts its helpers, so the same name means
+            // different qubits in two pages of a statement: the pages of a
+            // paged solution join on their variables, not on their helpers.
+            static bool IsHelper(const string& name)
+                            { return !name.empty() && name[0] == '?'; };
+
+            // Returns the names of the circuit's variables, i.e. of its
+            // operands but its helpers, as a solution's samples name them
+            set<string> variables() const;
             // REVIEW_END
 
             // Resets a circuit into initial state

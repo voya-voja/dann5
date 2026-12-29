@@ -35,6 +35,11 @@
 #include <QuboAnalyzer.h>
 #include <Qsolver.h>
 #include <D5ElimSolver.h>
+// REVIEW_START: circuit paging
+#include <CircuitCompiler.h>
+#include <CircuitSolver.h>
+#include <CircuitPageSolver.h>
+// REVIEW_END
 
 #include <algorithm>
 #include <stdexcept>
@@ -43,6 +48,7 @@
 using namespace dann5test;
 using namespace dann5;
 using namespace dann5::ocean;
+using namespace dann5::qiskit;  // REVIEW: circuit paging
 
 namespace
 {
@@ -144,6 +150,86 @@ namespace
             << (lines(wholeSolutions) == lines(pagedSolutions) ? "yes" : "NO")
             << endl;
     }
+
+    // REVIEW_START: circuit paging
+    // Returns a page of a circuit page solver as a dann5 circuit
+    const D5circuit& page(const Circuits& pages, size_t at)
+    {
+        return *dynamic_cast<const D5circuit*>(pages[at].get());
+    }
+
+    // Compiles a statement into circuit pages of no more than maxSuperposed
+    // qubits in superposition and reports the pages
+    void showCircuitPages(ostream& out, const Qstatement& statement,
+                          size_t maxSuperposed)
+    {
+        CircuitCompiler wholeCompiler;
+        statement.compile(wholeCompiler);
+        const D5circuit& whole = wholeCompiler.circuit();
+        CircuitsCompiler compiler(maxSuperposed);
+        statement.compile(compiler);
+        const Circuits& pages = compiler.circuits();
+        out << statement.toString() << endl
+            << " the whole statement: " << whole.nodesNo() << " qubits, "
+            << whole.superposedNo() << " of them in superposition & "
+            << whole.instructions().size() << " gates" << endl
+            << " no more than " << maxSuperposed
+            << " qubits in superposition per page: " << pages.size()
+            << " page(s)" << endl;
+        for (size_t at = 0; at < pages.size(); at++)
+        {
+            const D5circuit& circuit = page(pages, at);
+            out << "  page " << at << ": " << circuit.superposedNo()
+                << " of " << circuit.nodesNo() << " qubits in superposition & "
+                << circuit.instructions().size() << " gates, shares "
+                << compiler.interfaces()[at].size()
+                << " variable(s) with the pages before it" << endl;
+        }
+        out << " the biggest atom puts " << compiler.largestAtom()
+            << " qubits in superposition, so " << compiler.largestAtom()
+            << " is the smallest page this statement can be split into"
+            << endl;
+    }
+
+    // Solves a statement as one circuit and as circuit pages, and compares
+    // the solutions of the variables in the binder
+    void compareCircuits(ostream& out, Qstatement& statement, Qbinder& binder,
+                         size_t maxSuperposed)
+    {
+        out << statement.toString() << endl;
+        CircuitCompiler wholeCompiler;
+        statement.compile(wholeCompiler);
+        const D5circuit& whole = wholeCompiler.circuit();
+        CircuitSolver solver(false);
+        Qevaluations wholeEvltns = solver.solution(whole);
+        binder.reset();
+        binder.add(wholeEvltns);
+        string wholeSolutions = binder.solutions();
+        out << " the whole statement, " << whole.superposedNo()
+            << " qubits in superposition, i.e. " << solver.runs()
+            << " runs:" << endl << wholeSolutions;
+
+        CircuitPageSolver paged(
+            D5circuitSolver::Sp(new CircuitSolver(false)), maxSuperposed);
+        Qevaluations pagedEvltns = paged.solution(statement);
+        binder.reset();
+        binder.add(pagedEvltns);
+        string pagedSolutions = binder.solutions();
+        size_t runs = 0;
+        for (const Qpage& p : paged.pages())
+            runs += size_t(1) << p.nodesNo;
+        out << " in " << paged.pages().size()
+            << " page(s) of no more than " << maxSuperposed
+            << " qubits in superposition, i.e. " << runs
+            << " runs, joined in " << paged.join().peak()
+            << " evaluations at most:" << endl << pagedSolutions;
+
+        // the solutions are sets: the pages can find them in another order
+        out << " same solutions: "
+            << (lines(wholeSolutions) == lines(pagedSolutions) ? "yes" : "NO")
+            << endl;
+    }
+    // REVIEW_END
 };
 
 namespace dann5test
@@ -188,6 +274,25 @@ namespace dann5test
         virtual string title() const { return "What a page is made of"; };
         virtual void operator()(ostream& out);
     };
+
+    // REVIEW_START: circuit paging
+    // Splitting a statement into circuit pages
+    class CircuitSplitUTest : public UTestSection
+    {
+    public:
+        virtual string title() const { return "Paging a circuit"; };
+        virtual void operator()(ostream& out);
+    };
+
+    // Solving a circuit page by page gives the same solutions
+    class CircuitPagedSolvingUTest : public UTestSection
+    {
+    public:
+        virtual string title() const
+                        { return "Paged circuit solving vs. the whole circuit"; };
+        virtual void operator()(ostream& out);
+    };
+    // REVIEW_END
 
     // What paging cannot do
     class PagingLimitsUTest : public UTestSection
@@ -570,6 +675,102 @@ void PagingLimitsUTest::operator()(ostream& out)
     }
 }
 
+// REVIEW_START: circuit paging
+void CircuitSplitUTest::operator()(ostream& out)
+{
+    out << "A dann5 circuit is paged the same way a QUBO is, but a page is"
+        << endl << "measured by the qubits it puts in superposition: a circuit"
+        << endl << "of k of them is run 2^k times, whatever else is in it."
+        << endl << "A page's qubits in superposition are its own free inputs"
+        << endl << "and the variables it shares with the pages before it,"
+        << endl << "which it takes as free inputs of its own." << endl
+        << endl << "A page is compiled by one CircuitCompiler, which is given"
+        << endl << "the page's cells one after another: a circuit is an"
+        << endl << "ordered list of instructions on its own qubit registers,"
+        << endl << "so the circuits of two cells cannot be added together the"
+        << endl << "way the QUBOs of two cells can, and a cell is the only"
+        << endl << "granularity a circuit has." << endl << endl;
+
+    Qop::ResetIds();
+    {
+        Qbit a("a"), b("b"), r("r");
+        Qassign<Qbit> andOp = r = a & b;
+        out << "A single Q bit operation is one atom, i.e. one page:" << endl;
+        showCircuitPages(out, andOp, 4);
+    }
+    out << endl;
+    Qop::ResetIds();
+    {
+        Qwhole x(3, "x"), y(3, "y"), z(4, "z");
+        Qassign<Qwhole> sum = z = x + y;
+        out << "A sum, where every atom is one Q bit of the addition:" << endl;
+        showCircuitPages(out, sum, 4);
+    }
+    out << endl;
+    Qop::ResetIds();
+    {
+        Qwhole a(3, "a"), b(3, "b"), p("p", 21);
+        Qassign<Qwhole> product = p = a * b;
+        out << "A product, whose atoms are the columns of a long"
+            << endl << "multiplication:" << endl;
+        showCircuitPages(out, product, 5);
+    }
+}
+
+void CircuitPagedSolvingUTest::operator()(ostream& out)
+{
+    out << "A circuit page is run on its own, and the runs of the pages that"
+        << endl << "satisfy their part of the statement are joined: two of"
+        << endl << "them join when they give the same value to every variable"
+        << endl << "their pages share. A page's helper qubits are left out of"
+        << endl << "the join: the compiler numbers them as the circuit it"
+        << endl << "builds counts them, so the same name means different"
+        << endl << "qubits in two pages." << endl
+        << endl << "Here both ways of solving use CircuitSolver, so the"
+        << endl << "section compares the two ways of solving and not two"
+        << endl << "solvers. Paging trades one run of 2^k for a few runs of"
+        << endl << "2^(a page's qubits in superposition), which is what a"
+        << endl << "quantum processor of a limited number of qubits needs."
+        << endl << endl;
+
+    Qop::ResetIds();
+    {
+        Qwhole x(2, "x"), y(2, "y"), z(3, "z");
+        Qassign<Qwhole> sum = z = x + y;
+        Qbinder binder; binder = x, y, z;
+        compareCircuits(out, sum, binder, 3);
+    }
+    out << endl;
+    Qop::ResetIds();
+    {
+        Qwhole a(2, "a"), b(2, "b"), p("p", 6);
+        Qassign<Qwhole> product = p = a * b;
+        Qbinder binder; binder = a, b;
+        out << "The factors of 6:" << endl;
+        compareCircuits(out, product, binder, 4);
+    }
+    out << endl;
+    Qop::ResetIds();
+    {
+        Qwhole a(3, "a"), b(3, "b"), p("p", 21);
+        Qassign<Qwhole> product = p = a * b;
+        Qbinder binder; binder = a, b;
+        out << "The factors of 21:" << endl;
+        compareCircuits(out, product, binder, 5);
+    }
+    out << endl;
+    Qop::ResetIds();
+    {
+        Qwhole a(2, "a"), b(2, "b"), p("p", 6);
+        Qassign<Qwhole> product = p = a * b;
+        CircuitPageSolver solver(
+            D5circuitSolver::Sp(new CircuitSolver(false)), 4);
+        solver.solution(product);
+        out << "What the page solver reports:" << endl << solver.report();
+    }
+}
+// REVIEW_END
+
 UTestPaging::UTestPaging()
 {
     add(make_shared<SplitUTest>());
@@ -577,6 +778,10 @@ UTestPaging::UTestPaging()
     add(make_shared<JoinUTest>());
     add(make_shared<PageSolverUTest>());
     add(make_shared<GranularityUTest>());
+    // REVIEW_START: circuit paging
+    add(make_shared<CircuitSplitUTest>());
+    add(make_shared<CircuitPagedSolvingUTest>());
+    // REVIEW_END
     add(make_shared<PagingLimitsUTest>());
 }
 // REVIEW_END

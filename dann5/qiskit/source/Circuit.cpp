@@ -1074,6 +1074,34 @@ void D5circuit::measure()
     }
 }
 
+// REVIEW_START: circuit paging
+size_t D5circuit::superposedNo() const
+{
+    size_t superposed = 0;
+    for (auto operand : mInitOperands)
+        if (operand.second.second == cSuperposition) superposed++;
+    return superposed;
+}
+
+set<string> D5circuit::variables() const
+{   // a register of one qubit is named by the dann5 Q cell it holds, e.g. x0
+    // or _&4, and a register of more by that name and the qubit's position,
+    // e.g. r[1], the way CircuitSolver names a measured qubit in a sample
+    set<string> names;
+    for (auto operand : operands())
+    {
+        const Qubit& qubit = operand.second.first;
+        const string& name = qubit.first.second;
+        if (IsHelper(name)) continue;
+        if (qubit.first.first <= 1)
+            names.insert(name);
+        else
+            names.insert(name + "[" + to_string(qubit.second) + "]");
+    }
+    return names;
+}
+// REVIEW_END
+
 size_t D5circuit::nodesNo() const
 {
     size_t noNodes = 0;

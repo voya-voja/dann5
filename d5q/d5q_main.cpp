@@ -11,6 +11,11 @@
 #include <CircuitCompiler.h>
 #include <CircuitSolver.h> // REVIEW: local circuit solver
 #include <QiskitSolver.h>
+// REVIEW_START: circuit paging
+#include <D5circuitSolver.h>
+#include <CircuitPageSolver.h>
+#include <PageSolver.h>
+// REVIEW_END
 
 #include <pybind11/stl.h>
 
@@ -229,6 +234,15 @@ PYBIND11_MODULE(d5q, m) {
 			R"pbdoc(Returns the circuit's check bits: a run satisfies the statement
 					if all its check bits are 1.)pbdoc")
 		// REVIEW_END
+		// REVIEW_START: circuit paging
+		.def("superposedNo", &D5circuit::superposedNo,
+			R"pbdoc(The number of the circuit's qubits in superposition, i.e. of its free
+					inputs: a solver runs the circuit once per value of all of them, so
+					this and not nodesNo() is what a circuit costs to solve.)pbdoc")
+		.def("variables", &D5circuit::variables,
+			R"pbdoc(The names of the circuit's variables, i.e. of its operands but its
+					helpers, as a solution's samples name them.)pbdoc")
+		// REVIEW_END
 		.def("nodesNo", &D5circuit::nodesNo,
 			R"pbdoc(Number of logical quantum nodes required for this circuit.)pbdoc")
 		.def("reset", &D5circuit::reset,
@@ -259,9 +273,52 @@ PYBIND11_MODULE(d5q, m) {
 		.def("stage", static_cast<void (CircuitCompiler::*)(CircuitCompiler::Stage)>(&CircuitCompiler::stage),
 			"Changes finalized status mode and resets the compiler object");
 
+	// REVIEW_START: circuit paging
+	/*--- CircuitCompiler.h: CircuitsCompiler definitions ---*/
+	py::class_<CircuitsCompiler, Qcompiler>(m, "CircuitsCompiler",
+		R"pbdoc( A specialization of quantum operation compiler that splits a
+				 statement into pages, i.e. dann5 circuits of no more than a
+				 given number of qubits in superposition. A circuit of k of
+				 them is run 2^k times, whatever else is in it, so that is
+				 what a page costs.)pbdoc")
+
+		.def(py::init<size_t>(), py::arg("maxSuperposed"))
+
+		.def("compile", static_cast<void (CircuitsCompiler::*)(const Qop&)>
+											(&CircuitsCompiler::compile),
+			"Splits a quantum operation into circuit pages")
+		.def("circuits", &CircuitsCompiler::circuits, "Returns the pages")
+		.def("maxSuperposed", static_cast<size_t (CircuitsCompiler::*)() const>
+											(&CircuitsCompiler::maxSuperposed),
+			"Returns the maximal number of qubits in superposition per page")
+		.def("maxSuperposed", static_cast<void (CircuitsCompiler::*)(size_t)>
+											(&CircuitsCompiler::maxSuperposed),
+			"Changes the maximal number of qubits in superposition per page")
+		.def("largestAtom", &CircuitsCompiler::largestAtom,
+			R"pbdoc(Returns the qubits in superposition of the biggest atom, i.e. the
+					smallest page this statement can be split into.)pbdoc")
+		.def("interfaces", &CircuitsCompiler::interfaces,
+			"Returns, per page, the variables it shares with the pages before it")
+		.def("pagesNodes", &CircuitsCompiler::pagesNodes,
+			"Returns the variables of each page")
+		.def("reset", &CircuitsCompiler::reset,
+			"Resets the compiler into its initial state");
+
+	/*--- D5circuitSolver.h definitions ---*/
+	py::class_<D5circuitSolver, D5circuitSolver::Sp>(m, "D5circuitSolver",
+		R"pbdoc( An interface of a solver of a dann5 circuit, i.e. of a
+				 compiled quantum statement or of one page of it.
+				 CircuitSolver and the QiskitSolver subclasses implement
+				 it.)pbdoc");
+	// REVIEW_END
+
 	// REVIEW_START: local circuit solver
 	/*--- CircuitSolver.h definitions ---*/
-	py::class_<CircuitSolver, CircuitSolver::Sp, Qsolver> circuitSolver(m,
+	// REVIEW: circuit paging - D5circuitSolver is a base, so that a circuit
+	// solver can be given to CircuitPageSolver as the solver of its pages
+	//py::class_<CircuitSolver, CircuitSolver::Sp, Qsolver> circuitSolver(m,
+	py::class_<CircuitSolver, CircuitSolver::Sp, Qsolver, D5circuitSolver>
+																circuitSolver(m,
 		"CircuitSolver", R"pbdoc( A local solver of dann5 circuits. It runs the circuit's 2^k
 							classical runs, one for each value of its k qubits in
 							superposition: exact and complete results, in the same order
@@ -315,7 +372,56 @@ PYBIND11_MODULE(d5q, m) {
 			R"pbdoc(Resets evaluated solutions, counts and the corresponding circuit.)pbdoc")
 		.def("solve", &CircuitSolver::solve,
 			R"pbdoc(Runs the circuit's 2^k classical runs and sets solution() and
-					counts().)pbdoc");
+					counts().)pbdoc")
+		// REVIEW_START: circuit paging
+		.def_static("QubitsFor", &CircuitSolver::QubitsFor,
+			py::arg("seconds"),
+			"The qubits in superposition this solver gets through in the given time")
+		.def("timeBudget", static_cast<double (CircuitSolver::*)() const>
+											(&CircuitSolver::timeBudget),
+			"Returns the time budget of a circuit, in seconds")
+		.def("timeBudget", static_cast<void (CircuitSolver::*)(double)>
+											(&CircuitSolver::timeBudget),
+			"Sets the time budget of a circuit, in seconds")
+		.def("capacity", static_cast<size_t (CircuitSolver::*)() const>
+											(&CircuitSolver::capacity),
+			R"pbdoc(The biggest circuit this solver takes, in qubits in superposition.)pbdoc")
+		.def("capacity", static_cast<void (CircuitSolver::*)(size_t)>
+											(&CircuitSolver::capacity),
+			"Sets the biggest circuit this solver takes, in qubits in superposition")
+		// REVIEW_END
+		;
+	// REVIEW_END
+
+	// REVIEW_START: circuit paging
+	/*--- CircuitPageSolver.h definitions ---*/
+	py::class_<CircuitPageSolver, CircuitPageSolver::Sp, PageSolver,
+			   D5circuitSolver>(m, "CircuitPageSolver",
+		R"pbdoc( Solves a quantum statement whose circuit doesn't fit a
+				 solver, by splitting the circuit into pages and joining the
+				 solutions of the pages. The solver of the pages is given to
+				 it, and says how big a page may be through its capacity()
+				 and fits(). A page is measured by the qubits it puts in
+				 superposition.)pbdoc")
+
+		.def(py::init<D5circuitSolver::Sp, size_t>(),
+			py::arg("pageSolver"),
+			py::arg("capacity") = Qsolver::cNoLimit)
+
+		.def("solution", static_cast<Qevaluations (CircuitPageSolver::*)
+							(const Qstatement&)>(&CircuitPageSolver::solution),
+			"Returns the solutions of a quantum statement, solved page by page")
+		.def("solution", static_cast<Qevaluations (CircuitPageSolver::*)
+							(const D5circuit&)>(&CircuitPageSolver::solution),
+			R"pbdoc(Returns the solutions of a dann5 circuit. A circuit has no cells to
+					split into pages, so it is solved as one page: compile a quantum
+					statement to page it.)pbdoc")
+		.def("pageCapacity", &CircuitPageSolver::pageCapacity,
+			"Returns the biggest page this solver gives to the solver of its pages")
+		.def("solver", &CircuitPageSolver::solver,
+			"Returns the solver of the pages, so its own accessors stay reachable")
+		.def("circuits", &CircuitPageSolver::circuits,
+			"Returns the pages the last statement was split into");
 	// REVIEW_END
 
 	/*--- QiskitSolver.h definitions ---*/

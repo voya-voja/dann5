@@ -199,26 +199,116 @@ void CircuitCompiler::compile(const QnaryOp* pOp)
 }
 
 /**** Circuits Compiler ****/
+// REVIEW_START: circuit paging
+// The compiled operation is split into pages, i.e. sub-circuits, of no more
+// than maxNoNodes() nodes. An atom, i.e. a Q cell operation with the
+// circuits of its nested operations, is never split.
+//
+// A page is compiled by one CircuitCompiler, which is given the page's cells
+// one after another: a circuit is an ordered list of instructions on its own
+// qubit registers, so the circuits of two cells cannot be added together the
+// way the QUBOs of two cells can. The page is finalized, i.e. gets its
+// initialization and its measurements, when it is added to the list.
+//
+// The earlier version compiled every cell into a circuit of its own, kept
+// only the last of them, and pushed that one circuit whenever the running
+// node count passed the maximum: the pages were single cells, most of the
+// statement was lost, and a statement that is a single Q cell operation
+// threw a bad_cast.
+//void CircuitsCompiler::compile(const Qop& op)
+//{
+//    const QnaryOp& naryOp = dynamic_cast<const QnaryOp&>(op);
+//    size_t size = op.noqbs();
+//    size_t nodeCnt = 0;
+//    Circuit::Sp pCircuit;
+//    for (size_t at = 0; at < size; at++)
+//    {
+//        CircuitCompiler compiler;
+//        compiler.compile(*dynamic_pointer_cast<QcellOp>(naryOp[at]));
+//        D5circuit& circuit = compiler.circuit();
+//        size_t ndsNo = circuit.nodesNo();
+//        nodeCnt += ndsNo;
+//        pCircuit = Circuit::Sp(new D5circuit(circuit));
+//        if (nodeCnt > mMaxNoNodes)
+//        {
+//            mCircuits.push_back(pCircuit);
+//            nodeCnt = ndsNo;
+//        }
+//
+//    }
+//    mCircuits.push_back(pCircuit);
+//}
 void CircuitsCompiler::compile(const Qop& op)
 {
-    const QnaryOp& naryOp = dynamic_cast<const QnaryOp&>(op);
-    size_t size = op.noqbs();
-    size_t nodeCnt = 0;
-    Circuit::Sp pCircuit;
+    const QcellOp* pCellOp = dynamic_cast<const QcellOp*>(&op);
+    if (pCellOp != nullptr)
+    {   // a single Q cell operation is one atom, i.e. one page
+        add(*pCellOp);
+        flush();
+        return;
+    }
+    const QnaryOp* pNaryOp = dynamic_cast<const QnaryOp*>(&op);
+    if (pNaryOp == nullptr)
+        throw logic_error(string("ERROR @CircuitsCompiler: '")
+                + typeid(op).name() + "' unknown operation to be compiled!");
+    const Qcells& logic = pNaryOp->cells();
+    size_t size = pNaryOp->noqbs();
+    if (size > logic.size()) size = logic.size();
     for (size_t at = 0; at < size; at++)
     {
-        CircuitCompiler compiler;
-        compiler.compile(*dynamic_pointer_cast<QcellOp>(naryOp[at]));
-        D5circuit& circuit = compiler.circuit();
-        size_t ndsNo = circuit.nodesNo();
-        nodeCnt += ndsNo;
-        pCircuit = Circuit::Sp(new D5circuit(circuit));
-        if (nodeCnt > mMaxNoNodes)
-        {
-            mCircuits.push_back(pCircuit);
-            nodeCnt = ndsNo;
-        }
-             
+        QcellOp::Sp pCellOp = dynamic_pointer_cast<QcellOp>(logic[at]);
+        if (pCellOp == nullptr)
+            continue;   // a cell without an operation has nothing to compile
+        add(*pCellOp);
     }
-    mCircuits.push_back(pCircuit);
+    flush();
 }
+
+void CircuitsCompiler::add(const QcellOp& cellOp)
+{
+    CircuitCompiler atom;           // the cell on its own: the atom's size
+    cellOp.compile(atom);
+    // a null operation and a carry declare their registers but add no
+    // instruction of their own: they are not an atom, and a page of them
+    // alone would be a circuit with nothing to run
+    if (atom.compiled().instructions().size() == 0)
+        return;
+    size_t atomSuperposed = atom.compiled().superposedNo();
+    if (atomSuperposed > mLargestAtom)
+        mLargestAtom = atomSuperposed;
+    if (!mPageEmpty)
+    {   // the page's free inputs and the atom's free inputs overlap, so the
+        // qubits in superposition of the page with the atom in it decide
+        // whether the atom still fits
+        CircuitCompiler merged(mPage);
+        cellOp.compile(merged);
+        if (merged.compiled().superposedNo() <= mMaxSuperposed)
+        {
+            mPage = merged;
+            return;
+        }
+        flush();
+    }
+    cellOp.compile(mPage);
+    mPageEmpty = false;
+}
+
+void CircuitsCompiler::flush()
+{
+    if (mPageEmpty)
+        return;     // nothing has been added since the last page
+    Qnames pageNodes = mPage.compiled().variables();
+    // circuit() finalizes the page: its inputs in superposition get an h,
+    // its known 1s an x, and all its operands a measurement
+    mCircuits.push_back(Circuit::Sp(new D5circuit(mPage.circuit())));
+    mPagesNodes.push_back(pageNodes);
+    Qnames shared;
+    for (auto& node : pageNodes)
+        if (mSeenNodes.find(node) != mSeenNodes.end())
+            shared.insert(node);
+    mInterfaces.push_back(shared);
+    mSeenNodes.insert(pageNodes.begin(), pageNodes.end());
+    mPage = CircuitCompiler();
+    mPageEmpty = true;
+}
+// REVIEW_END
