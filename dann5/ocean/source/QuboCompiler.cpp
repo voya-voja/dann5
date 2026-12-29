@@ -172,30 +172,81 @@ void QuboCompiler::compile(const QnaryOp* pOp)
 }
 
 /**** Qubos Compiler ****/
+// REVIEW_START: paging, step 1
+// The compiled operation is split into pages, i.e. sub-QUBOs, of no more
+// than maxNoNodes() nodes. An atom, i.e. a Q cell operation with the QUBO
+// tables of its nested operations, is never split: a QUBO branch always
+// stays within one page, as a branch split between two pages has no meaning.
 void QubosCompiler::compile(const Qop& op)
 {
-    const QnaryOp& naryOp = dynamic_cast<const QnaryOp&>(op);
-    size_t size = op.noqbs();
-    size_t nodeCnt = 0;
-    Qubo subQubo = Qubo();
+    const QcellOp* pCellOp = dynamic_cast<const QcellOp*>(&op);
+    if (pCellOp != nullptr)
+    {   // a single Q cell operation is one atom, i.e. one page
+        add(*pCellOp);
+        flush();
+        return;
+    }
+    const QnaryOp* pNaryOp = dynamic_cast<const QnaryOp*>(&op);
+    if (pNaryOp == nullptr)
+        throw logic_error(string("ERROR @QubosCompiler: '")
+                + typeid(op).name() + "' unknown operation to be compiled!");
+    const Qcells& logic = pNaryOp->cells();
+    size_t size = pNaryOp->noqbs();
+    if (size > logic.size()) size = logic.size();
     for (size_t at = 0; at < size; at++)
     {
-        QuboCompiler quboCompiler;
-        quboCompiler.compile(*dynamic_pointer_cast<QcellOp>(naryOp[at]));
-        Qubo qubo = quboCompiler.qubo();
-        QuboAnalyzer anlzr(qubo);
-        size_t ndsNo = anlzr.nodesNo();
-        nodeCnt += ndsNo;
-        if(nodeCnt > mMaxNoNodes)
-        {
-            mQubos.push_back(subQubo);
-            subQubo.clear();
-            nodeCnt = ndsNo;
-        }
-        subQubo += qubo;
+        QcellOp::Sp pCellOp = dynamic_pointer_cast<QcellOp>(logic[at]);
+        if (pCellOp == nullptr)
+            continue;   // a cell without an operation has nothing to compile
+        add(*pCellOp);
     }
-    mQubos.push_back(subQubo);
+    flush();
 }
+
+void QubosCompiler::add(const QcellOp& cellOp)
+{
+    QuboCompiler compiler;
+    cellOp.compile(compiler);
+    const Qubo& qubo = compiler.qubo();
+    QuboAnalyzer atom(qubo);
+    size_t atomNodes = atom.nodesNo();
+    if (atomNodes == 0)
+        return;     // a null operation or a carry has no QUBO of its own
+    if (atomNodes > mLargestAtom)
+        mLargestAtom = atomNodes;
+    if (mPage.size() > 0)
+    {   // the page's nodes and the atom's nodes can overlap, so the size of
+        // the page with the atom in it decides whether the atom still fits
+        Qubo merged = mPage;
+        merged += qubo;
+        QuboAnalyzer page(merged);
+        if (page.nodesNo() > mMaxNoNodes)
+            flush();
+    }
+    mPage += qubo;
+    for (auto& element : qubo)
+    {
+        mPageNodes.insert(element.first.first);
+        mPageNodes.insert(element.first.second);
+    }
+}
+
+void QubosCompiler::flush()
+{
+    if (mPage.size() == 0)
+        return;     // nothing has been added since the last page
+    mQubos.push_back(mPage);
+    mPagesNodes.push_back(mPageNodes);
+    Qnames shared;
+    for (auto& node : mPageNodes)
+        if (mSeenNodes.find(node) != mSeenNodes.end())
+            shared.insert(node);
+    mInterfaces.push_back(shared);
+    mSeenNodes.insert(mPageNodes.begin(), mPageNodes.end());
+    mPage = Qubo();
+    mPageNodes.clear();
+}
+// REVIEW_END
 
 // REVIEW_START: known nodes
 void QuboCompiler::substitute(const string& name, Qvalue value)

@@ -14,7 +14,9 @@
 #include <Qcompiler.h>
 
 #include <Qubo.h>
+#include <Qjoin.h> // REVIEW: paging, interfaces() and pagesNodes()
 #include <map> // REVIEW: known nodes
+#include <set> // REVIEW: paging, step 1
 #include <QnaryOp.h>
 #include <QcellOps.h>
 
@@ -146,6 +148,13 @@ namespace dann5{
             // Compiles an operation into its QUBOs transalation where each
             // QUBO has less or equal number of nodes as specified by the
             // maximal number of nodes.
+            // REVIEW_START: paging, step 1
+            // An atom, i.e. the Q cell operation and the QUBO tables of its
+            // nested operations, is never split: when an atom has more nodes
+            // than the maximum, it is a page of its own and largestAtom()
+            // reports its size, which is the smallest maximum that this
+            // statement can be paged into.
+            // REVIEW_END
             virtual void compile(const Qop&);
             
             // Returns a QUBOs representation of last compiled quantum
@@ -153,10 +162,30 @@ namespace dann5{
             const Qubos& qubos() const { return mQubos; };
             
             // Resets the compiler into its initial state
-            void reset() { mQubos.clear(); };
+            // REVIEW: paging, step 1 (the page under construction, too)
+            void reset() {
+                mQubos.clear(); mPage = Qubo(); mLargestAtom = 0;
+                mInterfaces.clear(); mPagesNodes.clear();
+                mPageNodes.clear(); mSeenNodes.clear();
+            };
 
             // Returns the maximal number of nodes per QUBO in the list
             size_t maxNoNodes() const { return mMaxNoNodes; };
+            
+            // REVIEW_START: paging, step 1
+            // Returns the number of nodes of the biggest atom compiled so far,
+            // i.e. the smallest maximal number of nodes that the compiled
+            // operation can be paged into
+            size_t largestAtom() const { return mLargestAtom; };
+            
+            // Returns, per page, the nodes that the page shares with the
+            // pages before it. The join of a page's evaluations with the
+            // evaluations of the pages before it agrees on these nodes.
+            const Qinterfaces& interfaces() const { return mInterfaces; };
+            
+            // Returns the nodes of each page, e.g. for Qjoin::order(...)
+            const Qinterfaces& pagesNodes() const { return mPagesNodes; };
+            // REVIEW_END
             
             // Changes the maximal number of nodes per QUBO in the list and
             // rest the compiler object
@@ -165,10 +194,27 @@ namespace dann5{
                 reset();
             };
             
-        protected:            
+        protected:
+            // REVIEW_START: paging, step 1
+            // Adds an atom, i.e. a Q cell operation, to the page under
+            // construction, starting a new page when the atom doesn't fit
+            void add(const QcellOp& cellOp);
+            
+            // Adds the page under construction to the list of pages, unless
+            // the page is empty
+            void flush();
+            // REVIEW_END
         private:
             Qubos mQubos;       // Compiled array of QUBO objects
             size_t mMaxNoNodes; // The maximum of number of nodes in any QUBO
+            // REVIEW_START: paging, step 1
+            Qubo   mPage = Qubo();  // The page under construction
+            size_t mLargestAtom = 0;// Nodes of the biggest atom compiled
+            Qinterfaces mInterfaces;// Nodes shared with the pages before
+            Qinterfaces mPagesNodes;// The nodes of each page
+            Qnames mPageNodes;      // Nodes of the page under construction
+            Qnames mSeenNodes;      // Nodes of all the pages before
+            // REVIEW_END
         };
     };
 };
