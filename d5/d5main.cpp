@@ -45,6 +45,8 @@ BOOL APIENTRY DllMain( HMODULE hModule,
 
 #include <Qevaluation.h>
 #include <Qsolver.h>
+#include <Qjoin.h>      // REVIEW: paging, step 2
+#include <PageSolver.h> // REVIEW: paging, step 3
 #include <Qcompiler.h>
 
 #include <pybind11/stl.h>
@@ -1550,9 +1552,117 @@ PYBIND11_MODULE(d5, m) {
 //		.def(py::init<>())
 		.def("solution", &Qsolver::solution,
 			"Override to return quantum evaluations for a compiled quantum statement")
+		// REVIEW_START: paging, step 3
+		.def("capacity", &Qsolver::capacity,
+			R"pbdoc(Returns the biggest problem, in QUBO nodes or circuit
+					 qubits, that this solver should be given. A page solver
+					 asks its page solver for it, so that a page always fits
+					 the solver it is sent to.)pbdoc")
+
+		.def("fits", &Qsolver::fits,
+			R"pbdoc(Returns True when this solver can solve a problem of the
+					 given number of nodes, which by default is a problem
+					 within its capacity. Override it in Python for a solver
+					 whose limit is not a size, e.g. a quantum processor that
+					 can only tell by embedding the QUBO into its topology.)pbdoc")
+
+		.def("report", &Qsolver::report,
+			R"pbdoc(Returns what this solver has to report about its last
+					 solution(), e.g. the elimination width, the runs that
+					 passed, or the lowest energy.)pbdoc")
+		// REVIEW_END
+
 		.def("valid", &Qsolver::valid,
 			R"pbdoc(Returns False when the last solution found no assignment
 					 that satisfies the statement.)pbdoc");
+
+	// REVIEW_START: paging, steps 2 and 3
+	/*--- Qjoin.h definitions ---*/
+	py::class_<Qjoin>(m, "Qjoin",
+		R"pbdoc( Joins the evaluations of the pages of a paged statement into
+				 the evaluations of the whole statement. Two evaluations join
+				 when they give the same value to every node their pages
+				 share, and the joined energy is the sum of their energies.)pbdoc")
+
+		.def(py::init<size_t, double>(),
+			py::arg("limit") = Qjoin::cNoLimit, py::arg("tolerance") = 0)
+
+		.def("add", &Qjoin::add,
+			"Joins the evaluations of a page with the evaluations joined so far")
+		.def("evaluations", &Qjoin::evaluations,
+			"Returns the joined evaluations")
+		.def("compromise", &Qjoin::compromise,
+			R"pbdoc(Returns the last join that wasn't empty: the solutions of
+					 the whole statement, or the best the pages could do when
+					 there is no solution.)pbdoc")
+		.def("solved", &Qjoin::solved,
+			"Returns True when the pages added still have solutions in common")
+		.def("pages", &Qjoin::pages, "Returns the number of pages added")
+		.def("emptyAt", &Qjoin::emptyAt,
+			"Returns the ordinal of the page that left the join empty, or 0")
+		.def("peak", &Qjoin::peak,
+			"Returns the evaluations of the biggest join, i.e. what joining the pages in this order costs")
+		.def("overflowed", &Qjoin::overflowed,
+			"Returns True when a join was bigger than the limit, so a solution can be missing")
+		.def("energy", &Qjoin::energy,
+			"Returns the lowest energy of the joined evaluations")
+		.def("limit", static_cast<size_t (Qjoin::*)() const>(&Qjoin::limit),
+			"Returns the number of evaluations a join keeps")
+		.def("limit", static_cast<void (Qjoin::*)(size_t)>(&Qjoin::limit),
+			"Sets the number of evaluations a join keeps; Qjoin.cNoLimit for all")
+		.def("tolerance",
+			static_cast<double (Qjoin::*)() const>(&Qjoin::tolerance),
+			"Returns the energy window above the lowest energy that a join keeps")
+		.def("tolerance",
+			static_cast<void (Qjoin::*)(double)>(&Qjoin::tolerance),
+			R"pbdoc(Sets the energy window above the lowest energy that a join
+					 keeps. A page solved by a quantum processor returns more
+					 than its lowest energy, so it needs a window.)pbdoc")
+		.def("reset", &Qjoin::reset, "Resets the join, keeping its settings")
+		.def_static("order", &Qjoin::order,
+			R"pbdoc(Returns the order in which the pages with the given nodes
+					 should be joined, so that the joins stay as small as they
+					 can.)pbdoc")
+		.def_readonly_static("cNoLimit", &Qjoin::cNoLimit);
+
+	/*--- PageSolver.h definitions ---*/
+	py::class_<Qpage>(m, "Qpage",
+		R"pbdoc( What solving one page of a paged statement cost and returned.)pbdoc")
+		.def_readonly("nodesNo", &Qpage::nodesNo, "the page's nodes, or qubits")
+		.def_readonly("branchesNo", &Qpage::branchesNo, "the page's branches, or gates")
+		.def_readonly("evaluationsNo", &Qpage::evaluationsNo, "the evaluations the page solver returned")
+		.def_readonly("energy", &Qpage::energy, "the lowest energy of the page")
+		.def_readonly("milliseconds", &Qpage::milliseconds, "the time the page took")
+		.def_readonly("report", &Qpage::report, "what the page solver reported");
+
+	py::class_<PageSolver, PageSolver::Sp, Qsolver>(m, "PageSolver",
+		R"pbdoc( Solves a quantum statement that doesn't fit a solver by
+				 splitting it into pages and joining the solutions of the
+				 pages. A derived class says what a page is: QuboPageSolver
+				 in the dann5.d5o module pages a statement into sub-QUBOs.)pbdoc")
+
+		.def("solution", static_cast<Qevaluations (PageSolver::*)
+								(const Qstatement&)>(&PageSolver::solution),
+			"Returns the solutions of a quantum statement, solved page by page")
+		.def("valid", &PageSolver::valid,
+			"Returns False when the pages have no solution in common")
+		.def("capacity", &PageSolver::capacity,
+			"A page solver takes a statement of any size: that is what it is for")
+		.def("pageCapacity", &PageSolver::pageCapacity,
+			"Returns the biggest page this solver gives to the solver of its pages")
+		.def("report", &PageSolver::report, "Reports the pages and their join")
+		.def("pages", &PageSolver::pages, "Returns what each page cost and returned")
+		.def("join", static_cast<const Qjoin& (PageSolver::*)() const>
+												(&PageSolver::join),
+			py::return_value_policy::reference_internal,
+			"Returns the join of the pages' solutions")
+		.def("repagings", &PageSolver::repagings,
+			"Returns the times the statement was paged again, into smaller pages")
+		.def("pagesTime", &PageSolver::pagesTime, "the time the pages took, in milliseconds")
+		.def("joinTime", &PageSolver::joinTime, "the time the join took, in milliseconds")
+		.def("time", &PageSolver::time, "the time the pages and the join took")
+		.def("reset", &PageSolver::reset, "Clears the last solution");
+	// REVIEW_END
 
 	/*--- Qcompiler.h definitions ---*/
 	py::class_<Qcompiler>(m, "Qcompiler",

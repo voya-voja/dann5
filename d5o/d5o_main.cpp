@@ -11,6 +11,8 @@
 #include <D5ElimSolver.h>
 #include <QuboAnalyzer.h>
 #include <QuboCompiler.h>
+#include <QuboSolver.h>    // REVIEW: paging, step 3
+#include <QuboPageSolver.h>// REVIEW: paging, step 3
 #include <DwaveSolver.h>
 
 #include <pybind11/stl.h>
@@ -156,6 +158,87 @@ PYBIND11_MODULE(d5o, m) {
 			R"pbdoc(Returns the energy a valid solution must have when the
 					 compiled qubo is solved.)pbdoc");
 
+	// REVIEW_START: paging
+	/*--- QuboCompiler.h: QubosCompiler definitions ---*/
+	py::class_<QubosCompiler, Qcompiler> qubosCompiler(m, "QubosCompiler",
+		R"pbdoc( Compiles a quantum statement into pages, i.e. sub-QUBOs of no
+				 more than a given number of nodes, which can be solved one at
+				 a time by a solver that the whole statement doesn't fit.)pbdoc");
+
+	py::enum_<QubosCompiler::Granularity>(qubosCompiler, "Granularity",
+		R"pbdoc( What the smallest part of a statement is, i.e. what a page is
+				 made of and what cannot be split.)pbdoc")
+		.value("cCell", QubosCompiler::cCell,
+			R"pbdoc(a Q cell operation with the QUBO tables of its nested
+					 operations, e.g. a column of a product, which has 6k+1
+					 nodes for column k and so grows with the operands' width)pbdoc")
+		.value("cTable", QubosCompiler::cTable,
+			R"pbdoc(one QUBO table, i.e. one primitive operation, which is a
+					 handful of nodes whatever the operands' width)pbdoc")
+		.export_values();
+
+	qubosCompiler
+		.def(py::init<size_t, QubosCompiler::Granularity>(),
+			py::arg("maxNoNodes"),
+			py::arg("granularity") = QubosCompiler::cCell)
+
+		.def("compile", static_cast<void (QubosCompiler::*)(const Qop&)>(&QubosCompiler::compile),
+			"Compiles an operation into pages of no more than maxNoNodes nodes")
+		.def("qubos", &QubosCompiler::qubos, "Returns the pages")
+		.def("maxNoNodes", static_cast<size_t (QubosCompiler::*)() const>
+											(&QubosCompiler::maxNoNodes),
+			"Returns the maximal number of nodes per page")
+		.def("maxNoNodes", static_cast<void (QubosCompiler::*)(size_t)>
+											(&QubosCompiler::maxNoNodes),
+			"Sets the maximal number of nodes per page")
+		.def("largestAtom", &QubosCompiler::largestAtom,
+			R"pbdoc(Returns the nodes of the biggest atom, i.e. the smallest
+					 maximum that the compiled statement can be paged into. A
+					 page is bigger than the maximum only when it is one atom.)pbdoc")
+		.def("interfaces", &QubosCompiler::interfaces,
+			"Returns, per page, the nodes it shares with the pages before it")
+		.def("pagesNodes", &QubosCompiler::pagesNodes,
+			"Returns the nodes of each page, e.g. for Qjoin.order(...)")
+		.def("reset", &QubosCompiler::reset,
+			"Resets the compiler into its initial state");
+
+	/*--- QuboSolver.h definitions ---*/
+	py::class_<QuboSolver, QuboSolver::Sp>(m, "QuboSolver",
+		R"pbdoc( An interface of a solver of a QUBO, i.e. of a compiled
+				 quantum statement or of one page of it. D5QuboSolver,
+				 D5ElimSolver and DwaveSolver implement it.)pbdoc");
+
+	/*--- QuboPageSolver.h definitions ---*/
+	py::class_<QuboPageSolver, QuboPageSolver::Sp, PageSolver, QuboSolver>(m,
+		"QuboPageSolver",
+		R"pbdoc( Solves a quantum statement whose QUBO doesn't fit a solver,
+				 by splitting the QUBO into pages and joining the solutions of
+				 the pages. The solver of the pages is given to it, and says
+				 how big a page may be through its capacity() and fits().)pbdoc")
+
+		.def(py::init<QuboSolver::Sp, size_t, QubosCompiler::Granularity>(),
+			py::arg("pageSolver"),
+			py::arg("capacity") = Qsolver::cNoLimit,
+			py::arg("granularity") = QubosCompiler::cCell)
+
+		.def("solution", static_cast<Qevaluations (QuboPageSolver::*)
+							(const Qstatement&)>(&QuboPageSolver::solution),
+			"Returns the solutions of a quantum statement, solved page by page")
+		.def("solution", static_cast<Qevaluations (QuboPageSolver::*)
+							(const Qubo&)>(&QuboPageSolver::solution),
+			R"pbdoc(Returns the solutions of a QUBO. A QUBO has no cells to
+					 split into pages, so it is solved as one page: compile a
+					 quantum statement to page it.)pbdoc")
+		.def("pageCapacity", &QuboPageSolver::pageCapacity,
+			"Returns the biggest page this solver gives to the solver of its pages")
+		.def("solver", &QuboPageSolver::solver,
+			"Returns the solver of the pages, so its own accessors stay reachable")
+		.def("qubos", &QuboPageSolver::qubos,
+			"Returns the pages the last statement was split into")
+		.def("granularity", &QuboPageSolver::granularity,
+			"Returns what a page is made of: a cell, or a single QUBO table");
+	// REVIEW_END
+
 /*--- QuboAnalyzer.h definitions ---*/
 	py::class_<QuboAnalyzer, QuboAnalyzer::Sp>(m, "QuboAnalyzer",
 		R"pbdoc( Qubo analyzer of a given qubo.)pbdoc")
@@ -172,7 +255,9 @@ PYBIND11_MODULE(d5o, m) {
 		.def("reset", &QuboAnalyzer::reset, "reset qubo, and nodes and branches analyses");
 
 /*--- D5QuboSolver.h definitions ---*/
-	py::class_<D5QuboSolver, D5QuboSolver::Sp, Qsolver, QuboAnalyzer>(m, 
+	py::class_<D5QuboSolver, D5QuboSolver::Sp, Qsolver, QuboAnalyzer,
+			QuboSolver>(m, // REVIEW: paging, step 3
+		
 		"D5QuboSolver",
 			R"pbdoc( Qubo solver ia a quantum annealing simulator
 			and a specialization of a Quantum analyzer. It evaluates solutions
@@ -215,7 +300,8 @@ PYBIND11_MODULE(d5o, m) {
 					 and branches of analyses)pbdoc");
 
 /*--- D5ElimSolver.h definitions ---*/
-	py::class_<D5ElimSolver, D5ElimSolver::Sp, Qsolver>(m,
+	py::class_<D5ElimSolver, D5ElimSolver::Sp, Qsolver,
+			QuboSolver>(m, // REVIEW: paging, step 3
 		"D5ElimSolver",
 			R"pbdoc( An exact local QUBO solver: returns all evaluations with
 			the lowest energy, as D5QuboSolver does, by variable elimination
@@ -246,7 +332,8 @@ PYBIND11_MODULE(d5o, m) {
 		.def("reset", &D5ElimSolver::reset, "reset the last solution");
 
 /*--- DwaveSolver.h definitions ---*/
-	py::class_<DwaveSolver, DwaveSolver::Sp, Qsolver, QuboAnalyzer, PyDwaveSolver>(m,
+	py::class_<DwaveSolver, DwaveSolver::Sp, Qsolver, QuboAnalyzer,
+			QuboSolver, PyDwaveSolver>(m, // REVIEW: paging, step 3
 		"DwaveSolver", R"pbdoc( D-Wave solver is an adapter-superclass
 			of dann5 quantum solver (Qsolver) and all implementations of D-Wave
 			quantum annealing simulator and samplers. It evaluates solutions for
