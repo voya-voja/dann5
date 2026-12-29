@@ -48,12 +48,20 @@ namespace dann5{
             // Returns a qubo representation of last compiled quantum operation
             const Qubo& qubo() const { return mQubo; };
             
+            // REVIEW_START: paging, step 4
+            // Collects each QUBO table of the compiled operation, so that a
+            // statement can be paged by table and not only by cell
+            void collectTables(bool collect) { mCollectTables = collect; };
+            const Qubos& tables() const { return mTables; };
+            // REVIEW_END
+
             // Resets the compiler into its initial state
             // "no valid solution" signal
             // the energy accumulators belong to the compiled qubo, so they
             // are reset together with it
             void reset() {
                 mQubo = Qubo();
+                mTables.clear(); // REVIEW: paging, step 4
                 mGroundEnergy = 0;
                 mConstantEnergy = 0;
                 mKnown.clear(); // REVIEW: known nodes
@@ -119,6 +127,10 @@ namespace dann5{
         private:
             Qubo mQubo;         // Compiled QUBO
             bool mFinalized;    // Finalized compiler mode
+            // REVIEW_START: paging, step 4
+            bool mCollectTables = false;// collect each QUBO table
+            Qubos mTables;              // the QUBO tables, when collected
+            // REVIEW_END
             // "no valid solution" signal
             double mGroundEnergy;   // Sum of compiled tables' ground energies
             double mConstantEnergy; // Sum of energies dropped by finalization
@@ -141,19 +153,33 @@ namespace dann5{
         class QubosCompiler : public Qcompiler
         {
         public:
+            // REVIEW_START: paging, step 4
+            // What the smallest part of a statement is, i.e. what a page is
+            // made of and what cannot be split:
+            //  cCell - a Q cell operation with the QUBO tables of its nested
+            //      operations, e.g. a column of a product, which has 6k+1
+            //      nodes for column k and so grows with the operands' width;
+            //  cTable - one QUBO table, i.e. one primitive operation, which
+            //      is a handful of nodes whatever the operands' width.
+            // The nodes of the nested operations are named (#[...]), so a
+            // table's ports are shared with the tables around it the same way
+            // as a cell's are, and the pages join on them.
+            enum Granularity { cCell, cTable };
+            // REVIEW_END
             // Constructor sets the maximal number of nodes that any QUBO in
             // the array can contain.
-            QubosCompiler(size_t maxNoNodes) : mMaxNoNodes(maxNoNodes) {};
+            QubosCompiler(size_t maxNoNodes,
+                          Granularity granularity = cCell) // REVIEW: step 4
+                : mMaxNoNodes(maxNoNodes), mGranularity(granularity) {};
             
             // Compiles an operation into its QUBOs transalation where each
             // QUBO has less or equal number of nodes as specified by the
             // maximal number of nodes.
             // REVIEW_START: paging, step 1
-            // An atom, i.e. the Q cell operation and the QUBO tables of its
-            // nested operations, is never split: when an atom has more nodes
-            // than the maximum, it is a page of its own and largestAtom()
-            // reports its size, which is the smallest maximum that this
-            // statement can be paged into.
+            // An atom is never split: when an atom has more nodes than the
+            // maximum, it is a page of its own, and largestAtom() reports its
+            // size, which is the smallest maximum that this statement can be
+            // paged into. What an atom is, is the compiler's granularity.
             // REVIEW_END
             virtual void compile(const Qop&);
             
@@ -196,9 +222,13 @@ namespace dann5{
             
         protected:
             // REVIEW_START: paging, step 1
-            // Adds an atom, i.e. a Q cell operation, to the page under
-            // construction, starting a new page when the atom doesn't fit
+            // Adds a Q cell operation, as one atom or as the atoms of its
+            // QUBO tables, depending on the granularity
             void add(const QcellOp& cellOp);
+
+            // Adds an atom to the page under construction, starting a new
+            // page when the atom doesn't fit
+            void addAtom(const Qubo& atom);
             
             // Adds the page under construction to the list of pages, unless
             // the page is empty
@@ -207,6 +237,7 @@ namespace dann5{
         private:
             Qubos mQubos;       // Compiled array of QUBO objects
             size_t mMaxNoNodes; // The maximum of number of nodes in any QUBO
+            Granularity mGranularity = cCell; // REVIEW: paging, step 4
             // REVIEW_START: paging, step 1
             Qubo   mPage = Qubo();  // The page under construction
             size_t mLargestAtom = 0;// Nodes of the biggest atom compiled

@@ -181,6 +181,14 @@ namespace dann5test
         virtual void operator()(ostream& out);
     };
 
+    // What a page is made of: a cell, or a single QUBO table
+    class GranularityUTest : public UTestSection
+    {
+    public:
+        virtual string title() const { return "What a page is made of"; };
+        virtual void operator()(ostream& out);
+    };
+
     // What paging cannot do
     class PagingLimitsUTest : public UTestSection
     {
@@ -437,6 +445,78 @@ void PageSolverUTest::operator()(ostream& out)
     }
 }
 
+void GranularityUTest::operator()(ostream& out)
+{
+    out << "An atom is the smallest part of a statement that still has a"
+        << endl << "meaning, and a page is a set of whole atoms. What an atom"
+        << endl << "is, is the compiler's granularity:" << endl
+        << " - a cell of the statement, e.g. a column of a product, which"
+        << endl << "   adds k+1 partial products and the carries before it,"
+        << endl << "   i.e. 6k+1 nodes, so it grows with the operands' width;"
+        << endl << " - a single QUBO table, i.e. one primitive operation,"
+        << endl << "   which is a handful of nodes whatever that width is."
+        << endl << endl
+        << "The nodes between the nested operations of a cell are named, so"
+        << endl << "the tables share them the way the cells share their"
+        << endl << "carries, and the pages join on them either way." << endl
+        << endl;
+
+    out << "The factors of a product, paged into no more than 16 nodes:"
+        << endl
+        << " bits  whole     by cell: atom pages  by table: atom pages" << endl;
+    unsigned long products[] = { 6, 15, 143, 899, 3233, 16637 };
+    for (size_t bits = 2; bits <= 7; bits++)
+    {
+        Qop::ResetIds();
+        Qwhole a(bits, "a"), b(bits, "b"), p("p", products[bits - 2]);
+        Qassign<Qwhole> product = p = a * b;
+        QuboCompiler wholeCompiler;
+        product.compile(wholeCompiler);
+        QuboAnalyzer whole(wholeCompiler.qubo());
+        out << "  " << bits << "\t " << whole.nodesNo() << "\t";
+        for (auto granularity : { QubosCompiler::cCell, QubosCompiler::cTable })
+        {
+            Qop::ResetIds();
+            Qwhole x(bits, "a"), y(bits, "b"), q("p", products[bits - 2]);
+            Qassign<Qwhole> again = q = x * y;
+            QubosCompiler compiler(16, granularity);
+            again.compile(compiler);
+            out << "\t   " << compiler.largestAtom()
+                << "    " << compiler.qubos().size();
+        }
+        out << endl;
+    }
+    out << " A cell's atom grows as 6 * bits - 5, while a table's atom stays"
+        << endl << " at 5 nodes: a page of tables is as small for a product of"
+        << endl << " 1024 bit factors as for one of 2 bit factors, which a"
+        << endl << " page of cells can never be." << endl << endl;
+
+    out << "Both page the same statement into the same solutions:" << endl;
+    for (auto granularity : { QubosCompiler::cCell, QubosCompiler::cTable })
+    {
+        Qop::ResetIds();
+        Qwhole a(5, "a"), b(5, "b"), p("p", 899);
+        Qassign<Qwhole> product = p = a * b;
+        QuboPageSolver solver(make_shared<D5ElimSolver>(), 16, granularity);
+        Qevaluations evltns = solver.solution(product);
+        Qbinder binder; binder = a, b;
+        binder.add(evltns);
+        size_t biggest = 0;
+        for (auto& page : solver.pages())
+            if (page.nodesNo > biggest) biggest = page.nodesNo;
+        out << " by " << (granularity == QubosCompiler::cCell ? "cell:  "
+                                                              : "table: ")
+            << solver.pages().size() << " page(s), the biggest of " << biggest
+            << " nodes, joined in " << solver.join().peak()
+            << " evaluation(s), valid: " << (solver.valid() ? "yes" : "no")
+            << endl << binder.solutions();
+    }
+    out << " Paging by table keeps every page small, so what a page costs no"
+        << endl << " longer grows with the statement; what grows instead is"
+        << endl << " the join, which is the real wall for a big problem."
+        << endl;
+}
+
 void PagingLimitsUTest::operator()(ostream& out)
 {
     Qop::ResetIds();
@@ -496,6 +576,7 @@ UTestPaging::UTestPaging()
     add(make_shared<PagedSolvingUTest>());
     add(make_shared<JoinUTest>());
     add(make_shared<PageSolverUTest>());
+    add(make_shared<GranularityUTest>());
     add(make_shared<PagingLimitsUTest>());
 }
 // REVIEW_END

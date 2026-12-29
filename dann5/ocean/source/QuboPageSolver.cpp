@@ -15,8 +15,10 @@ using namespace dann5;
 using namespace dann5::ocean;
 
 /**** QUBO page solver ****/
-QuboPageSolver::QuboPageSolver(QuboSolver::Sp pageSolver, size_t capacity)
-    : PageSolver(), mpSolver(pageSolver), mCapacity(capacity)
+QuboPageSolver::QuboPageSolver(QuboSolver::Sp pageSolver, size_t capacity,
+                               QubosCompiler::Granularity granularity)
+    : PageSolver(), mpSolver(pageSolver), mCapacity(capacity),
+      mGranularity(granularity)
 {
     if (mpSolver == nullptr)
         throw logic_error("ERROR @QuboPageSolver: a page solver needs the"
@@ -51,7 +53,7 @@ Qevaluations QuboPageSolver::solution(const Qubo& qubo)
 
 size_t QuboPageSolver::page(const Qstatement& statement, size_t capacity)
 {
-    QubosCompiler compiler(capacity);
+    QubosCompiler compiler(capacity, mGranularity);
     statement.compile(compiler);
     mQubos = compiler.qubos();
     mPagesNodes = compiler.pagesNodes();

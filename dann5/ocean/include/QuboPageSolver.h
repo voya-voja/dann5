@@ -40,8 +40,14 @@ namespace dann5 {
             // The solver of the pages has to be a quantum solver, too, as its
             // Qsolver::capacity() and Qsolver::fits(...) say how big a page
             // may be: D5QuboSolver, D5ElimSolver and DwaveSolver all are.
+            // REVIEW: paging, step 4 - the granularity says what a page is
+            // made of: a cell of the statement, e.g. a column of a product,
+            // or a single QUBO table. Paging by table keeps the pages and the
+            // nodes they share small whatever the operands' width.
             QuboPageSolver(QuboSolver::Sp pageSolver,
-                           size_t capacity = cNoLimit);
+                           size_t capacity = cNoLimit,
+                           QubosCompiler::Granularity granularity
+                                            = QubosCompiler::cCell);
 
             // destructor
             virtual ~QuboPageSolver();
@@ -67,6 +73,10 @@ namespace dann5 {
 
             // Returns the pages the last statement was split into
             const Qubos& qubos() const { return mQubos; };
+
+            // Returns what a page is made of: a cell, or a single QUBO table
+            QubosCompiler::Granularity granularity() const
+                                                    { return mGranularity; };
 
         protected:
             // Splits the statement into sub-QUBOs of no more than the given
@@ -102,6 +112,7 @@ namespace dann5 {
             Qubos           mQubos;         // the pages of the statement
             Qinterfaces     mPagesNodes;    // the nodes of each page
             size_t          mLargestAtom = 0; // the biggest atom's nodes
+            QubosCompiler::Granularity mGranularity; // what a page is made of
         };
     };
 };

@@ -185,6 +185,44 @@ p\3q:7\ = (a\2q:U\ * b\2q:U\)
  7 is a prime: 2 page(s) of no more than 7 nodes, the biggest of 7 nodes, joined in 2 evaluation(s), no solution: the join was empty at page 2, 0 ms solving and 0 ms joining
  valid: no
 
+ --- What a page is made of ----
+An atom is the smallest part of a statement that still has a
+meaning, and a page is a set of whole atoms. What an atom
+is, is the compiler's granularity:
+ - a cell of the statement, e.g. a column of a product, which
+   adds k+1 partial products and the carries before it,
+   i.e. 6k+1 nodes, so it grows with the operands' width;
+ - a single QUBO table, i.e. one primitive operation,
+   which is a handful of nodes whatever that width is.
+
+The nodes between the nested operations of a cell are named, so
+the tables share them the way the cells share their
+carries, and the pages join on them either way.
+
+The factors of a product, paged into no more than 16 nodes:
+ bits  whole     by cell: atom pages  by table: atom pages
+  2	 8		   7    1	   3    1
+  3	 21		   13    2	   5    2
+  4	 40		   19    4	   5    5
+  5	 65		   25    6	   5    9
+  6	 96		   31    8	   5    13
+  7	 133		   37    10	   5    19
+ A cell's atom grows as 6 * bits - 5, while a table's atom stays
+ at 5 nodes: a page of tables is as small for a product of
+ 1024 bit factors as for one of 2 bit factors, which a
+ page of cells can never be.
+
+Both page the same statement into the same solutions:
+ by cell:  6 page(s), the biggest of 25 nodes, joined in 16 evaluation(s), valid: yes
+a\5b:31\ b\5b:29\ 
+a\5b:29\ b\5b:31\ 
+ by table: 9 page(s), the biggest of 16 nodes, joined in 32 evaluation(s), valid: yes
+a\5b:31\ b\5b:29\ 
+a\5b:29\ b\5b:31\ 
+ Paging by table keeps every page small, so what a page costs no
+ longer grows with the statement; what grows instead is
+ the join, which is the real wall for a big problem.
+
  --- Paging: limits ----
 A maximum below the biggest atom cannot be kept: an atom is
 never split, so it is a page of its own.

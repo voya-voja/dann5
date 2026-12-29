@@ -116,7 +116,16 @@ void QuboCompiler::qubo(const QcellOp* pCellOp)
     // REVIEW_END
     // create QuboTable rule object for this operand
     QuboTable::Sp pQubo = QTfactory::Instance().create(pCellOp->identifier());
-    mQubo += pQubo->qubo(ports, mFinalized);
+    // REVIEW_START: paging, step 4
+    // A QUBO table is the smallest part of a statement that still has a
+    // meaning: its branches are a coupling of its own nodes, and a branch
+    // split between two pages has none. Collected on request, so that
+    // QubosCompiler can page a statement by table and not only by cell.
+    Qubo table = pQubo->qubo(ports, mFinalized);
+    if (mCollectTables) mTables.push_back(table);
+    mQubo += table;
+    //mQubo += pQubo->qubo(ports, mFinalized);
+    // REVIEW_END
     // "no valid solution" signal
     // keep track of the energy a valid solution must reach for this table,
     // and of the constant energy the finalization removed from it
@@ -206,8 +215,24 @@ void QubosCompiler::compile(const Qop& op)
 void QubosCompiler::add(const QcellOp& cellOp)
 {
     QuboCompiler compiler;
+    // REVIEW_START: paging, step 4
+    if (mGranularity == cTable)
+    {   // the atoms are the QUBO tables of the cell operation and of its
+        // nested operations, in the order they are compiled in, which is the
+        // nested operations before the operation that uses their outputs
+        compiler.collectTables(true);
+        cellOp.compile(compiler);
+        for (const Qubo& table : compiler.tables())
+            addAtom(table);
+        return;
+    }
+    // REVIEW_END
     cellOp.compile(compiler);
-    const Qubo& qubo = compiler.qubo();
+    addAtom(compiler.qubo());
+}
+
+void QubosCompiler::addAtom(const Qubo& qubo)
+{
     QuboAnalyzer atom(qubo);
     size_t atomNodes = atom.nodesNo();
     if (atomNodes == 0)
@@ -251,6 +276,29 @@ void QubosCompiler::flush()
 // REVIEW_START: known nodes
 void QuboCompiler::substitute(const string& name, Qvalue value)
 {
+    // REVIEW_START: paging, step 4
+    // the collected tables are substituted the same way, so that the pages of
+    // a statement are the statement, with the same nodes and the same energy
+    for (Qubo& table : mTables)
+    {
+        Qubo substituted;
+        for (const auto& element : table)
+        {
+            const Qkey& key = element.first;
+            bool first = key.first == name, second = key.second == name;
+            if (!first && !second)
+            {
+                substituted[key] += element.second;
+                continue;
+            }
+            if (value != 1) continue;
+            if (first && second) continue;  // its constant is kept by mQubo
+            const string& other = first ? key.second : key.first;
+            substituted[Qkey(other, other)] += element.second;
+        }
+        table = substituted;
+    }
+    // REVIEW_END
     Qubo substituted;
     for (const auto& element : mQubo)
     {
