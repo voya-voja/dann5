@@ -30,6 +30,7 @@
 #include "UTestQufixed.hpp" // REVIEW: fixed-point quantum types
 #include "UTestQfixed.hpp"  // REVIEW: fixed-point quantum types
 #include "UTestCircuit.hpp" // REVIEW: local circuit solver
+#include "UTestPaging.hpp"  // REVIEW: paging, step 1
 
 using namespace std;
 using namespace dann5;
@@ -57,6 +58,10 @@ void unitTests()
     // REVIEW_START: local circuit solver
     UTestCircuit utCircuit;
     cout << utCircuit.run() << endl;
+    // REVIEW_END
+    // REVIEW_START: paging, step 1
+    UTestPaging utPaging;
+    cout << utPaging.run() << endl;
     // REVIEW_END
 }
 

@@ -1,0 +1,223 @@
+
+ --- Paging a statement ----
+A page is a set of whole atoms. An atom is a Q cell operation with
+the QUBO tables of its nested operations: the smallest part
+of a statement that still has a meaning on its own.
+
+A small product, which still fits one page of 10 nodes:
+p\3q:6\ = (a\2q:U\ * b\2q:U\)
+ the whole statement: 8 nodes & 14 branches
+ no more than 10 nodes per page: 1 page(s)
+  page 0: 8 nodes & 14 branches, shares 0 node(s) with the pages before it
+ the biggest atom has 7 nodes, so 7 is the smallest page this statement can be split into
+
+The same product of 4 Q bit factors, split into pages of 16:
+p\8q:143\ = (a\4q:U\ * b\4q:U\)
+ the whole statement: 40 nodes & 127 branches
+ no more than 16 nodes per page: 4 page(s)
+  page 0: 15 nodes & 32 branches, shares 0 node(s) with the pages before it
+  page 1: 19 nodes & 35 branches, shares 8 node(s) with the pages before it
+  page 2: 17 nodes & 32 branches, shares 9 node(s) with the pages before it
+  page 3: 13 nodes & 28 branches, shares 7 node(s) with the pages before it
+ the biggest atom has 19 nodes, so 19 is the smallest page this statement can be split into
+ The atoms of a product are the columns of a long
+ multiplication: column k adds k+1 partial products and
+ the carries of the column before it, which is 6k+1
+ nodes. A column of a product of wider factors is a
+ bigger atom, so the pages of a big product cannot be
+ small while an atom is a whole column.
+
+A sum, where every atom is one Q bit of the addition:
+z\4q:U\ = (x\3q:U\ + y\3q:U\)
+ the whole statement: 12 nodes & 26 branches
+ no more than 6 nodes per page: 3 page(s)
+  page 0: 4 nodes & 6 branches, shares 0 node(s) with the pages before it
+  page 1: 5 nodes & 10 branches, shares 1 node(s) with the pages before it
+  page 2: 5 nodes & 10 branches, shares 1 node(s) with the pages before it
+ the biggest atom has 5 nodes, so 5 is the smallest page this statement can be split into
+
+ --- Paged solving vs. the whole statement ----
+A page is solved on its own, and the solutions of the pages are
+joined: two solutions join when they give the same value to
+every node their pages share. Here both ways of solving use
+D5ElimSolver, so the sections compare the two ways of
+solving and not two solvers.
+
+z\3q:U\ = (x\2q:U\ + y\2q:U\)
+ the whole statement, 8 nodes:
+x\2b:0\ y\2b:0\ z\3b:0\ 
+x\2b:1\ y\2b:0\ z\3b:1\ 
+x\2b:0\ y\2b:1\ z\3b:1\ 
+x\2b:1\ y\2b:1\ z\3b:2\ 
+x\2b:2\ y\2b:0\ z\3b:2\ 
+x\2b:3\ y\2b:0\ z\3b:3\ 
+x\2b:2\ y\2b:1\ z\3b:3\ 
+x\2b:3\ y\2b:1\ z\3b:4\ 
+x\2b:0\ y\2b:2\ z\3b:2\ 
+x\2b:1\ y\2b:2\ z\3b:3\ 
+x\2b:0\ y\2b:3\ z\3b:3\ 
+x\2b:1\ y\2b:3\ z\3b:4\ 
+x\2b:2\ y\2b:2\ z\3b:4\ 
+x\2b:3\ y\2b:2\ z\3b:5\ 
+x\2b:2\ y\2b:3\ z\3b:5\ 
+x\2b:3\ y\2b:3\ z\3b:6\ 
+ in 2 page(s) of no more than 6 nodes, joined in 16 evaluations at most:
+x\2b:0\ y\2b:0\ z\3b:0\ 
+x\2b:2\ y\2b:0\ z\3b:2\ 
+x\2b:0\ y\2b:2\ z\3b:2\ 
+x\2b:2\ y\2b:2\ z\3b:4\ 
+x\2b:1\ y\2b:1\ z\3b:2\ 
+x\2b:3\ y\2b:1\ z\3b:4\ 
+x\2b:1\ y\2b:3\ z\3b:4\ 
+x\2b:3\ y\2b:3\ z\3b:6\ 
+x\2b:1\ y\2b:0\ z\3b:1\ 
+x\2b:3\ y\2b:0\ z\3b:3\ 
+x\2b:1\ y\2b:2\ z\3b:3\ 
+x\2b:3\ y\2b:2\ z\3b:5\ 
+x\2b:0\ y\2b:1\ z\3b:1\ 
+x\2b:2\ y\2b:1\ z\3b:3\ 
+x\2b:0\ y\2b:3\ z\3b:3\ 
+x\2b:2\ y\2b:3\ z\3b:5\ 
+ same solutions: yes
+
+The factors of 6:
+p\3q:6\ = (a\2q:U\ * b\2q:U\)
+ the whole statement, 8 nodes:
+a\2b:3\ b\2b:2\ 
+a\2b:2\ b\2b:3\ 
+ in 2 page(s) of no more than 7 nodes, joined in 4 evaluations at most:
+a\2b:3\ b\2b:2\ 
+a\2b:2\ b\2b:3\ 
+ same solutions: yes
+
+The factors of 143, in pages of no more than 16 nodes, while
+the whole statement has 40:
+p\8q:143\ = (a\4q:U\ * b\4q:U\)
+ the whole statement, 40 nodes:
+a\4b:11\ b\4b:13\ 
+a\4b:13\ b\4b:11\ 
+ in 4 page(s) of no more than 16 nodes, joined in 8 evaluations at most:
+a\4b:11\ b\4b:13\ 
+a\4b:13\ b\4b:11\ 
+ same solutions: yes
+
+A block of statements, where the pages of every statement
+follow the pages of the statement before it:
+{
+	(p\4q:15\ == (a\3q:U\ * b\3q:U\));
+	(a\3q:U\ > _1\1q:1\);
+	(b\3q:U\ > _1\1q:1\);
+}
+ the whole statement, 38 nodes:
+a\3b:5\ b\3b:3\ 
+a\3b:3\ b\3b:5\ 
+ in 6 page(s) of no more than 12 nodes, joined in 4 evaluations at most:
+a\3b:5\ b\3b:3\ 
+a\3b:3\ b\3b:5\ 
+ same solutions: yes
+
+ --- Joining the pages ----
+Qjoin joins the evaluations of the pages. Two evaluations join
+when they give the same value to every node their pages
+share, and the joined energy is the sum of their energies.
+
+p\8q:143\ = (a\4q:U\ * b\4q:U\)
+ the order to join the pages in: 0 1 2 3
+ joined 4 pages into 2 solution(s), 8 evaluations at most, energy -10
+ the whole statement's valid energy is -10, i.e. the sum of the energies of the pages
+ in the order the pages were compiled in: 2 solution(s), 8 evaluations at most
+ with no more than 2 evaluations per join: 1 solution(s), overflowed: yes (a solution can be missing)
+
+p\3q:7\ = (a\2q:U\ * b\2q:U\)
+ 7 is a prime, so the pages have no solution in common:
+ solved: no, the join was empty at page 2 of 2
+ the best the pages before it could do is 2 evaluation(s)
+
+ --- The paged solver ----
+A page solver orchestrates: it splits a statement, has each page
+solved by the solver it was given, and joins the solutions.
+The page solver says how big a page may be, through its
+capacity(), and a capacity given to the paged solver can
+only make the pages smaller.
+
+What limits a page solver is not the same thing for each of them:
+ - an exhaustive solver runs 2^nodes times, so its capacity is the
+   nodes that fit into its time budget;
+ - an elimination solver is limited by its elimination width, so
+   its capacity is a node count its pages stay inside;
+ - a quantum processor is limited by the qubits its topology can
+   embed, so it answers fits() by embedding the page.
+
+The nodes an exhaustive search gets through, by time budget:
+  1 s: 25 nodes
+  5 s: 27 nodes
+  15 s: 29 nodes
+  60 s: 31 nodes
+
+p\12q:3233\ = (a\6q:U\ * b\6q:U\)
+ pages of no more than 24 nodes, solved by the elimination
+ solver, whose own capacity is 128 nodes:
+  15 nodes, 4 evaluation(s), elimination width 5
+  19 nodes, 512 evaluation(s), elimination width 4
+  25 nodes, 4096 evaluation(s), elimination width 4
+  31 nodes, 32768 evaluation(s), elimination width 4
+  29 nodes, 16384 evaluation(s), elimination width 4
+  24 nodes, 4096 evaluation(s), elimination width 4
+  24 nodes, 22 evaluation(s), elimination width 7
+ valid: yes, the biggest join was 32 evaluation(s)
+a\6b:61\ b\6b:53\ 
+a\6b:53\ b\6b:61\ 
+
+What a page size costs for 899 = a * b, 65 nodes as a whole. The
+pages get cheaper as they get smaller, while the join
+grows with the
+nodes that the pages share, so the best page size is the
+smallest one whose joins still fit:
+ capacity  pages  biggest  peak join  valid
+  16	    6	   25	     16	    yes
+  24	    5	   25	     16	    yes
+  32	    4	   31	     16	    yes
+  48	    2	   40	     16	    yes
+  65	    1	   65	     2	    yes
+ (times are left out, as they differ from machine to machine)
+
+p\3q:7\ = (a\2q:U\ * b\2q:U\)
+ 7 is a prime: 2 page(s) of no more than 7 nodes, the biggest of 7 nodes, joined in 2 evaluation(s), no solution: the join was empty at page 2, 0 ms solving and 0 ms joining
+ valid: no
+
+ --- Paging: limits ----
+A maximum below the biggest atom cannot be kept: an atom is
+never split, so it is a page of its own.
+p\8q:143\ = (a\4q:U\ * b\4q:U\)
+ the whole statement: 40 nodes & 127 branches
+ no more than 4 nodes per page: 7 page(s)
+  page 0: 2 nodes & 1 branches, shares 0 node(s) with the pages before it
+  page 1: 7 nodes & 9 branches, shares 2 node(s) with the pages before it
+  page 2: 13 nodes & 22 branches, shares 5 node(s) with the pages before it
+  page 3: 19 nodes & 35 branches, shares 8 node(s) with the pages before it
+  page 4: 17 nodes & 32 branches, shares 9 node(s) with the pages before it
+  page 5: 12 nodes & 22 branches, shares 7 node(s) with the pages before it
+  page 6: 5 nodes & 6 branches, shares 4 node(s) with the pages before it
+ the biggest atom has 19 nodes, so 19 is the smallest page this statement can be split into
+
+A page solver that cannot take even the biggest atom of a
+statement is told so, rather than left to report that
+the statement has no solution:
+p\12q:3233\ = (a\6q:U\ * b\6q:U\)
+ an exhaustive search of a page in 1 s takes 25 nodes
+ ERROR @PageSolver: the smallest page of this statement has 31 nodes, which is above the page capacity of 25
+
+A statement of single Q bits is one atom, so it is one page:
+r\S\ = (a\S\ & b\S\)
+ the whole statement: 3 nodes & 3 branches
+ no more than 10 nodes per page: 1 page(s)
+  page 0: 3 nodes & 3 branches, shares 0 node(s) with the pages before it
+ the biggest atom has 3 nodes, so 3 is the smallest page this statement can be split into
+
+An expression is paged like an assignment:
+(x\2q:U\ < y\2q:U\)
+ the whole statement: 8 nodes & 16 branches
+ no more than 6 nodes per page: 2 page(s)
+  page 0: 5 nodes & 6 branches, shares 0 node(s) with the pages before it
+  page 1: 5 nodes & 10 branches, shares 2 node(s) with the pages before it
+ the biggest atom has 5 nodes, so 5 is the smallest page this statement can be split into

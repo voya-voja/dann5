@@ -154,6 +154,7 @@
   <ItemGroup>
     <ClCompile Include="..\dann5\ocean\source\D5QuboSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\D5ElimSolver.cpp" />
+    <ClCompile Include="..\dann5\ocean\source\QuboPageSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\DwaveSolver.cpp" />
     <ClCompile Include="..\dann5\ocean\source\QTfactory.cpp" />
     <ClCompile Include="..\dann5\ocean\source\Qubo.cpp" />
@@ -177,6 +178,8 @@
     <ClCompile Include="..\dann5\source\Qdef.cpp" />
     <ClCompile Include="..\dann5\source\QderivedOps.cpp" />
     <ClCompile Include="..\dann5\source\Qevaluation.cpp" />
+    <ClCompile Include="..\dann5\source\Qjoin.cpp" />
+    <ClCompile Include="..\dann5\source\PageSolver.cpp" />
     <ClCompile Include="..\dann5\source\Qexpr.cpp" />
     <ClCompile Include="..\dann5\source\Qfunc.cpp" />
     <ClCompile Include="..\dann5\source\Qglbls_fctrs.cpp" />
@@ -208,6 +211,7 @@
     <ClCompile Include="UTestQufixed.cpp" />
     <ClCompile Include="UTestQfixed.cpp" />
     <ClCompile Include="UTestCircuit.cpp" />
+    <ClCompile Include="UTestPaging.cpp" />
     <ClCompile Include="UTestQwhole.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -226,6 +230,8 @@
     <ClInclude Include="..\dann5\include\Qdef.h" />
     <ClInclude Include="..\dann5\include\QderivedOps.h" />
     <ClInclude Include="..\dann5\include\Qevaluation.h" />
+    <ClInclude Include="..\dann5\include\Qjoin.h" />
+    <ClInclude Include="..\dann5\include\PageSolver.h" />
     <ClInclude Include="..\dann5\include\Qexpr.h" />
     <ClInclude Include="..\dann5\include\Qfunc.h" />
     <ClInclude Include="..\dann5\include\Qint.h" />
@@ -250,6 +256,8 @@
     <ClInclude Include="..\dann5\include\Utility.h" />
     <ClInclude Include="..\dann5\ocean\include\D5QuboSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\D5ElimSolver.h" />
+    <ClInclude Include="..\dann5\ocean\include\QuboSolver.h" />
+    <ClInclude Include="..\dann5\ocean\include\QuboPageSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\DwaveSolver.h" />
     <ClInclude Include="..\dann5\ocean\include\Qubo.h" />
     <ClInclude Include="..\dann5\ocean\include\QuboAnalyzer.h" />
@@ -269,6 +277,7 @@
     <ClInclude Include="UTestQufixed.hpp" />
     <ClInclude Include="UTestQfixed.hpp" />
     <ClInclude Include="UTestCircuit.hpp" />
+    <ClInclude Include="UTestPaging.hpp" />
     <ClInclude Include="UTestQwhole.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

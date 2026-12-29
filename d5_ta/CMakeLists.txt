@@ -12,7 +12,8 @@ set(D5_UTEST_SOURCES
     UTestQint.cpp
     UTestQufixed.cpp   # REVIEW: fixed-point quantum types
     UTestQfixed.cpp    # REVIEW: fixed-point quantum types
-    UTestCircuit.cpp)  # REVIEW: local circuit solver
+    UTestCircuit.cpp   # REVIEW: local circuit solver
+    UTestPaging.cpp)   # REVIEW: paging, step 1
 
 # d5_ta: interactive test application (main in d5_ta.cpp)
 add_executable(d5_ta d5_ta.cpp PNGen.cpp ${D5_UTEST_SOURCES})
@@ -41,7 +42,8 @@ target_link_libraries(d5_ut PRIVATE
 # REVIEW: qufixed and qfixed, the fixed-point quantum types
 # REVIEW: circuit, the local circuit solver
 #foreach(suite qbit qbool qbin qwhole qint qufixed qfixed)
-foreach(suite qbit qbool qbin qwhole qint qufixed qfixed circuit)
+#foreach(suite qbit qbool qbin qwhole qint qufixed qfixed circuit)
+foreach(suite qbit qbool qbin qwhole qint qufixed qfixed circuit paging) # REVIEW: paging
     # REVIEW: the tests use the exact elimination solver (D5ElimSolver); the
     # exhaustive solver can't finish the qint suite. Run 'd5_ut --solver
     # exhaustive <suite>' to compare.
