@@ -1,13 +1,8 @@
-# This actually adds the data file. May be it is not required when 
-# package_data in setup.py lists these libraries
-
-# Windows x64
-include dann5/d5.cp310-win_amd64.pyd
-include dann5/d5o.cp310-win_amd64.pyd
-include dann5/d5q.cp310-win_amd64.pyd
-
-# macOS
-include dann5/d5o2.cpython-310-darwin.so
-
-# linux
-include dann5/d5o2.so
+# The compiled modules that setup.py's package_data names by pattern.
+#
+# One wheel carries one platform's modules for one Python version;
+# scripts/stage-modules puts them here, and empties the folder first.
+# The names it used to list (d5o2.*) have not existed since the rename.
+include dann5/*.pyd
+include dann5/*.so
+include dann5/*.dylib

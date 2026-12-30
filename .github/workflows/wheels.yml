@@ -1,0 +1,162 @@
+# Builds the dann5 wheels: one per platform per Python version.
+#
+# This replaces building the modules by hand on three machines, copying
+# them into pypi_package/dann5 and committing them. No compiled module
+# belongs in the repository (see .gitignore): the wheels are build output,
+# and this is what builds them.
+#
+# One wheel holds one platform's modules for one Python version, and
+# setup.py tags it that way (BinaryDistribution). A Linux wheel is then
+# repaired into a manylinux one, because PyPI refuses a linux_x86_64 tag,
+# and a macOS wheel is repaired so that it carries the libraries it needs.
+#
+# The wheels are artifacts of the run. To release: download them, put them
+# in pypi_package/dist and run scripts/pypi-deploy <version>. Nothing here
+# uploads to PyPI; that stays a decision a person makes.
+name: wheels
+
+on:
+  push:
+    tags: [ '4.*.*' ]
+  pull_request:
+    paths:
+      - 'pypi_package/**'
+      - 'scripts/stage-modules.*'
+      - '.github/workflows/wheels.yml'
+  workflow_dispatch:
+
+jobs:
+  wheel:
+    name: ${{ matrix.os }} py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        python: [ '3.11', '3.12', '3.13' ]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install build tools
+        run: python -m pip install --upgrade pip "pybind11==2.13.6" build wheel twine
+
+      - name: Install Eigen and Ninja (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libeigen3-dev ninja-build patchelf
+
+      - name: Install Eigen and Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install eigen ninja
+
+      - name: Install Eigen (Windows)
+        if: runner.os == 'Windows'
+        run: vcpkg install eigen3:x64-windows
+
+      # Python3_EXECUTABLE pins CMake to the interpreter this job set up, so
+      # the modules carry that version's ABI tag and match the wheel's.
+      - name: Configure
+        shell: bash
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPython3_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')" \
+            -Dpybind11_DIR="$(python -m pybind11 --cmakedir)" \
+            ${{ runner.os == 'Windows' && '-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake' || '' }}
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      # Empties pypi_package/dann5 of modules, then copies in the ones this
+      # job built, so the wheel never carries another build's module.
+      - name: Stage the modules
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            pwsh -File scripts/stage-modules.ps1
+          else
+            bash scripts/stage-modules.sh
+          fi
+
+      - name: Build the wheel
+        shell: bash
+        working-directory: pypi_package
+        run: |
+          rm -rf dist build ./*.egg-info
+          python -m build --wheel
+
+      # PyPI refuses a linux_x86_64 tag: auditwheel re-tags the wheel as
+      # manylinux and copies in the shared libraries it depends on.
+      - name: Repair the wheel (Linux)
+        if: runner.os == 'Linux'
+        working-directory: pypi_package
+        run: |
+          python -m pip install auditwheel
+          auditwheel repair dist/*.whl -w repaired
+          rm -rf dist && mv repaired dist
+          ls dist
+
+      - name: Repair the wheel (macOS)
+        if: runner.os == 'macOS'
+        working-directory: pypi_package
+        run: |
+          python -m pip install delocate
+          delocate-wheel -w repaired -v dist/*.whl
+          rm -rf dist && mv repaired dist
+          ls dist
+
+      # The check CI has never had: install the wheel into a clean
+      # environment and import all three modules. A binding that compiles
+      # but does not load has shipped before.
+      - name: Install the wheel and import the modules
+        shell: bash
+        working-directory: pypi_package
+        run: |
+          python -m venv /tmp/wheeltest || python -m venv "$RUNNER_TEMP/wheeltest"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            PY="$RUNNER_TEMP/wheeltest/Scripts/python.exe"
+          else
+            PY=/tmp/wheeltest/bin/python
+          fi
+          "$PY" -m pip install --quiet dist/*.whl
+          "$PY" -c "import dann5; from dann5 import d5, d5o, d5q; print('d5, d5o and d5q all import from', dann5.__file__)"
+          "$PY" -c "
+          from dann5 import d5, d5o
+          a = d5.Qwhole(2, 'a'); b = d5.Qwhole(2, 'b'); p = d5.Qwhole('p', 6)
+          statement = p.assign(a * b)
+          evaluations = d5o.D5ElimSolver().solution(statement)
+          assert len(evaluations) == 2, evaluations
+          print('6 = a * b has', len(evaluations), 'solutions, as it should')
+          "
+
+      - name: Check the metadata
+        working-directory: pypi_package
+        run: twine check dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.os }}-py${{ matrix.python }}
+          path: pypi_package/dist/*.whl
+          if-no-files-found: error
+
+  collect:
+    name: all nine wheels
+    needs: wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: wheels
+          merge-multiple: true
+      - name: List them
+        run: |
+          ls -la wheels
+          echo "$(ls wheels/*.whl | wc -l) wheel(s)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dann5-wheels
+          path: wheels/*.whl

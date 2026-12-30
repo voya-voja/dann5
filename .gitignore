@@ -392,3 +392,15 @@ dann5.3.xcworkspace/xcuserdata/nvojinov.xcuserdatad/UserInterfaceState.xcusersta
 
 # CMake build folder (see CMakeLists.txt)
 /build/
+
+###############################################################################
+# Compiled dann5 modules
+#
+# d5, d5o and d5q are built by CMake and staged into pypi_package/dann5 by
+# scripts/stage-modules, one platform and one Python version at a time.
+# They are build output, not source: the wheels come from CI
+# (.github/workflows/wheels.yml), so no binary belongs in the repository.
+###############################################################################
+pypi_package/dann5/*.pyd
+pypi_package/dann5/*.so
+pypi_package/dann5/*.dylib

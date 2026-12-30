@@ -5,6 +5,30 @@ Created on Wed Dec 22 13:43:58 2021
 @author: voya-voja
 """
 from setuptools import setup, find_packages
+from setuptools.dist import Distribution
+
+
+class BinaryDistribution(Distribution):
+    """A distribution that holds compiled modules.
+
+    dann5's d5, d5o and d5q are built by CMake, not by setup.py, so
+    setuptools sees no ext_modules and would tag the wheel py3-none-any --
+    a wheel that claims to work on every platform and every Python while
+    carrying one platform's binaries for one Python. pip would then install
+    it anywhere and the import would fail.
+
+    Saying the distribution has extension modules makes the wheel carry the
+    interpreter, ABI and platform tags of the Python that builds it, e.g.
+    cp312-cp312-win_amd64. So build the wheel once per platform and per
+    Python version, with only that build's modules in dann5/ (see
+    scripts/stage-modules and .github/workflows/wheels.yml).
+    """
+
+    def has_ext_modules(self):
+        return True
+
+    def is_pure(self):
+        return False
 
 with open("README.md", "r", encoding="utf-8") as fh:
     long_description = fh.read()
@@ -68,11 +92,14 @@ setup(
     },
     packages=['dann5'],
     include_package_data=True,
+    # The modules are named by pattern, not one by one: a new Python version
+    # or platform then needs no edit here. scripts/stage-modules empties
+    # dann5/ of modules before it copies the current build in, so a wheel
+    # never carries a module from a build other than its own.
     package_data={
-        'dann5': ['d5.cp310-win_amd64.pyd', 'd5o.cp310-win_amd64.pyd', 'd5q.cp310-win_amd64.pyd',
-                  'd5.cpython-310-darwin.so', 'd5o.cpython-310-darwin.so', 'd5q.cpython-310-darwin.so',
-                  'd5.so', 'd5o.so', 'd5q.so'],
+        'dann5': ['*.pyd', '*.so', '*.dylib'],
     },
+    distclass=BinaryDistribution,
     install_requires=['pybind11'],
     python_requires=">=3.10",
 )
