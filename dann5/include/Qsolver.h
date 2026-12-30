@@ -17,6 +17,7 @@
 #include <vector>
 #include <cstdlib>
 #include <cstdint> // REVIEW: paging, step 3 (SIZE_MAX)
+#include <stdexcept> // REVIEW: no solver registered
 #include <iostream>
 
 #include <Qstatement.h>
@@ -45,8 +46,34 @@ namespace dann5 {
         // Returns an active quantum solver used as a default solver. If none
         // was set, the default solver (see Default()) is created and made
         // active, if it is registered.
+        // REVIEW_START: no solver registered
+        // It never returns nullptr. It used to, when the default solver's
+        // name was not in the registry, and every caller dereferenced it:
+        // statement.solve() from Python was a segmentation fault, because
+        // no Python module registered a solver. Saying what is wrong costs
+        // nothing and a crash says nothing.
+        //static Qsolver::Sp Active() {
+        //    if (gpActive == nullptr) gpActive = Create(Default());
+        //    return gpActive;
+        //};
         static Qsolver::Sp Active() {
-            if (gpActive == nullptr) gpActive = Create(Default());
+            if (gpActive != nullptr) return gpActive;
+            gpActive = Create(Default());
+            if (gpActive == nullptr)
+            {
+                string registered;
+                for (const string& name : Names())
+                    registered += (registered.empty() ? "" : ", ") + name;
+                throw logic_error("ERROR @Qsolver: there is no solver named '"
+                    + Default() + "' to solve this statement with. "
+                    + (registered.empty()
+                        ? string("No solver is registered: call "
+                                 "dann5::ocean::RegisterSolvers(), or set one "
+                                 "with Qsolver::Active(solver).")
+                        : "Registered: " + registered
+                          + ". Choose one with Qsolver::Active(name), or set "
+                            "the DANN5_SOLVER environment variable."));
+            }
             return gpActive;
         };
         // REVIEW_END

@@ -82,6 +82,14 @@ PYBIND11_MODULE(d5o_d, m) {
 PYBIND11_MODULE(d5o, m) {
 #endif
 
+	// REVIEW_START: no solver registered
+	// Importing this module registers the solvers it holds, under the
+	// names "exhaustive" and "elim", the way d5_ta/d5_ut.cpp does.
+	// Nothing did it on the Python side, so Qsolver::Active() found no
+	// solver and statement.solve() was a segmentation fault.
+	RegisterSolvers();
+	// REVIEW_END
+
 #ifdef ABSTRACT_EXAMPLE
 	py::class_<Animal, PyAnimal /* <--- trampoline*/>(m, "Animal")
 		.def(py::init<>())

@@ -50,6 +50,7 @@ BOOL APIENTRY DllMain( HMODULE hModule,
 #include <Qcompiler.h>
 
 #include <pybind11/stl.h>
+#include <pybind11/functional.h> // REVIEW: no solver registered
 #include <pybind11/operators.h>
 
 using namespace dann5;
@@ -1549,6 +1550,39 @@ PYBIND11_MODULE(d5, m) {
 			"Sets an active quantum solver to be used as a default solver")
 		.def_static("Active", static_cast<Qsolver::Sp(*)()>(&Qsolver::Active),
 			"Returns an active quantum solver used as a default solver")
+		// REVIEW_START: no solver registered
+		// The registry these reach is this module's own. Each of d5, d5o
+		// and d5q carries its own copy of the dann5 core, so a solver
+		// registered inside d5o is not in the registry that a statement's
+		// solve() reads, which is d5's: a statement's classes are bound
+		// here, so this module's code runs them. dann5/__init__.py
+		// registers the solvers of d5o and d5q here, through Register
+		// below, which is why 'import dann5' and not 'import d5' is the
+		// supported way in.
+		.def_static("Register", [](const string& name, py::function creator) {
+				Qsolver::Register(name, [creator]() {
+					py::gil_scoped_acquire gil;
+					return creator().cast<Qsolver::Sp>();
+				});
+			}, py::arg("name"), py::arg("creator"),
+			R"pbdoc(Registers a solver under a name, e.g. "exhaustive" or "elim". The
+					creator is called with no arguments and returns a solver. A name
+					registered again replaces the creator registered before it.)pbdoc")
+		.def_static("Create", &Qsolver::Create, py::arg("name"),
+			"Returns a new solver registered under the name, or None")
+		.def_static("Names", &Qsolver::Names,
+			"Returns the names of the registered solvers")
+		.def_static("Active", static_cast<bool(*)(const string&)>(&Qsolver::Active),
+			py::arg("name"),
+			R"pbdoc(Makes a new solver of the registered name the active one; returns
+					False, and keeps the active solver, if the name is unknown.)pbdoc")
+		.def_static("Default", static_cast<string(*)()>(&Qsolver::Default),
+			R"pbdoc(The name of the solver that solve() uses when no solver was made
+					active: the name set by Default(name), else the DANN5_SOLVER
+					environment variable, else "exhaustive".)pbdoc")
+		.def_static("Default", static_cast<void(*)(const string&)>(&Qsolver::Default),
+			py::arg("name"), "Sets the name of the default solver")
+		// REVIEW_END
 //		.def(py::init<>())
 		.def("solution", &Qsolver::solution,
 			"Override to return quantum evaluations for a compiled quantum statement")
