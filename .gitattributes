@@ -61,3 +61,17 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Line endings that must not follow the platform
+#
+# '* text=auto' above normalizes to LF in the repository and converts on
+# checkout, so a .sh checked out on Windows gets CRLF. That breaks it under
+# Git Bash and WSL, and breaks it again if the Windows working copy is
+# copied to a Mac: 'source' then reads a path with a carriage return on the
+# end. Pin the shell scripts to LF and the Windows ones to CRLF.
+###############################################################################
+*.sh    text eol=lf
+*.bat   text eol=crlf
+*.ps1   text eol=crlf
+scripts/requirements.txt text eol=lf

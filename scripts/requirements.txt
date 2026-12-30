@@ -1,0 +1,30 @@
+# dann5 development environment
+#
+# Installed by venv-create; see scripts/README.md.
+# dann5 itself is NOT here: it is built from this repository and installed
+# by pypi-install-local, so that the environment always holds the code you
+# are working on and not a copy from PyPI.
+
+# --- building and packaging -------------------------------------------
+pybind11==2.13.6
+build>=1.2
+twine>=5.1
+setuptools>=70
+wheel
+
+# --- notebooks --------------------------------------------------------
+jupyterlab>=4.2
+notebook>=7.2
+ipykernel
+matplotlib
+numpy
+
+# --- D-Wave (Chapters 4.5 to 4.8) -------------------------------------
+dimod>=0.12
+dwave-ocean-sdk>=7.0
+
+# --- Qiskit (Chapter 5) -----------------------------------------------
+qiskit>=1.2
+qiskit-aer>=0.15
+qiskit-optimization>=0.6
+qiskit-ibm-runtime>=0.30
