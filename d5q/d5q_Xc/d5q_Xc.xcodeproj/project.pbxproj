@@ -468,7 +468,7 @@
 					../../dann5/include,
 					../../dann5/qiskit/include,
 				);
-				INSTALL_PATH = /System/Volumes/Data/Developer/Work/dann5.3/pypi_package/dann5;
+				INSTALL_PATH = /System/Volumes/Data/Developer/Work/dann5/pypi_package/dann5;
 				LIBRARY_SEARCH_PATHS = /Library/Frameworks/Python.framework/Versions/3.10/lib;
 				OTHER_LDFLAGS = (
 					"-l",
