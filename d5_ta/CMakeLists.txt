@@ -15,17 +15,34 @@ set(D5_UTEST_SOURCES
     UTestCircuit.cpp   # REVIEW: local circuit solver
     UTestPaging.cpp)   # REVIEW: paging, step 1
 
+# REVIEW_START: headers in the generated IDE projects
+file(GLOB D5_UTEST_HEADERS CONFIGURE_DEPENDS *.h *.hpp)
+source_group("Header Files" FILES ${D5_UTEST_HEADERS})
+# REVIEW_END
+
 # d5_ta: interactive test application (main in d5_ta.cpp)
-add_executable(d5_ta d5_ta.cpp PNGen.cpp ${D5_UTEST_SOURCES})
+add_executable(d5_ta d5_ta.cpp PNGen.cpp ${D5_UTEST_SOURCES} ${D5_UTEST_HEADERS})
 target_link_libraries(d5_ta PRIVATE
     dann5_core dann5_ocean dann5_qiskit pybind11::embed)
 
 # d5_ut: unit test runner, returns non-zero exit code on failure
-add_executable(d5_ut d5_ut.cpp ${D5_UTEST_SOURCES})
+add_executable(d5_ut d5_ut.cpp ${D5_UTEST_SOURCES} ${D5_UTEST_HEADERS})
 # REVIEW: the circuit suite tests the local circuit solver (dann5_qiskit)
 #target_link_libraries(d5_ut PRIVATE dann5_core dann5_ocean pybind11::embed)
 target_link_libraries(d5_ut PRIVATE
     dann5_core dann5_ocean dann5_qiskit pybind11::embed)
+
+# REVIEW_START: the IDE runs the tests where their baselines are
+# Both applications read 'test/<prefix>_baseline.txt' and write 'test/log/'
+# relative to the directory they are started in. The add_test() calls below
+# set it, so ctest is right; an IDE starts them somewhere else, every section
+# then reports "not in the baseline" and the run ends in "baseline not
+# found". These two properties tell Xcode and Visual Studio the same thing
+# add_test() tells ctest.
+set_target_properties(d5_ta d5_ut PROPERTIES
+    XCODE_SCHEME_WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    VS_DEBUGGER_WORKING_DIRECTORY  "${CMAKE_CURRENT_SOURCE_DIR}")
+# REVIEW_END
 
 # REVIEW_START: one CTest test per module
 # Each module (and each section in it) now starts the ids of auxiliary nodes

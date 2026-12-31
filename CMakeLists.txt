@@ -39,6 +39,13 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
+# REVIEW_START: a generated project to work in, not only to build
+# The Xcode generator writes schemes only when asked, and a target's
+# XCODE_SCHEME_* properties do nothing without it. d5_ta/CMakeLists.txt uses
+# them to run the tests where their baselines are.
+set(CMAKE_XCODE_GENERATE_SCHEME ON)
+# REVIEW_END
+
 option(DANN5_BUILD_PYTHON_MODULES "Build d5, d5o and d5q Python modules" ON)
 option(DANN5_BUILD_TESTS "Build d5_ta test application and unit tests" ON)
 
@@ -59,8 +66,16 @@ if(NOT pybind11_DIR)
                     OUTPUT_STRIP_TRAILING_WHITESPACE
                     ERROR_QUIET RESULT_VARIABLE DANN5_PYBIND11_FOUND)
     if(DANN5_PYBIND11_FOUND EQUAL 0 AND IS_DIRECTORY "${DANN5_PYBIND11_DIR}")
+        # FORCE: a configure that ran before pybind11 was installed leaves
+        # pybind11_DIR-NOTFOUND in the cache, and set(... CACHE ...) does not
+        # overwrite an entry that already exists. Without FORCE every later
+        # configure asks the interpreter, gets the right directory, discards
+        # it and fails in find_package, and only deleting the build directory
+        # helps. The guard above admits an empty or NOTFOUND value only, so
+        # this cannot trample a -Dpybind11_DIR= given on the command line.
         set(pybind11_DIR "${DANN5_PYBIND11_DIR}"
-            CACHE PATH "pybind11's CMake package, from the Python interpreter")
+            CACHE PATH "pybind11's CMake package, from the Python interpreter"
+            FORCE)
         message(STATUS "pybind11 from ${Python3_EXECUTABLE}: ${pybind11_DIR}")
     else()
         message(WARNING "${Python3_EXECUTABLE} has no pybind11. Install it with"

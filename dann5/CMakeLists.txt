@@ -35,17 +35,30 @@ file(GLOB DANN5_CORE_SOURCES   CONFIGURE_DEPENDS source/*.cpp)
 file(GLOB DANN5_OCEAN_SOURCES  CONFIGURE_DEPENDS ocean/source/*.cpp)
 file(GLOB DANN5_QISKIT_SOURCES CONFIGURE_DEPENDS qiskit/source/*.cpp)
 
-add_library(dann5_core OBJECT ${DANN5_CORE_SOURCES})
+# REVIEW_START: headers in the generated IDE projects
+# A generator is given only what a target lists, so a generated Visual Studio
+# or Xcode project shows the sources and no headers at all, and a header can
+# be reached only through "Open Quickly". Listing them changes nothing about
+# the build - a .h is not compiled - and puts them in the navigator.
+file(GLOB DANN5_CORE_HEADERS   CONFIGURE_DEPENDS include/*.h)
+file(GLOB DANN5_OCEAN_HEADERS  CONFIGURE_DEPENDS ocean/include/*.h)
+file(GLOB DANN5_QISKIT_HEADERS CONFIGURE_DEPENDS qiskit/include/*.h)
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" PREFIX "Header Files"
+             FILES ${DANN5_CORE_HEADERS} ${DANN5_OCEAN_HEADERS}
+                   ${DANN5_QISKIT_HEADERS})
+# REVIEW_END
+
+add_library(dann5_core OBJECT ${DANN5_CORE_SOURCES} ${DANN5_CORE_HEADERS})
 target_link_libraries(dann5_core PUBLIC dann5_headers)
 
-add_library(dann5_ocean OBJECT ${DANN5_OCEAN_SOURCES})
+add_library(dann5_ocean OBJECT ${DANN5_OCEAN_SOURCES} ${DANN5_OCEAN_HEADERS})
 target_include_directories(dann5_ocean PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/ocean/include)
 # only headers here: the d5o module gets the core classes from d5 module at
 # runtime, so the core is linked explicitly by executables that need it
 target_link_libraries(dann5_ocean PUBLIC dann5_headers)
 
-add_library(dann5_qiskit OBJECT ${DANN5_QISKIT_SOURCES})
+add_library(dann5_qiskit OBJECT ${DANN5_QISKIT_SOURCES} ${DANN5_QISKIT_HEADERS})
 target_include_directories(dann5_qiskit PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/qiskit/include)
 # only headers, same reason as dann5_ocean
