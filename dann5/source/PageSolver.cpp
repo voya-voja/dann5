@@ -148,7 +148,17 @@ string PageSolver::report() const
                   + to_string(mJoin.emptyAt());
     if (mRepagings > 0)
         report += ", paged again " + to_string(mRepagings) + " time(s)";
-    report += ", " + to_string(pagesTime()) + " ms solving and "
-              + to_string(mJoinTime) + " ms joining";
+    // REVIEW_START: durations out of the report
+    //report += ", " + to_string(pagesTime()) + " ms solving and "
+    //          + to_string(mJoinTime) + " ms joining";
+    // REVIEW_END
     return report;
 }
+
+// REVIEW_START: durations out of the report
+string PageSolver::timing() const
+{
+    return to_string(pagesTime()) + " ms solving and "
+           + to_string(mJoinTime) + " ms joining";
+}
+// REVIEW_END

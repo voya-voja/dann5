@@ -1685,6 +1685,10 @@ PYBIND11_MODULE(d5, m) {
 		.def("pageCapacity", &PageSolver::pageCapacity,
 			"Returns the biggest page this solver gives to the solver of its pages")
 		.def("report", &PageSolver::report, "Reports the pages and their join")
+		// REVIEW_START: durations out of the report
+		.def("timing", &PageSolver::timing,
+			"Returns what the pages and the join took, as text for a human")
+		// REVIEW_END
 		.def("pages", &PageSolver::pages, "Returns what each page cost and returned")
 		.def("join", static_cast<const Qjoin& (PageSolver::*)() const>
 												(&PageSolver::join),

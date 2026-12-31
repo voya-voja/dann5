@@ -23,6 +23,10 @@
 
 #include "UTestPaging.hpp"
 
+// REVIEW_START: durations out of the report
+#include <iostream>
+// REVIEW_END
+
 #include <Qwhole.h>
 #include <Qbit.h>
 #include <Qblock.h>
@@ -547,6 +551,9 @@ void PageSolverUTest::operator()(ostream& out)
         solver.solution(product);
         out << " 7 is a prime: " << solver.report() << endl
             << " valid: " << (solver.valid() ? "yes" : "no") << endl;
+        // REVIEW_START: durations out of the report
+        cout << "      7 is a prime: " << solver.timing() << endl;
+        // REVIEW_END
     }
 }
 
@@ -767,6 +774,9 @@ void CircuitPagedSolvingUTest::operator()(ostream& out)
             D5circuitSolver::Sp(new CircuitSolver(false)), 4);
         solver.solution(product);
         out << "What the page solver reports:" << endl << solver.report();
+        // REVIEW_START: durations out of the report
+        cout << "      the page solver: " << solver.timing() << endl;
+        // REVIEW_END
     }
 }
 // REVIEW_END

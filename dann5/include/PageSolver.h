@@ -91,8 +91,17 @@ namespace dann5 {
         // one
         virtual size_t pageCapacity() const = 0;
 
+        // REVIEW_START: durations out of the report
+        // The durations moved out of report() into timing(): a report that a
+        // unit test writes into its log must be the same on every machine and
+        // in every build mode, and a measured duration is not.
         // Reports the pages and their join
         virtual string report() const;
+
+        // Returns what the pages and the join took, as text for a human. It
+        // differs on every run, so it is never written into a test log.
+        string timing() const;
+        // REVIEW_END
 
         // Returns what each page cost and returned
         const Qpages& pages() const { return mPages; };

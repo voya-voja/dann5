@@ -182,7 +182,7 @@ smallest one whose joins still fit:
  (times are left out, as they differ from machine to machine)
 
 p\3q:7\ = (a\2q:U\ * b\2q:U\)
- 7 is a prime: 2 page(s) of no more than 7 nodes, the biggest of 7 nodes, joined in 2 evaluation(s), no solution: the join was empty at page 2, 0 ms solving and 0 ms joining
+ 7 is a prime: 2 page(s) of no more than 7 nodes, the biggest of 7 nodes, joined in 2 evaluation(s), no solution: the join was empty at page 2
  valid: no
 
  --- What a page is made of ----
@@ -337,7 +337,7 @@ a\3b:3\ b\3b:7\
  same solutions: yes
 
 What the page solver reports:
-1 page(s) of no more than 4 qubits in superposition, the biggest of 4 qubits in superposition, joined in 2 evaluation(s), 0 ms solving and 0 ms joining
+1 page(s) of no more than 4 qubits in superposition, the biggest of 4 qubits in superposition, joined in 2 evaluation(s)
  --- Paging: limits ----
 A maximum below the biggest atom cannot be kept: an atom is
 never split, so it is a page of its own.
