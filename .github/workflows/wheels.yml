@@ -14,7 +14,12 @@
 # in pypi_package/dist and run scripts/pypi-deploy <version>. Nothing here
 # uploads to PyPI; that stays a decision a person makes.
 #
-# The nine wheels build themselves when a 4.*.* tag is pushed. The run can
+# macOS needs two runners: macos-latest is Apple Silicon and macos-13 is
+# Intel. An arm64 wheel does not install on an Intel Mac, and universal2 is
+# what the delocate failure above was about, so each runner builds and tags
+# the one architecture it is.
+#
+# The twelve wheels build themselves when a 4.*.* tag is pushed. The run can
 # also be started by hand from the Actions tab (workflow_dispatch).
 name: wheels
 
@@ -35,7 +40,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        # macos-latest is arm64, macos-13 is x86_64; uname -m below tells
+        # CMake and setuptools which one they are on.
+        os: [ ubuntu-latest, windows-latest, macos-latest, macos-13 ]
         python: [ '3.11', '3.12', '3.13' ]
 
     steps:
@@ -65,12 +72,21 @@ jobs:
       - name: Configure
         shell: bash
         run: |
+          # uname -m returns arm64 on macos-latest and x86_64 on macos-13,
+          # which are the values CMAKE_OSX_ARCHITECTURES takes, so the two
+          # macOS runners need no matrix entry of their own.
+          EXTRA=""
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            EXTRA="-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake"
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            EXTRA="-DCMAKE_OSX_ARCHITECTURES=$(uname -m)"
+            EXTRA="$EXTRA -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0"
+          fi
           cmake -S . -B build \
             -DCMAKE_BUILD_TYPE=Release \
             -DPython3_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')" \
             -Dpybind11_DIR="$(python -m pybind11 --cmakedir)" \
-            ${{ runner.os == 'Windows' && '-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake' || '' }} \
-            ${{ runner.os == 'macOS' && '-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0' || '' }}
+            $EXTRA
 
       - name: Build
         run: cmake --build build --config Release
@@ -86,11 +102,11 @@ jobs:
             bash scripts/stage-modules.sh
           fi
 
-      # macos-latest is Apple Silicon and CMake builds arm64 only, but the
-      # python.org framework Python is universal2, so setuptools would tag
-      # the wheel macosx_..._universal2 -- a promise of an x86_64 slice that
-      # is not in it, which delocate then refuses. _PYTHON_HOST_PLATFORM
-      # makes the tag say what the wheel actually holds.
+      # CMake builds one architecture, but the python.org framework Python
+      # is universal2, so setuptools would tag the wheel
+      # macosx_..._universal2 -- a promise of a slice that is not in it,
+      # which delocate then refuses. _PYTHON_HOST_PLATFORM makes the tag say
+      # what the wheel actually holds, on either macOS runner.
       - name: Build the wheel
         shell: bash
         working-directory: pypi_package
@@ -100,9 +116,10 @@ jobs:
           # an empty _PYTHON_HOST_PLATFORM makes setuptools build an empty
           # platform tag -- "Tag 'cp312-cp312-' has an empty component".
           if [ "${{ runner.os }}" = "macOS" ]; then
+            ARCH="$(uname -m)"
             export MACOSX_DEPLOYMENT_TARGET=11.0
-            export _PYTHON_HOST_PLATFORM=macosx-11.0-arm64
-            export ARCHFLAGS="-arch arm64"
+            export _PYTHON_HOST_PLATFORM="macosx-11.0-$ARCH"
+            export ARCHFLAGS="-arch $ARCH"
           fi
           python -m build --wheel
 
@@ -161,7 +178,7 @@ jobs:
           if-no-files-found: error
 
   collect:
-    name: all nine wheels
+    name: all twelve wheels
     needs: wheel
     runs-on: ubuntu-latest
     steps:
