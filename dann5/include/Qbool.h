@@ -121,22 +121,31 @@ namespace dann5 {
         // instantiate Q expression with and logic, e.g. for Qbool ids 'x' and 'y'
         // the expression is 'x' & 'y'
         Qexpr<Qbool> operator &(const Qbool& right) const;
-        Qexpr<Qbool> operator and(const Qbool& right) const { return (*this) & right; };
+        // REVIEW_START: alternative tokens
+        // 'and' and 'or' are the alternative tokens for && and ||, so these
+        // declared operator&& and operator||. MSVC only treats them as
+        // tokens under /permissive- (ConformanceMode in the .vcxproj files);
+        // the CMake build sets no such flag, so MSVC read 'operator and' as
+        // a conversion function to a type named 'and' and the GitHub build
+        // failed with "ill-formed conversion-function-id". Spelt out, they
+        // mean the same on every compiler and need no flag.
+        // REVIEW_END
+        Qexpr<Qbool> operator&&(const Qbool& right) const { return (*this) & right; };
 
         // instantiate Q expression with and logic, e.g. for Qbool id 'x' and [right]
         // object the expression is 'x' & [right]
         Qexpr<Qbool> operator &(const Qexpr<Qbool>& right) const;
-        Qexpr<Qbool> operator and(const Qexpr<Qbool>& right) const { return (*this) & right; };
+        Qexpr<Qbool> operator&&(const Qexpr<Qbool>& right) const { return (*this) & right; };
 
         // instantiate Q expression with or logic, e.g. for Qbool ids 'x' and 'y'
         // the expression is 'x' | 'y'
         Qexpr<Qbool> operator |(const Qbool& right) const;
-        Qexpr<Qbool> operator or(const Qbool& right) const { return (*this) | right; };
+        Qexpr<Qbool> operator||(const Qbool& right) const { return (*this) | right; };
 
         // instantiate Q expression with or logic, e.g. for Qbool id 'x' and [right]
         // object the expression is 'x' | [right]
         Qexpr<Qbool> operator |(const Qexpr<Qbool>& right) const;
-        Qexpr<Qbool> operator or(const Qexpr<Qbool>& right) const { return (*this) | right; };
+        Qexpr<Qbool> operator||(const Qexpr<Qbool>& right) const { return (*this) | right; };
 
         /*** Comparison ***/
 

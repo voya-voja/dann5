@@ -105,12 +105,21 @@ namespace dann5 {
         // instantiate Q expression with and logic, e.g. for Qbit ids 'x' and 'y'
         // the expression is 'x' & 'y'
         Qexpr<Qbit> operator&(const Qbit& right) const;
-        Qexpr<Qbit> operator and(const Qbit& right) const { return (*this) & right; };
+        // REVIEW_START: alternative tokens
+        // 'and' and 'or' are the alternative tokens for && and ||, so these
+        // declared operator&& and operator||. MSVC only treats them as
+        // tokens under /permissive- (ConformanceMode in the .vcxproj files);
+        // the CMake build sets no such flag, so MSVC read 'operator and' as
+        // a conversion function to a type named 'and' and the GitHub build
+        // failed with "ill-formed conversion-function-id". Spelt out, they
+        // mean the same on every compiler and need no flag.
+        // REVIEW_END
+        Qexpr<Qbit> operator&&(const Qbit& right) const { return (*this) & right; };
 
         // instantiate Q expression with and logic, e.g. for Qbit id 'x' and [right]
         // object the expression is 'x' & [right]
         Qexpr<Qbit> operator&(const Qexpr<Qbit>& right) const;
-        Qexpr<Qbit> operator and(const Qexpr<Qbit>& right) const { return (*this) & right; };
+        Qexpr<Qbit> operator&&(const Qexpr<Qbit>& right) const { return (*this) & right; };
 
         // instantiate Q expression with nand logic, e.g. for Qbit ids 'x' and 'y'
         // the expression is !('x' & 'y')
@@ -123,12 +132,12 @@ namespace dann5 {
         // instantiate Q expression with or logic, e.g. for Qbit ids 'x' and 'y'
         // the expression is 'x' | 'y'
         Qexpr<Qbit> operator|(const Qbit& right) const;
-        Qexpr<Qbit> operator or(const Qbit& right) const { return (*this) | right; };
+        Qexpr<Qbit> operator||(const Qbit& right) const { return (*this) | right; };
 
         // instantiate Q expression with or logic, e.g. for Qbit id 'x' and [right]
         // object the expression is 'x' | [right]
         Qexpr<Qbit> operator|(const Qexpr<Qbit>& right) const;
-        Qexpr<Qbit> operator or(const Qexpr<Qbit>& right) const { return (*this) | right; };
+        Qexpr<Qbit> operator||(const Qexpr<Qbit>& right) const { return (*this) | right; };
 
         // instantiate Q expression with nor logic, e.g. for Qbit ids 'x' and 'y'
         // the expression is !('x' | 'y')

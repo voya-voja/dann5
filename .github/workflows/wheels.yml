@@ -66,7 +66,8 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DPython3_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')" \
             -Dpybind11_DIR="$(python -m pybind11 --cmakedir)" \
-            ${{ runner.os == 'Windows' && '-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake' || '' }}
+            ${{ runner.os == 'Windows' && '-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake' || '' }} \
+            ${{ runner.os == 'macOS' && '-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0' || '' }}
 
       - name: Build
         run: cmake --build build --config Release
@@ -82,9 +83,18 @@ jobs:
             bash scripts/stage-modules.sh
           fi
 
+      # macos-latest is Apple Silicon and CMake builds arm64 only, but the
+      # python.org framework Python is universal2, so setuptools would tag
+      # the wheel macosx_..._universal2 -- a promise of an x86_64 slice that
+      # is not in it, which delocate then refuses. _PYTHON_HOST_PLATFORM
+      # makes the tag say what the wheel actually holds.
       - name: Build the wheel
         shell: bash
         working-directory: pypi_package
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ runner.os == 'macOS' && '11.0' || '' }}
+          _PYTHON_HOST_PLATFORM: ${{ runner.os == 'macOS' && 'macosx-11.0-arm64' || '' }}
+          ARCHFLAGS: ${{ runner.os == 'macOS' && '-arch arm64' || '' }}
         run: |
           rm -rf dist build ./*.egg-info
           python -m build --wheel
@@ -116,11 +126,11 @@ jobs:
         shell: bash
         working-directory: pypi_package
         run: |
-          python -m venv /tmp/wheeltest || python -m venv "$RUNNER_TEMP/wheeltest"
+          python -m venv "$RUNNER_TEMP/wheeltest"
           if [ "${{ runner.os }}" = "Windows" ]; then
             PY="$RUNNER_TEMP/wheeltest/Scripts/python.exe"
           else
-            PY=/tmp/wheeltest/bin/python
+            PY="$RUNNER_TEMP/wheeltest/bin/python"
           fi
           "$PY" -m pip install --quiet dist/*.whl
           "$PY" -c "import dann5; from dann5 import d5, d5o, d5q; print('d5, d5o and d5q all import from', dann5.__file__)"

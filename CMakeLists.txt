@@ -22,6 +22,16 @@ project(dann5 VERSION 3.0.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# REVIEW_START: alternative tokens
+# The Visual Studio projects set ConformanceMode (/permissive-) and this did
+# not, so MSVC compiled the same sources under different rules here than in
+# the solution: a build that passed in Visual Studio failed on GitHub. Ask
+# for the same conformance, so that what CI compiles is what Voya compiles.
+if(MSVC)
+    add_compile_options(/permissive-)
+endif()
+# REVIEW_END
 # the libraries are linked into Python extension modules (shared objects)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
