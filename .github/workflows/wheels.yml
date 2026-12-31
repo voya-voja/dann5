@@ -13,6 +13,9 @@
 # The wheels are artifacts of the run. To release: download them, put them
 # in pypi_package/dist and run scripts/pypi-deploy <version>. Nothing here
 # uploads to PyPI; that stays a decision a person makes.
+#
+# The nine wheels build themselves when a 4.*.* tag is pushed. The run can
+# also be started by hand from the Actions tab (workflow_dispatch).
 name: wheels
 
 on:
