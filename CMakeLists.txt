@@ -46,13 +46,44 @@ option(DANN5_BUILD_TESTS "Build d5_ta test application and unit tests" ON)
 # Every dann5 header includes <pybind11/pybind11.h> and the test application
 # embeds the Python interpreter, so Python and pybind11 are always required.
 find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
+
+# REVIEW_START: find pybind11 without being told where it is
+# pybind11 ships its CMake package inside the Python package, so the
+# interpreter knows where it is. Asking it saves every machine, and the IDEs
+# that configure CMake on their own, from having to set pybind11_DIR by hand:
+# Visual Studio's "Open Folder" fails with "Could not find a package
+# configuration file provided by pybind11" otherwise.
+if(NOT pybind11_DIR)
+    execute_process(COMMAND "${Python3_EXECUTABLE}" -m pybind11 --cmakedir
+                    OUTPUT_VARIABLE DANN5_PYBIND11_DIR
+                    OUTPUT_STRIP_TRAILING_WHITESPACE
+                    ERROR_QUIET RESULT_VARIABLE DANN5_PYBIND11_FOUND)
+    if(DANN5_PYBIND11_FOUND EQUAL 0 AND IS_DIRECTORY "${DANN5_PYBIND11_DIR}")
+        set(pybind11_DIR "${DANN5_PYBIND11_DIR}"
+            CACHE PATH "pybind11's CMake package, from the Python interpreter")
+        message(STATUS "pybind11 from ${Python3_EXECUTABLE}: ${pybind11_DIR}")
+    else()
+        message(WARNING "${Python3_EXECUTABLE} has no pybind11. Install it with"
+                " \"${Python3_EXECUTABLE}\" -m pip install pybind11, or set"
+                " -Dpybind11_DIR=<pybind11>/share/cmake/pybind11")
+    endif()
+endif()
+# REVIEW_END
+
 find_package(pybind11 CONFIG REQUIRED)
 
 # Eigen3 is header-only. Use its CMake package when installed (apt, brew,
 # vcpkg), otherwise accept an include path, e.g. -DEIGEN3_INCLUDE_DIR=...
 find_package(Eigen3 3.3 NO_MODULE QUIET)
 if(NOT TARGET Eigen3::Eigen)
-    find_path(EIGEN3_INCLUDE_DIR NAMES Eigen/Dense PATH_SUFFIXES eigen3)
+    # REVIEW: find Eigen without being told where it is - a checkout beside
+    # the repository (../eigen-master) is where the Visual Studio projects
+    # looked for it, and EIGEN3_ROOT names it anywhere else
+    find_path(EIGEN3_INCLUDE_DIR NAMES Eigen/Dense
+              HINTS "$ENV{EIGEN3_ROOT}"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/../eigen-master"
+                    "${CMAKE_CURRENT_SOURCE_DIR}/../eigen"
+              PATH_SUFFIXES eigen3)
     if(NOT EIGEN3_INCLUDE_DIR)
         message(FATAL_ERROR "Eigen3 not found: install it or set EIGEN3_INCLUDE_DIR")
     endif()
