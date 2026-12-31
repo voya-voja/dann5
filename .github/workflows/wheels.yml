@@ -151,7 +151,7 @@ jobs:
         working-directory: pypi_package
         run: twine check dist/*
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: wheel-${{ matrix.os }}-py${{ matrix.python }}
           path: pypi_package/dist/*.whl
@@ -162,7 +162,7 @@ jobs:
     needs: wheel
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: wheels
           merge-multiple: true
@@ -170,7 +170,7 @@ jobs:
         run: |
           ls -la wheels
           echo "$(ls wheels/*.whl | wc -l) wheel(s)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: dann5-wheels
           path: wheels/*.whl
