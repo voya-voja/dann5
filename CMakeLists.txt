@@ -1,4 +1,4 @@
-# dann5.3 - cross-platform CMake build
+# dann5 - cross-platform CMake build
 #
 # Builds the dann5 C++ libraries, the d5/d5o/d5q Python extension modules and
 # the d5_ta test application. The Visual Studio (.sln) and Xcode

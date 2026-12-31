@@ -1,6 +1,6 @@
 # Quantum Programming: dann5 version 3
 
-The *dann5* project aims to simplify the programming of quantum computing models and to demonstrate ways of faster development of Python programs, which take advantage of distributed quantum computing resources, such as IBM Qiskit and D-Wave Leap. The interactive examples in [Dann5 notebooks](https://github.com/voya-voja/dann5.3/tree/master/notebooks) are designed to help traditional developers to learn how to formulate and solve problems on quantum computers by using quantum programing types and operations provided by *dann5* libraries. 
+The *dann5* project aims to simplify the programming of quantum computing models and to demonstrate ways of faster development of Python programs, which take advantage of distributed quantum computing resources, such as IBM Qiskit and D-Wave Leap. The interactive examples in [Dann5 notebooks](https://github.com/voya-voja/dann5/tree/master/notebooks) are designed to help traditional developers to learn how to formulate and solve problems on quantum computers by using quantum programing types and operations provided by *dann5* libraries. 
 
 The *d5* library in *dann5* package provides means of defining problems in the form of one, or in a sequence of bitwise, logical, or mathematical statements, which constitute a human easily understandable quantum program. The *dann5* package provides libraries which assist developers in converting a quantum program into a designated quantum computing language, such as QUBO/BQM, in case of D-Wave’s, or Qiskit circuits, in case of IBM’s, quantum solvers or simulators. Also, *dann5* libraries provide simple ways of employing local quantum simulators, or simple ways of connecting to remote quantum solvers and simulators to compute and retrieve solutions for a given problem described by the quantum program. The *dann5* quantum programs can be executed on IBM’s analog quantum gate computers, or on D-Wave’s quantum annealers or hybrid computers, or on Azure quantum simulators using Azure Quantum. 
 
@@ -8,7 +8,7 @@ To write a quantum program, a Python or C++ developer uses dann5 predefined quan
 
 In a way *dann5* is 3rd generation quantum programming language with built-in virtual machine that interprets a quantum program in a real time and executes a specific quantum assembler interpretation on a targeted quantum computing resource. In the case of IBM, *dann5 virtual code (d5vc)* is converted into a Qiskit interpretation forming a bespoke quantum-circuit. The bespoke Qiskit circuit can be executed on targets such as QasmSimulator or any IBM quantum computing backend. Also, dann5 virtual code can be translated into a QUBO interpretation and as such executed using D-Wave Ocean SDK on D-Wave’s quantum simulator, annealer and hybrid computing resources, such as Advantage2, or Hybrid Solver.
 
-You can download *dann5* libraries as a [Python package](https://pypi.org/project/dann5/), or cross platform (Windows, Mac and Linux) [dann5 C++ source code projects]( https://github.com/voya-voja/dann5.3 ) .
+You can download *dann5* libraries as a [Python package](https://pypi.org/project/dann5/), or cross platform (Windows, Mac and Linux) [dann5 C++ source code projects]( https://github.com/voya-voja/dann5 ) .
 
 ## Quantum programming with *dann5*
 To start learning about quantum programming and quantum computing platforms, any developer can very quickly prepare a quantum programming environment by following these seven steps:
@@ -19,7 +19,7 @@ To start learning about quantum programming and quantum computing platforms, any
 5.	Set up your D-Wave [Leap](https://cloud.dwavesys.com/leap/) account
 6.	Install [IBM Qiskit](https://qiskit.org/documentation/getting_started.html)
 7.	Add [Azure Quantum](https://docs.microsoft.com/en-us/azure/quantum/quickstart-microsoft-qio?pivots=platform-microsoft)
-8.	Download [dann5 notebooks](https://github.com/voya-voja/dann5.3/releases/tag/3.0.1) and start emerging into quantum programming
+8.	Download [dann5 notebooks](https://github.com/voya-voja/dann5/releases/tag/3.0.1) and start emerging into quantum programming
 
 ### 1. Download and install [Python 3.10.11 (64-bit)](https://www.python.org/downloads/release/python-31011/)
 
@@ -264,10 +264,10 @@ To be able to solve optimization problems from your local quantum virtual enviro
 
 To test connection to Azure Quantum you can *dann5.azure* module to create *QuantumRequest* for *mM multiplication*. In this example the QuantumRequest will use **Asure Quantum ParallelTempering solver** to solve the multiplication. The solver will return only one of possible five solutions.
 
-### 8. Download [dann5 jupyter notebooks](https://github.com/voya-voja/dann5.3/releases/tag/3.0.1)
+### 8. Download [dann5 jupyter notebooks](https://github.com/voya-voja/dann5/releases/tag/3.0.1)
 
 1. Create a folder on your local machine
-2. Open a remote [dann5 notebooks folder](https://github.com/voya-voja/dann5.3/releases/tag/3.0.1) in your browser
+2. Open a remote [dann5 notebooks folder](https://github.com/voya-voja/dann5/releases/tag/3.0.1) in your browser
 3. Right click on a jupiter notebook you would like to download and select *'Save Link As'* from the popup menu
 4. Save a notebook to the local folder
 5. In a comand prompt/terminal window activate your VE4QP, e.g. *d5*

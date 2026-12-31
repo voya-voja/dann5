@@ -41,7 +41,7 @@ setup(
     description="A quantum programming integrated platform for fast learning of quantum computing concepts and development of quantum programs",
     long_description=long_description,
     long_description_content_type='text/markdown',
-    url="https://github.com/voya-voja/dann5.3",
+    url="https://github.com/voya-voja/dann5",
     license='GPLv3',
     classifiers=[
         'Development Status :: 3 - Alpha',
@@ -88,7 +88,7 @@ setup(
     ],
     keywords='quantum computing programming coding language development types dwave ibm azure',
     project_urls={
-        "Bug Tracker": "https://github.com/voya-voja/dann5.3/issues",
+        "Bug Tracker": "https://github.com/voya-voja/dann5/issues",
     },
     packages=['dann5'],
     include_package_data=True,
