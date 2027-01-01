@@ -109,6 +109,18 @@ endif()
 
 find_package(Threads REQUIRED)
 
+# REVIEW_START: one visibility for every target
+# pybind11 compiles each module with hidden visibility, and the Xcode
+# projects did the same for everything, so every copy of a typeinfo was
+# private and libc++ compared type names rather than addresses -- which is
+# what made dynamic_cast work across modules. Compiling the dann5
+# libraries with default visibility broke that symmetry: Qcell's typeinfo
+# became a strong exported definition in d5 and a private one in d5o,
+# macOS two-level namespace did not coalesce them, and the cast failed.
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
+# REVIEW_END
+
 # --- libraries and modules --------------------------------------------------
 add_subdirectory(dann5)
 
