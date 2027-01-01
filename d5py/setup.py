@@ -11,7 +11,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name='dann5',    # This is the name of your PyPI-package.
-    version='3.0.2', # Update the version number for new releases
+    version='3.1.0', # Update the version number for new releases
     author="voya-voja",
     author_email="nebojsa@nand5.onmicrosoft.com",
     description="A quantum programming integrated platform for fast learning of quantum computing concepts and development of quantum programs",
