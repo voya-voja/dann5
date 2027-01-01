@@ -19,7 +19,7 @@ To start learning about quantum programming and quantum computing platforms, any
 5.	Set up your D-Wave [Leap](https://cloud.dwavesys.com/leap/) account
 6.	Install [IBM Qiskit](https://qiskit.org/documentation/getting_started.html)
 7.	Add [Azure Quantum](https://docs.microsoft.com/en-us/azure/quantum/quickstart-microsoft-qio?pivots=platform-microsoft)
-8.	Download [dann5 notebooks](https://github.com/voya-voja/dann5/releases/tag/3.0.1) and start emerging into quantum programming
+8.	Download [dann5 notebooks](https://github.com/voya-voja/dann5/releases/tag/3.1.0) and start emerging into quantum programming
 
 ### 1. Download and install [Python 3.10.11 (64-bit)](https://www.python.org/downloads/release/python-31011/)
 
@@ -264,10 +264,10 @@ To be able to solve optimization problems from your local quantum virtual enviro
 
 To test connection to Azure Quantum you can *dann5.azure* module to create *QuantumRequest* for *mM multiplication*. In this example the QuantumRequest will use **Asure Quantum ParallelTempering solver** to solve the multiplication. The solver will return only one of possible five solutions.
 
-### 8. Download [dann5 jupyter notebooks](https://github.com/voya-voja/dann5/releases/tag/3.0.1)
+### 8. Download [dann5 jupyter notebooks](https://github.com/voya-voja/dann5/releases/tag/3.1.0)
 
 1. Create a folder on your local machine
-2. Open a remote [dann5 notebooks folder](https://github.com/voya-voja/dann5/releases/tag/3.0.1) in your browser
+2. Open a remote [dann5 notebooks folder](https://github.com/voya-voja/dann5/releases/tag/3.1.0) in your browser
 3. Right click on a jupiter notebook you would like to download and select *'Save Link As'* from the popup menu
 4. Save a notebook to the local folder
 5. In a comand prompt/terminal window activate your VE4QP, e.g. *d5*
