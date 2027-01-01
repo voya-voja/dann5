@@ -14,10 +14,15 @@
 # in pypi_package/dist and run scripts/pypi-deploy <version>. Nothing here
 # uploads to PyPI; that stays a decision a person makes.
 #
-# macOS needs two runners: macos-latest is Apple Silicon and macos-13 is
-# Intel. An arm64 wheel does not install on an Intel Mac, and universal2 is
-# what the delocate failure above was about, so each runner builds and tags
-# the one architecture it is.
+# macOS needs two runners: macos-latest is Apple Silicon and macos-15-intel
+# is Intel. An arm64 wheel does not install on an Intel Mac, and universal2
+# is what the delocate failure above was about, so each runner builds and
+# tags the one architecture it is.
+#
+# macos-13 was the Intel runner and was retired on 4 December 2025; the
+# label no longer resolves and a job asking for it queues for ever.
+# macos-15-intel replaces it and is GitHub's last x86_64 macOS image,
+# supported until autumn 2027, after which CI can build arm64 only.
 #
 # The twelve wheels build themselves when a 4.*.* tag is pushed. The run can
 # also be started by hand from the Actions tab (workflow_dispatch).
@@ -40,9 +45,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-latest is arm64, macos-13 is x86_64; uname -m below tells
-        # CMake and setuptools which one they are on.
-        os: [ ubuntu-latest, windows-latest, macos-latest, macos-13 ]
+        # macos-latest is arm64, macos-15-intel is x86_64; uname -m below
+        # tells CMake and setuptools which one they are on.
+        os: [ ubuntu-latest, windows-latest, macos-latest, macos-15-intel ]
         python: [ '3.11', '3.12', '3.13' ]
 
     steps:
@@ -72,9 +77,9 @@ jobs:
       - name: Configure
         shell: bash
         run: |
-          # uname -m returns arm64 on macos-latest and x86_64 on macos-13,
-          # which are the values CMAKE_OSX_ARCHITECTURES takes, so the two
-          # macOS runners need no matrix entry of their own.
+          # uname -m returns arm64 on macos-latest and x86_64 on
+          # macos-15-intel, which are the values CMAKE_OSX_ARCHITECTURES
+          # takes, so neither macOS runner needs a matrix entry of its own.
           EXTRA=""
           if [ "${{ runner.os }}" = "Windows" ]; then
             EXTRA="-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake"
